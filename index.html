@@ -372,6 +372,11 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .ui-pg{opacity:1;transform:translateY(100%);visibility:hidden;transition:transform .26s cubic-bezier(.55,.055,.675,.19),visibility 0s .26s}
 .ui-pg.rise{transform:translateY(13.7%);visibility:visible;transition:none}
 .ui-pg.on{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.215,.61,.355,1)}
+.ui-pg.quiet{transition:none}
+.ui-pg img{display:block;width:100%;height:100%;object-fit:cover}
+/* 「模型」的数值叠在图上（位置照固件：720 图里 x=197、y=389.5 左中），循环换几个模型做示意 */
+.mv{position:absolute;left:27.36%;top:54.1%;transform:translateY(-50%);font:6.53cqw/1 "Noto Sans SC",var(--sans);color:#BDBDBD;white-space:nowrap;transition:opacity .15s var(--ease-out)}
+.mv.out{opacity:0}
 .ui-face,.ui-face .fv,.ui-face .pc{position:absolute;inset:0;width:100%;height:100%}
 .ui-face{border-radius:50%;overflow:hidden;transform-origin:50% 50%;transform:scale(1.03);
   transition:transform .32s cubic-bezier(.55,.055,.675,.19) .16s}
@@ -400,7 +405,7 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .seg-cap{margin:20px 0 0;font-size:17px;color:var(--sub);text-align:center}
 .seg-cap b{color:var(--ink);font-weight:600}
 @media (max-width:600px){.seg button{font-size:14px;padding:8px 13px}.seg-cap{font-size:15px}}
-@media (prefers-reduced-motion:reduce){.ui-scr,.ui-pg,.ui-pg.on,.ui-face,.ui-face .pc,.pb,.ui-win[data-k] .pb,.ui-win[data-k] .ui-face,.ui-win[data-k] .ui-face .pc,.seg button{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.ui-scr,.ui-pg,.ui-pg.on,.ui-face,.ui-face .pc,.pb,.ui-win[data-k] .pb,.ui-win[data-k] .ui-face,.ui-win[data-k] .ui-face .pc,.mv,.seg button{transition:none!important}}
 .cmp-dev img.sm{height:190px;margin-top:70px}
 @media (max-width:700px){.cmp-dev img.sm{height:116px;margin-top:44px}}
 @media (max-width:900px){.botpair{gap:56px}.botpair>.center{padding-top:0}}
@@ -804,7 +809,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
 
     <div class="uisw" style="margin-top:96px">
-      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><img class="ui-scr ui-pg" data-k="set" src="img/render/ui/max_settings.png" alt="设置" loading="lazy"><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
+      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><div class="ui-scr ui-pg" data-k="set"><img src="img/render/ui/max_settings.png" alt="设置：选中「模型」" loading="lazy"><span class="mv" aria-hidden="true">Grok</span></div><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
       <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项，比如模型">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
       <p class="seg-cap"><b>待机。</b><span>表情随通话状态变化</span></p>
     </div>
@@ -1327,23 +1332,43 @@ show(location.hash.slice(1));
     next(); clearInterval(timer); timer=setInterval(next,SLIDE+HOLD);
   }
   function stopSwap(){clearInterval(timer);cancelAnimationFrame(raf);raf=0;onDone=null;win.classList.remove('keep')}
+  // 设置里「模型」这一行循环换（示意）
+  const mv=sw.querySelector('.mv'), MODELS=['Grok','Seed','GPT','DeepSeek','Kimi'];
+  let mi=0, mtimer=0;
+  function startModel(){
+    clearInterval(mtimer); mi=0; mv.textContent=MODELS[0]; mv.classList.remove('out');
+    mtimer=setInterval(()=>{
+      mi=(mi+1)%MODELS.length;
+      if(still){mv.textContent=MODELS[mi];return}
+      mv.classList.add('out'); setTimeout(()=>{mv.textContent=MODELS[mi];mv.classList.remove('out')},150);
+    },1500);
+  }
   function open(k){
     win.dataset.k=k;
     if(k==='swap') startSwap();
     ims.forEach(m=>m.classList.toggle('on',m.dataset.k===k));
-    if(k==='set'){pg.classList.add('rise');pg.offsetWidth;pg.classList.remove('rise');pg.classList.add('on')}
+    if(k==='set'){pg.classList.add('rise');pg.offsetWidth;pg.classList.remove('rise');pg.classList.add('on');startModel()}
   }
-  const covers={set:1,sleep:1,err:1};  // 这几页整屏盖住：换 bot 停在当前颜色，盖严了再收
+  const full={sleep:1,err:1};  // 休眠（熄屏 → 时钟）、异常：整屏直接盖上来，底下的页面等盖严了再收，不露出表情
   bs.forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.k; if(k===cur) return;
     bs.forEach(x=>x.setAttribute('aria-selected',x===b));
     cap.querySelector('b').textContent=b.textContent+'。'; cap.querySelector('span').textContent=b.dataset.cap;
     const my=++seq, go=()=>{if(my===seq) open(k)};
+    const was=cur; cur=k; clearInterval(mtimer);
+    if(full[k]){
+      if(was==='swap'){clearInterval(timer);win.classList.add('keep')}
+      ims.forEach(m=>m.classList.toggle('on',m.dataset.k===k));
+      setTimeout(()=>{
+        if(my!==seq) return;
+        stopSwap(); pg.classList.add('quiet'); pg.classList.remove('on'); win.dataset.k=k; pg.offsetWidth; pg.classList.remove('quiet');
+      },still?0:220);
+      return;
+    }
     pg.classList.remove('on'); ims.forEach(m=>m.classList.remove('on'));
-    const was=cur; cur=k;
     if(was==='swap'){
       clearInterval(timer); win.classList.add('keep'); win.dataset.k='idle';
-      if(covers[k]){open(k);setTimeout(()=>{if(my===seq)stopSwap()},300)}
+      if(k==='set'){open(k);setTimeout(()=>{if(my===seq)stopSwap()},300)}  // 设置从当前颜色上浮上来，盖严了再收
       else if(still||to===0&&!onDone){stopSwap();go()}
       else{  // 还在滑：等这一下滑完；然后接着往左滑回 Jarvis（黑底），再开新页
         const after=()=>{stopSwap();go()};
