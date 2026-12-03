@@ -363,6 +363,11 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 @media (max-width:760px){.block-head{flex-direction:column;align-items:flex-start;gap:8px}}
 .faces.big{margin-top:72px}
 @media (max-width:900px){.botpair{gap:56px}.botpair>.center{padding-top:0}}
+.botpair{grid-template-rows:auto auto;align-items:stretch}
+.botpair>div{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:0}
+.botpair>.center{padding-top:0}
+.botpair .pickshot{align-self:center}
+.botpair .cap,.botpair>.center .cap{text-align:center;margin:32px auto 0;max-width:none;text-wrap:balance}
 
 /* ===== 动效 ===== */
 section.page{animation:in .28s var(--ease-out) both}
@@ -674,11 +679,11 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     <div class="botpair">
       <div>
         <div class="appshot"><img src="img/app/Bot.png" alt="Ultra Bot App Bot 页"></div>
-        <p class="cap"><b>Mac 端选择</b>：从 Grok&nbsp;Bot 现有 bot 中勾选，拖动排序；主 bot 固定第一位，另外最多 7 个；保存后 1 分钟内同步到设备。</p>
+        <p class="cap"><b>Mac 端选择</b>：勾选 bot、拖动排序，<span class="nw">1 分钟内</span>同步到设备。</p>
       </div>
       <div class="center">
         <div class="pickshot"><img src="img/ui/08_选bot.png" alt="设备选 bot 界面"></div>
-        <p class="cap"><b>设备上切换</b>：长按左键，bot 环形排列，点选切换。</p>
+        <p class="cap"><b>设备上切换</b>：长按左键，环形排开，<span class="nw">点选切换。</span></p>
       </div>
     </div>
     <table style="margin-top:72px">
