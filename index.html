@@ -637,7 +637,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 .zA-base{display:block;width:100%;height:auto}
 .zA-scr{position:absolute;left:20.157%;top:14.66%;width:59.686%;height:58.38%;border-radius:50%;overflow:hidden;background:#000}
 .zA-scr img,.zA-scr video{display:block;width:100%;height:100%;object-fit:cover}
-.zA-scr .zA-hi{position:absolute;inset:0} /* 放大时用的 3072 高清静帧（= 视频第一帧），缩到设备大小后淡出、换视频 */
+.zA-scr .zA-hi{position:absolute;inset:0} /* 放大时用的 4608 高清静帧（= 视频第 536 帧：两眼水平、正好居中），缩到设备大小后淡出、换视频 */
 .zA-t figcaption{font-size:14px;color:rgba(242,241,237,.75);margin-top:14px;opacity:0}
 body{overflow-x:clip}
 @media (max-width:700px){.zA-wall{grid-template-columns:repeat(3,1fr);gap:28px 24px;width:84vw}.zA-t figcaption{font-size:12px;margin-top:8px}}
@@ -865,7 +865,7 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/10_laughing.webp" alt=""></div></div><figcaption>大笑</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/15_surprised.webp" alt=""></div></div><figcaption>惊讶</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/12_curious.webp" alt=""></div></div><figcaption>好奇</figcaption></figure>
-      <figure class="zA-t main"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><video class="zA-v" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="zA-hi" src="img/render/ui/idle_hd.webp" alt=""></div></div><figcaption>待机</figcaption></figure>
+      <figure class="zA-t main"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><video class="zA-v" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="auto" aria-label="待机表情"></video><img class="zA-hi" src="img/render/ui/idle_hd.webp" alt=""></div></div><figcaption>待机</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/16_suspicious.webp" alt=""></div></div><figcaption>怀疑</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/17_angry.webp" alt=""></div></div><figcaption>生气</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/18_confused.webp" alt=""></div></div><figcaption>疑惑</figcaption></figure>
@@ -1542,12 +1542,14 @@ show(location.hash.slice(1));
       T(wall,at.x-w.x-s*cx,at.y-w.y-s*cy,s);
       tiles.forEach((t,i)=>{if(t!==main)t.style.opacity=cl((u2-dist[i]*.45)/.45)});
       const c=cl((p-.86)/.08); caps.forEach(f=>f.style.opacity=c);
-      const h=cl((p-.42)/.06); hi.style.opacity=1-h; g_live(h>=1); // 淡出时视频停在第一帧（和静帧同一帧），完全换掉后才开始播
+      const h=cl((p-.42)/.06); hi.style.opacity=1-h; g_live(h>=1); // 淡出时视频停在第 536 帧（和静帧同一帧），完全换掉后才开始播
     }});
-    // 放大阶段视频停在第一帧、盖着高清静帧；缩到设备大小后静帧淡出、视频从头播
+    // 放大阶段视频停在和静帧同一帧（第 536 帧）、盖着高清静帧；缩到设备大小后静帧淡出、视频从这一帧接着播
+    const T0=536/30, park=()=>{try{vid.currentTime=T0}catch(e){}};
+    if(vid.readyState>=1) park(); else vid.addEventListener('loadedmetadata',park,{once:true});
     let seen=false, live=false;
     new IntersectionObserver(es=>{seen=es[0].isIntersecting; if(!seen) vid.pause(); else if(live) vid.play().catch(()=>{})}).observe(zA);
-    g_live=on=>{if(on===live)return; live=on; if(on){vid.currentTime=0; if(seen) vid.play().catch(()=>{})} else {vid.pause(); vid.currentTime=0}};
+    g_live=on=>{if(on===live)return; live=on; if(on){park(); if(seen) vid.play().catch(()=>{})} else {vid.pause(); park()}};
   }
 
   let ticking=false;
