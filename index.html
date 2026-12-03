@@ -639,6 +639,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 .zA-base{display:block;width:100%;height:auto}
 .zA-scr{position:absolute;left:20.157%;top:14.66%;width:59.686%;height:58.38%;border-radius:50%;overflow:hidden;background:#000}
 .zA-scr img,.zA-scr video{display:block;width:100%;height:100%;object-fit:cover}
+.zA-scr .zA-hi{position:absolute;inset:0} /* 放大时用的 3072 高清静帧（= 视频第一帧），缩到设备大小后淡出、换视频 */
 .zA-t figcaption{font-size:14px;color:rgba(242,241,237,.75);margin-top:-2px;opacity:0}
 body{overflow-x:clip}
 @media (max-width:700px){.zA-wall{grid-template-columns:repeat(3,1fr);gap:2px 14px;width:88vw}.zA-t figcaption{font-size:12px}}
@@ -778,21 +779,21 @@ body{overflow-x:clip}
     </div>
     <!-- 方案 A：满屏表情缩进设备屏幕，再拉远成一面表情墙（照 Apple HomeView「A perfect face for any space」） -->
     <div class="zA"><div class="zA-pin"><div class="zA-wall">
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/01_listening.png" alt="" loading="lazy"></div></div><figcaption>聆听</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/02_thinking.png" alt="" loading="lazy"></div></div><figcaption>思考</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/03_streaming.png" alt="" loading="lazy"></div></div><figcaption>回答</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/08_happy.png" alt="" loading="lazy"></div></div><figcaption>开心</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/10_laughing.png" alt="" loading="lazy"></div></div><figcaption>大笑</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/15_surprised.png" alt="" loading="lazy"></div></div><figcaption>惊讶</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/12_curious.png" alt="" loading="lazy"></div></div><figcaption>好奇</figcaption></figure>
-      <figure class="zA-t main"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt=""><div class="zA-scr"><video class="zA-v" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video></div></div><figcaption>待机</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/16_suspicious.png" alt="" loading="lazy"></div></div><figcaption>怀疑</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/17_angry.png" alt="" loading="lazy"></div></div><figcaption>生气</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/18_confused.png" alt="" loading="lazy"></div></div><figcaption>疑惑</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/19_sad.png" alt="" loading="lazy"></div></div><figcaption>难过</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/07_drowsy.png" alt="" loading="lazy"></div></div><figcaption>犯困</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/04_sleeping.png" alt="" loading="lazy"></div></div><figcaption>睡眠</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/27_alerting.png" alt="" loading="lazy"></div></div><figcaption>警示</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/01_listening.webp" alt="" loading="lazy"></div></div><figcaption>聆听</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/02_thinking.webp" alt="" loading="lazy"></div></div><figcaption>思考</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/03_streaming.webp" alt="" loading="lazy"></div></div><figcaption>回答</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/08_happy.webp" alt="" loading="lazy"></div></div><figcaption>开心</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/10_laughing.webp" alt="" loading="lazy"></div></div><figcaption>大笑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/15_surprised.webp" alt="" loading="lazy"></div></div><figcaption>惊讶</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/12_curious.webp" alt="" loading="lazy"></div></div><figcaption>好奇</figcaption></figure>
+      <figure class="zA-t main"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><video class="zA-v" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="zA-hi" src="img/render/ui/idle_hd.webp" alt=""></div></div><figcaption>待机</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/16_suspicious.webp" alt="" loading="lazy"></div></div><figcaption>怀疑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/17_angry.webp" alt="" loading="lazy"></div></div><figcaption>生气</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/18_confused.webp" alt="" loading="lazy"></div></div><figcaption>疑惑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/19_sad.webp" alt="" loading="lazy"></div></div><figcaption>难过</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/07_drowsy.webp" alt="" loading="lazy"></div></div><figcaption>犯困</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/04_sleeping.webp" alt="" loading="lazy"></div></div><figcaption>睡眠</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/27_alerting.webp" alt="" loading="lazy"></div></div><figcaption>警示</figcaption></figure>
     </div></div></div>
   </div>
 
@@ -1431,7 +1432,8 @@ show(location.hash.slice(1));
   const zA=document.querySelector('.zA');
   if(zA){
     const pin=zA.firstElementChild, wall=pin.firstElementChild, tiles=[...wall.children], main=wall.querySelector('.main');
-    const vid=main.querySelector('video'), caps=tiles.map(t=>t.querySelector('figcaption'));
+    const vid=main.querySelector('video'), hi=main.querySelector('.zA-hi'), caps=tiles.map(t=>t.querySelector('figcaption'));
+    let g_live=()=>{};
     let g;
     stages.push({st:zA,measure(){
       wall.style.transform='';
@@ -1452,8 +1454,12 @@ show(location.hash.slice(1));
       T(wall,at.x-w.x-s*cx,at.y-w.y-s*cy,s);
       tiles.forEach((t,i)=>{if(t!==main)t.style.opacity=cl((u2-dist[i]*.45)/.45)});
       const c=cl((p-.86)/.08); caps.forEach(f=>f.style.opacity=c);
+      const h=cl((p-.42)/.06); hi.style.opacity=1-h; g_live(h>0);
     }});
-    new IntersectionObserver(es=>es[0].isIntersecting?vid.play().catch(()=>{}):vid.pause()).observe(zA);
+    // 放大阶段视频停在第一帧、盖着高清静帧；缩到设备大小后静帧淡出、视频从头播
+    let seen=false, live=false;
+    new IntersectionObserver(es=>{seen=es[0].isIntersecting; if(!seen) vid.pause(); else if(live) vid.play().catch(()=>{})}).observe(zA);
+    g_live=on=>{if(on===live)return; live=on; if(on){vid.currentTime=0; if(seen) vid.play().catch(()=>{})} else {vid.pause(); vid.currentTime=0}};
   }
 
   let ticking=false;
