@@ -649,7 +649,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
     <div class="grid g4" style="margin-top:44px">
       <div data-d="dc-mem" tabindex="0" role="button" class="has-d card"><h4>记忆</h4><p class="sm muted">延续首席的对话与记忆，和 Grok&nbsp;Bot 共用一个会话。</p></div>
-      <div data-d="dc-bg" tabindex="0" role="button" class="has-d card"><h4>后台执行</h4><p class="sm muted">通话中交办的任务由首席转交后台处理，可调用看板、<span class="nw">已连接应用与云电脑。</span></p></div>
+      <div data-d="dc-bg" tabindex="0" role="button" class="has-d card"><h4>后台执行</h4><p class="sm muted">交办的任务由首席转给后台，可用看板、<span class="nw">已连接应用和云电脑。</span></p></div>
       <div data-d="dc-report" tabindex="0" role="button" class="has-d card"><h4>通话中回报</h4><p class="sm muted">后台处理完成后，首席在同一通话中直接回报结果。</p></div>
       <div data-d="dc-transfer" tabindex="0" role="button" class="has-d card"><h4>转接</h4><p class="sm muted">说「转给生活管家」，通过 Grok&nbsp;Bot 内置能力将通话转接至<span class="nw">对应&nbsp;bot。</span></p></div>
     </div>
@@ -692,8 +692,8 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     <p class="note">名单在设备开机、通话结束及每 60 秒同步一次。群聊不支持语音通话，不在名单中。</p>
     <div class="block-head" style="margin-top:88px"><h3>两套方案</h3><p>想和首席本人聊，用方案一；想让 Mac 稳定地替你办事，用方案二。在设备设置的「模型」一项随时切换。</p></div>
     <div class="grid g2">
-      <div data-d="plan-grok" tabindex="0" role="button" class="has-d card"><span class="k">方案一</span><h3 style="margin-top:6px">Grok&nbsp;Bot</h3><p class="muted">直接与首席通话；Grok&nbsp;Bot 里的各个 bot 都能切换、转接。</p></div>
-      <div data-d="plan-seed" tabindex="0" role="button" class="has-d card"><span class="k">方案二</span><h3 style="margin-top:6px">Seed + Codex</h3><p class="muted">Seed 实时语音在前台对话；查日程、邮件、文件、操作电脑交给 Codex 在后台完成，查好由同一个声音回报，期间照常聊。</p></div>
+      <div data-d="plan-grok" tabindex="0" role="button" class="has-d card"><span class="k">方案一</span><h3 style="margin-top:6px">Grok&nbsp;Bot</h3><p class="muted">直接与首席通话；Grok&nbsp;Bot 里的各个 bot 都能切换、转接，交办的任务由后台处理。</p></div>
+      <div data-d="plan-seed" tabindex="0" role="button" class="has-d card"><span class="k">方案二</span><h3 style="margin-top:6px">Seed + Codex</h3><p class="muted">Seed 实时语音在前台对话；查日程、邮件、文件和操作电脑交给 Codex，做完由同一个声音回报。</p></div>
     </div>
 
     <table class="why2" style="margin-top:40px">
@@ -994,7 +994,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
     <h3 class="parts-k">Ultra&nbsp;Bot&nbsp;Max</h3>
     <div class="parts">
-      <div data-d="mx-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-P4</h4><p>双核 400&nbsp;MHz，32MB PSRAM；唤醒词、双麦音频处理、720×720 界面绘制</p></div></div>
+      <div data-d="mx-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-P4</h4><p>双核 400&nbsp;MHz，32MB PSRAM；界面与音频</p></div></div>
       <div data-d="mx-board" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_back.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主板</span><h4>微雪 4 英寸圆屏主板</h4><p>P4、C6 与音频芯片都在板上，背面接按键</p></div></div>
       <div data-d="mx-c6" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32c6_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">无线</span><h4>乐鑫 ESP32-C6</h4><p>Wi-Fi&nbsp;6 协处理器，经 SDIO 为主控联网</p></div></div>
       <div data-d="mx-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES7210 双麦 + ES8311</h4><p>双麦收音，采集回放信号做回声消除</p></div></div>
