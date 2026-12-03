@@ -368,6 +368,32 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .ui-win{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);border-radius:50%;overflow:hidden;background:#000}
 .ui-scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s var(--ease-out)}
 .ui-scr.on{opacity:1}
+/* 设置页照 Max：从下面浮上来 64/466（240ms 缓出），关时整页沉出屏幕（260ms 缓入），不淡入淡出 */
+.ui-pg{opacity:1;transform:translateY(100%);visibility:hidden;transition:transform .26s cubic-bezier(.55,.055,.675,.19),visibility 0s .26s}
+.ui-pg.rise{transform:translateY(13.7%);visibility:visible;transition:none}
+.ui-pg.on{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.215,.61,.355,1)}
+.ui-face,.ui-face .fv,.ui-face .pc{position:absolute;inset:0;width:100%;height:100%}
+.ui-face{border-radius:50%;overflow:hidden;transform-origin:50% 50%;transform:scale(1.03);
+  transition:transform .32s cubic-bezier(.55,.055,.675,.19) .16s}
+.ui-face .fv{object-fit:cover;display:block}
+.ui-face .pc{opacity:0;transition:opacity .32s cubic-bezier(.55,.055,.675,.19) .16s}
+.ui-pick{position:absolute;inset:0;pointer-events:none}
+/* 选 bot 照 Max：中间满屏表情缩成圆球（320ms），周围 6 个从 2.4 倍远处依次飞进（每个错开 30ms、240ms 缓出三次方）；关时倒着放 */
+.pb{position:absolute;width:25.75%;height:25.75%;left:37.125%;top:37.125%;opacity:0;
+  --a:calc(var(--i) * 60deg);--dx:calc(sin(var(--a)) * 125.05%);--dy:calc(cos(var(--a)) * -125.05%);
+  transform:translate(calc(var(--dx) * 2.4),calc(var(--dy) * 2.4));
+  transition:transform .24s cubic-bezier(.55,.055,.675,.19) calc((5 - var(--i)) * 30ms + 30ms),opacity 0s calc((5 - var(--i)) * 30ms + 270ms)}
+.ui-win[data-k="bot"] .ui-face{transform:scale(.2575);transition:transform .32s cubic-bezier(.215,.61,.355,1)}
+.ui-win[data-k="bot"] .ui-face .pc{opacity:1;transition:opacity .32s cubic-bezier(.215,.61,.355,1)}
+.ui-win[data-k="bot"] .pb{opacity:1;transform:translate(var(--dx),var(--dy));
+  transition:transform .24s cubic-bezier(.215,.61,.355,1) calc(var(--i) * 30ms + 60ms),opacity 0s calc(var(--i) * 30ms + 60ms)}
+/* 音量：外圈（灰底 + 白色当前值）顺时针扫到 70% */
+.ui-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);opacity:0;transition:opacity .2s var(--ease-out)}
+.ui-ring circle{fill:none;stroke-width:2.4}
+.ui-ring .trk{stroke:#333}
+.ui-ring .val{stroke:#fff;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .2s var(--ease-out)}
+.ui-win[data-k="vol"] .ui-ring{opacity:1}
+.ui-win[data-k="vol"] .ui-ring .val{stroke-dashoffset:30;transition:stroke-dashoffset .7s cubic-bezier(.215,.61,.355,1) .1s}
 .seg{display:inline-flex;gap:2px;margin-top:44px;padding:4px;border-radius:999px;background:rgba(38,37,30,.07);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:none;border:0;background:none;font:inherit;font-size:15px;color:var(--ink2);padding:9px 18px;border-radius:999px;cursor:pointer;transition:background-color .2s var(--ease-out),color .2s var(--ease-out)}
@@ -376,7 +402,7 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .seg-cap{margin:20px 0 0;font-size:17px;color:var(--sub);text-align:center}
 .seg-cap b{color:var(--ink);font-weight:600}
 @media (max-width:600px){.seg button{font-size:14px;padding:8px 13px}.seg-cap{font-size:15px}}
-@media (prefers-reduced-motion:reduce){.ui-scr,.seg button{transition:none}}
+@media (prefers-reduced-motion:reduce){.ui-scr,.ui-pg,.ui-pg.on,.ui-face,.ui-face .pc,.pb,.ui-win[data-k] .pb,.ui-win[data-k] .ui-face,.ui-win[data-k] .ui-face .pc,.ui-ring,.ui-ring .val,.ui-win[data-k] .ui-ring .val,.seg button{transition:none!important}}
 .cmp-dev img.sm{height:190px;margin-top:70px}
 @media (max-width:700px){.cmp-dev img.sm{height:116px;margin-top:44px}}
 @media (max-width:900px){.botpair{gap:56px}.botpair>.center{padding-top:0}}
@@ -780,7 +806,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
 
     <div class="uisw" style="margin-top:96px">
-      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win"><img class="ui-scr on" data-k="idle" src="img/faces-gb/00_idle.png" alt="待机"><img class="ui-scr" data-k="bot" src="img/ui/08_选bot.png" alt="选 bot" loading="lazy"><img class="ui-scr" data-k="set" src="img/ui/01_设置.png" alt="设置" loading="lazy"><img class="ui-scr" data-k="vol" src="img/ui/07_音量圈.png" alt="音量" loading="lazy"><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
+      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><svg class="ui-ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="48.4"/><circle class="val" cx="50" cy="50" r="48.4" pathLength="100"/></svg><img class="ui-scr ui-pg" data-k="set" src="img/ui/01_设置.png" alt="设置" loading="lazy"><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
       <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项">设置</button><button type="button" role="tab" aria-selected="false" data-k="vol" data-cap="设置里调节，外圈显示当前值">音量</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
       <p class="seg-cap"><b>待机。</b><span>表情随通话状态变化</span></p>
     </div>
@@ -1271,15 +1297,29 @@ tabs.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.p);sho
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();const id=a.getAttribute('href').slice(1);history.replaceState(null,'','#'+id);show(id)}});
 document.querySelectorAll('.faq details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.faq details').forEach(o=>{if(o!==d)o.open=false})}));
 show(location.hash.slice(1));
-// 设备界面切换
+// 设备界面切换（动效照 Max：先关当前页，再开新页）
 (function(){
   const sw=document.querySelector('.uisw'); if(!sw) return;
-  const bs=[...sw.querySelectorAll('.seg button')], ims=[...sw.querySelectorAll('.ui-scr')], cap=sw.querySelector('.seg-cap');
+  const win=sw.querySelector('.ui-win'), fv=sw.querySelector('.fv'), pg=sw.querySelector('.ui-pg');
+  const bs=[...sw.querySelectorAll('.seg button')], ims=[...sw.querySelectorAll('.ui-scr:not(.ui-pg)')], cap=sw.querySelector('.seg-cap');
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const closeMs={bot:480,set:260,vol:200,sleep:200,err:200,idle:0};
+  let cur='idle', seq=0;
+  function open(k){
+    win.dataset.k=k;
+    ims.forEach(m=>m.classList.toggle('on',m.dataset.k===k));
+    if(k==='set'){pg.classList.add('rise');pg.offsetWidth;pg.classList.remove('rise');pg.classList.add('on')}
+  }
   bs.forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k; if(k===cur) return;
     bs.forEach(x=>x.setAttribute('aria-selected',x===b));
-    ims.forEach(m=>m.classList.toggle('on',m.dataset.k===b.dataset.k));
     cap.querySelector('b').textContent=b.textContent+'。'; cap.querySelector('span').textContent=b.dataset.cap;
+    const my=++seq, wait=still?0:closeMs[cur];
+    win.dataset.k='idle'; pg.classList.remove('on'); ims.forEach(m=>m.classList.remove('on'));
+    cur=k; setTimeout(()=>{if(my===seq) open(k)},wait);
   }));
+  // 表情视频：看得见才播；减少动效时停在第一帧
+  if(!still) new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?fv.play().catch(()=>{}):fv.pause()),{threshold:.2}).observe(win);
 })();
 // 滚动进入
 (function(){
