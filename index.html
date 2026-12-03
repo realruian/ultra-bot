@@ -977,6 +977,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 
   <div class="block">
     <div class="block-head"><h2>芯片与零件</h2><p>以下芯片与元件可单独采购。自研电路板时主芯片沿用、固件不变，麦克风与扬声器升级（见进度页「已知问题」）。</p></div>
+    <h3 class="parts-k">Ultra&nbsp;Bot</h3>
     <div class="parts">
       <div data-d="pt-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32s3_module.png" alt=""></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-S3R8</h4><p>双核 240 MHz，集成 Wi-Fi，内置 8MB PSRAM；本地唤醒词识别、音频处理、屏幕驱动</p></div></div>
       <div data-d="pt-pcb" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_amoled175_pcb.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主板</span><h4>主板 + 16MB Flash</h4><p>承载主控和以下各芯片；IO 扩展 M5IOE1 接振动马达和按键；图为同类圆形主板</p></div></div>
@@ -985,13 +986,21 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <div data-d="pt-pwr" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/sf_lipo400.png" alt="" loading="lazy"></div><div class="txt"><span class="k">电源</span><h4><span class="nw">锂电池 +</span> <span class="nw">电源管理 M5PM1</span></h4><p>充电、电量、开关机；底座供电；图为同类锂电池</p></div></div>
       <div data-d="pt-imu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/sf_bmi270.png" alt="" loading="lazy"></div><div class="txt"><span class="k">传感器</span><h4>6 轴姿态 BMI270 + 时钟 RX8130CE</h4><p>已在板上，预留拿起亮屏、断网计时；图为同款传感器模块</p></div></div>
     </div>
-    <p class="muted sm" style="margin-top:24px">当前样机直接采用 M5Stack StopWatch 整机，以上芯片都在它的主板上，外加 3D 打印球壳与底座；后续可改为自研电路板。</p>
+    <h3 class="parts-k">Ultra&nbsp;Bot&nbsp;Max</h3>
+    <div class="parts">
+      <div class="part"><div class="pic chipname">ESP32-P4</div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-P4</h4><p>双核 400&nbsp;MHz，32MB PSRAM；唤醒词、双麦音频处理、720×720 界面绘制</p></div></div>
+      <div class="part"><div class="pic chipname">ESP32-C6</div><div class="txt"><span class="k">无线</span><h4>乐鑫 ESP32-C6</h4><p>Wi-Fi&nbsp;6 协处理器，经 SDIO 为主控联网</p></div></div>
+      <div class="part"><div class="pic"><img src="img/parts/cut/ws_p4_4c.png" alt="" loading="lazy"></div><div class="txt"><span class="k">屏幕</span><h4><span class="nw">4 英寸</span><span class="nw">圆形 LCD</span></h4><p>720×720，MIPI 接口，电容触摸；与主控同在一块板上</p></div></div>
+      <div class="part"><div class="pic chipname">ES7210</div><div class="txt"><span class="k">音频</span><h4>ES7210 双麦 + ES8311</h4><p>双麦克风收音，并采集扬声器回放信号，用于回声消除</p></div></div>
+      <div class="part"><div class="pic chipname">SPK</div><div class="txt"><span class="k">扬声器</span><h4>外接箱体扬声器</h4><p>99 × 44&nbsp;mm 箱体，装在球壳后半，背面横槽出声</p></div></div>
+      <div class="part"><div class="pic chipname">KEY</div><div class="txt"><span class="k">按键</span><h4>两个外接按键模块</h4><p>装在球壳背面上方，接主板 GPIO</p></div></div>
+    </div>
+    <p class="muted sm" style="margin-top:24px">当前样机采用现成主板：Ultra&nbsp;Bot 为 M5Stack StopWatch 整机，Ultra&nbsp;Bot&nbsp;Max 为微雪 ESP32-P4 4 英寸圆屏板，各配 3D 打印外壳；后续可改为自研电路板。</p>
   </div>
 
   <div class="block">
     <div class="block-head"><h2>其他形态</h2></div>
-    <div class="grid g2">
-      <div class="card"><span class="tag ok">样机已完成</span><h3 style="margin-top:10px">4 英寸大屏</h3><p class="sm muted">同一套软件。微雪 ESP32-P4 4 英寸圆屏板（720×720），双麦克风，外接扬声器，预留摄像头接口；球形，直径 16 cm，屏幕上仰 20°，直接立在桌上。</p></div>
+    <div class="grid">
       <div class="card"><span class="tag mid">样机已实测</span><h3 style="margin-top:10px">转头（ballbot）</h3><p class="sm muted">同一设备装入球形头部，底座为微雪舵机驱动板 + MG90S 舵机，随表情转动，说话时最大摆幅 ±18°。进度见 <a href="#progress">进度</a>「开发中」。</p></div>
     </div>
   </div>
@@ -1002,7 +1011,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
   <div class="hero">
     <p class="eyebrow">02 · 进度</p>
     <h1>进度</h1>
-    <p class="lead">截至 2026-12-03，10&nbsp;项核心功能已在真机上验证；转头样机已装好并实测，4&nbsp;英寸大屏样机已完成。下方依次是开发中、已知问题与改进、待开发。</p>
+    <p class="lead">截至 2026-12-03，10&nbsp;项核心功能已在真机上验证；Ultra&nbsp;Bot 与 Ultra&nbsp;Bot&nbsp;Max 两种尺寸的样机均已完成，转头样机已装好并实测。下方依次是开发中、已知问题与改进、待开发。</p>
   </div>
 
   <table>
@@ -1038,7 +1047,6 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     <table style="margin-top:24px">
       <tbody>
         <tr><th>多 AI</th><td><span class="tag mid">真机测试中</span>Seed 前台对话 + Codex 后台办事，设备设置里切换；模拟设备已测通</td></tr>
-        <tr><th>4 英寸大屏</th><td><span class="tag ok">样机已完成</span>同一套软件已在大屏板上运行；表情、界面按 720×720 重绘；球形外壳已装好</td></tr>
       </tbody>
     </table>
   </div>
@@ -1065,7 +1073,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     <div class="block-head"><h2>待开发</h2></div>
     <table>
       <tbody>
-        <tr><th>拍照识别</th><td><span class="tag no">未开始</span>4 英寸大屏形态的摄像头接口拍照，交给首席</td></tr>
+        <tr><th>拍照识别</th><td><span class="tag no">未开始</span>用 Ultra&nbsp;Bot&nbsp;Max 的摄像头接口拍照，交给首席</td></tr>
         <tr><th>多设备接力</th><td><span class="tag no">未开始</span>多台设备连接同一 Mac，由后台转发</td></tr>
         <tr><th>更多后台 AI</th><td><span class="tag idea">规划中</span>资料包清单中的 Hermes、Claude&nbsp;Code、Kimi、Gemini、DeepSeek 等，以及任意 API、命令行工具</td></tr>
         <tr><th>静音 / 安静时间</th><td><span class="tag no">未开始</span>设置中暂停唤醒；按时段不响应；物理断开麦克风需改硬件</td></tr>
@@ -1127,7 +1135,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
         <tr><th>表情</th><td><span class="nw">屏幕显示</span><span class="nw">动态眼睛</span></td><td><span class="tag ok">已实现</span>30 种状态，触摸有反应</td></tr>
         <tr><th>首次配置</th><td>扫码配网</td><td><span class="tag ok">已实现</span>设备扫码配网，Mac 分步引导</td></tr>
         <tr><th>转头</th><td>左右各 30°，朝向说话人</td><td><span class="tag mid">样机已实测</span>头部随表情左右摆动；朝向说话人规划中</td></tr>
-        <tr><th>拍照识别</th><td>拍照后回答，带遮挡滑盖</td><td><span class="tag idea">规划中</span>4 英寸大屏形态的摄像头接口拍照，交给首席</td></tr>
+        <tr><th>拍照识别</th><td>拍照后回答，带遮挡滑盖</td><td><span class="tag idea">规划中</span>用 Ultra&nbsp;Bot&nbsp;Max 的摄像头接口拍照，交给首席</td></tr>
         <tr><th>多设备接力</th><td>多台设备之间接续对话</td><td><span class="tag idea">规划中</span>多台设备连接同一 Mac，由后台转发</td></tr>
       </tbody>
     </table>
