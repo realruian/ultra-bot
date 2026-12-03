@@ -34,9 +34,8 @@ nav.tabs button:hover{background:var(--card2)}
 nav.tabs button.on{background:var(--ink);color:#f7f7f4}
 
 main{max-width:1200px;margin:0 auto;padding:0 32px 120px}
-section.page{display:none;animation:in .35s ease both}
+section.page{display:none}
 section.page.on{display:block}
-@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* 字 */
 .eyebrow{font:12px/1 var(--mono);letter-spacing:.06em;color:var(--sub);text-transform:uppercase;margin:0 0 18px}
@@ -529,12 +528,10 @@ section.page{animation:in .28s var(--ease-out) both}
 
 
 /* ============ 视差 / 页签切换 / 截图进场 ============ */
-.page.enter{animation:pageIn .45s var(--ease-out)}
-@keyframes pageIn{from{opacity:0;transform:translateY(14px)}}
 .appshot.rv{transform:perspective(1400px) rotateX(10deg) translateY(32px) scale(.98);transform-origin:50% 100%}
 .appshot.rv.in{transform:none}
 [data-par]{will-change:translate}
-@media (prefers-reduced-motion:reduce){.page.enter{animation:none}.appshot.rv{transform:none}}
+@media (prefers-reduced-motion:reduce){.appshot.rv{transform:none}}
 /* ============ 详情弹窗 ============ */
 .has-d{cursor:pointer;position:relative}
 .has-d:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
@@ -1316,7 +1313,6 @@ function show(id){
   tabs.forEach(b=>b.classList.toggle('on',b.dataset.p===id));
   window.scrollTo(0,0);
   const pg=document.getElementById(id);
-  if(show.ready&&pg){pg.classList.remove('enter');void pg.offsetWidth;pg.classList.add('enter');pg.addEventListener('animationend',()=>pg.classList.remove('enter'),{once:true})}
   show.ready=true;
   dispatchEvent(new Event('scroll'));
 }
@@ -1339,7 +1335,7 @@ show(location.hash.slice(1));
   // 换 bot：同一帧表情画两份，分界线左边旧 bot、右边新 bot；四个 bot 轮流往左滑（名单同固件默认：Jarvis 黑底，其余染色）
   const BOTS=[null,'#FF6700','#FF9800','#FF309B'], HOLD=1500, SLIDE=320;
   const cv=sw.querySelector('.ui-swap'), cx=cv.getContext('2d'), N=cv.width;
-  let from=0, to=0, t0=-1e9, raf=0, timer=0, onDone=null;
+  let from=0, to=0, t0=-1e9, raf=0, timer=0, onDone=null, vis=false;
   function page(x,c0,c1,tint){
     if(c1<=c0) return;
     cx.save(); cx.beginPath(); cx.rect(c0,0,c1-c0,N); cx.clip();
@@ -1351,14 +1347,21 @@ show(location.hash.slice(1));
     const t=still?1:Math.min(1,(now-t0)/SLIDE), e=1-Math.pow(1-t,3), split=Math.round(N*(1-e));
     page(-N*e,0,split,BOTS[from]); page(split,split,N,BOTS[to]);
     if(t>=1&&onDone){const f=onDone;onDone=null;from=to;f()}
-    raf=requestAnimationFrame(draw);
+    raf=vis?requestAnimationFrame(draw):0;  // 滚出屏幕就停，回来再接着画
   }
   function slideTo(i,done){from=to;to=i;t0=performance.now();onDone=done||null}
   function startSwap(){
     from=to=0; t0=-1e9; cancelAnimationFrame(raf); raf=requestAnimationFrame(draw);
-    const next=()=>slideTo((to+1)%BOTS.length);
-    next(); clearInterval(timer); timer=setInterval(next,SLIDE+HOLD);
+    nextBot(); clearInterval(timer); timer=setInterval(nextBot,SLIDE+HOLD);
   }
+  const nextBot=()=>slideTo((to+1)%BOTS.length);
+  // 看不见时停掉重画和轮播计时，滚回来接着放
+  new IntersectionObserver(es=>{
+    vis=es[0].isIntersecting;
+    if(faceK!=='swap') return;
+    if(vis){ if(!raf) raf=requestAnimationFrame(draw); if(!onDone){clearInterval(timer);timer=setInterval(nextBot,SLIDE+HOLD)} }
+    else clearInterval(timer);
+  }).observe(win);
   function stopSwap(){clearInterval(timer);cancelAnimationFrame(raf);raf=0;onDone=null;win.classList.remove('keep')}
   // 设置里「模型」这一行循环换（示意）
   const mv=sw.querySelector('.mv'), MODELS=['Grok','Seed','GPT','DeepSeek','Kimi'];
@@ -1478,7 +1481,7 @@ show(location.hash.slice(1));
   if(!ims.length||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const src=(im,i)=>im.dataset.turn+String(i).padStart(2,'0')+'.webp';
   let cur=-1, ticking=false, loaded=false;
-  new IntersectionObserver(es=>{if(es[0].isIntersecting&&!loaded){loaded=true;ims.forEach(im=>{for(let i=0;i<F;i++){const m=new Image();m.src=src(im,i)}})}},{rootMargin:'100% 0px'}).observe(box);
+  new IntersectionObserver(es=>{if(es[0].isIntersecting&&!loaded){loaded=true;ims.forEach(im=>{for(let i=0;i<F;i++){const m=new Image();m.src=src(im,i);m.decode().catch(()=>{})}})}},{rootMargin:'100% 0px'}).observe(box);
   function upd(){
     ticking=false;
     // 图顶刚露出屏幕底边时是第 0 帧（侧着），图中心滑到屏幕 45% 高时转完
