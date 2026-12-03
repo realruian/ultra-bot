@@ -388,16 +388,10 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .ui-win[data-k="bot"] .pb{opacity:1;transform:translate(var(--dx),var(--dy));
   transition:transform .24s cubic-bezier(.215,.61,.355,1) calc(var(--i) * 30ms + 60ms),opacity 0s calc(var(--i) * 30ms + 60ms)}
 /* 音量：外圈（灰底 + 白色当前值）顺时针扫到 70% */
-/* 换 bot 照 Max：整屏（底色 + 表情）横着滑到下一个 bot，320ms 缓出三次方；底部名字条带新 bot 的底色一起滑进来 */
+/* 换 bot 照 Max：整屏（底色 + 表情）横着滑到下一个 bot，320ms 缓出三次方；四个 bot 轮流换 */
 .ui-win{container-type:inline-size}
 .ui-swap{position:absolute;inset:0;width:100%;height:100%;display:none;transform:scale(1.03)}
-.ui-win[data-k="swap"] .ui-swap,.ui-win[data-k="swapout"] .ui-swap{display:block}
-.ui-name{position:absolute;left:0;right:0;top:74.72%;height:19.31%;background:#FF6700;color:#fff;text-align:center;
-  font-size:6.53cqw;line-height:1.36;letter-spacing:.14cqw;transform:translateX(100%);visibility:hidden}
-.ui-name i{position:absolute;bottom:0;width:2.08cqw;height:2.08cqw;border-radius:50%;background:#FF9D5A;left:calc(50% - 1.04cqw + (var(--d) - 1.5) * 4.17cqw)}
-.ui-name i.on{background:#fff}
-.ui-win[data-k="swap"] .ui-name{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.215,.61,.355,1)}
-.ui-win[data-k="swapout"] .ui-name{visibility:visible;transition:transform .32s cubic-bezier(.215,.61,.355,1)}
+.ui-win[data-k="swap"] .ui-swap,.ui-win.keep .ui-swap{display:block}
 .seg{display:inline-flex;gap:2px;margin-top:44px;padding:4px;border-radius:999px;background:rgba(38,37,30,.07);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:none;border:0;background:none;font:inherit;font-size:15px;color:var(--ink2);padding:9px 18px;border-radius:999px;cursor:pointer;transition:background-color .2s var(--ease-out),color .2s var(--ease-out)}
@@ -406,7 +400,7 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .seg-cap{margin:20px 0 0;font-size:17px;color:var(--sub);text-align:center}
 .seg-cap b{color:var(--ink);font-weight:600}
 @media (max-width:600px){.seg button{font-size:14px;padding:8px 13px}.seg-cap{font-size:15px}}
-@media (prefers-reduced-motion:reduce){.ui-scr,.ui-pg,.ui-pg.on,.ui-face,.ui-face .pc,.pb,.ui-win[data-k] .pb,.ui-win[data-k] .ui-face,.ui-win[data-k] .ui-face .pc,.ui-win[data-k] .ui-name,.seg button{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.ui-scr,.ui-pg,.ui-pg.on,.ui-face,.ui-face .pc,.pb,.ui-win[data-k] .pb,.ui-win[data-k] .ui-face,.ui-win[data-k] .ui-face .pc,.seg button{transition:none!important}}
 .cmp-dev img.sm{height:190px;margin-top:70px}
 @media (max-width:700px){.cmp-dev img.sm{height:116px;margin-top:44px}}
 @media (max-width:900px){.botpair{gap:56px}.botpair>.center{padding-top:0}}
@@ -810,8 +804,8 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
 
     <div class="uisw" style="margin-top:96px">
-      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><div class="ui-name" aria-hidden="true">生活管家<i style="--d:0"></i><i class="on" style="--d:1"></i><i style="--d:2"></i><i style="--d:3"></i></div><img class="ui-scr ui-pg" data-k="set" src="img/render/ui/max_settings.png" alt="设置" loading="lazy"><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
-      <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项，比如模型">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
+      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><img class="ui-scr ui-pg" data-k="set" src="img/render/ui/max_settings.png" alt="设置" loading="lazy"><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
+      <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项，比如模型">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
       <p class="seg-cap"><b>待机。</b><span>表情随通话状态变化</span></p>
     </div>
     <div class="grid g2" style="margin-top:72px;align-items:start;gap:40px">
@@ -1307,39 +1301,55 @@ show(location.hash.slice(1));
   const win=sw.querySelector('.ui-win'), fv=sw.querySelector('.fv'), pg=sw.querySelector('.ui-pg');
   const bs=[...sw.querySelectorAll('.seg button')], ims=[...sw.querySelectorAll('.ui-scr:not(.ui-pg)')], cap=sw.querySelector('.seg-cap');
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const closeMs={bot:480,set:260,swap:320,sleep:200,err:200,idle:0};
+  const closeMs={bot:480,set:260,swap:0,sleep:200,err:200,idle:0};
   let cur='idle', seq=0;
-  // 换 bot：同一帧表情画两份，分界线左边旧 bot（黑底白眼）、右边新 bot（橙底），dir=1 滑进，-1 滑回
+  // 换 bot：同一帧表情画两份，分界线左边旧 bot、右边新 bot；四个 bot 轮流往左滑（名单同固件默认：Jarvis 黑底，其余染色）
+  const BOTS=[null,'#FF6700','#FF9800','#FF309B'], HOLD=1500, SLIDE=320;
   const cv=sw.querySelector('.ui-swap'), cx=cv.getContext('2d'), N=cv.width;
-  let swapT0=0, swapDir=1, raf=0;
-  function page(x,clip0,clip1,tint){
-    cx.save(); cx.beginPath(); cx.rect(clip0,0,clip1-clip0,N); cx.clip();
+  let from=0, to=0, t0=-1e9, raf=0, timer=0, onDone=null;
+  function page(x,c0,c1,tint){
+    if(c1<=c0) return;
+    cx.save(); cx.beginPath(); cx.rect(c0,0,c1-c0,N); cx.clip();
     cx.drawImage(fv,x,0,N,N);
-    if(tint){cx.globalCompositeOperation='lighten';cx.fillStyle=tint;cx.fillRect(clip0,0,clip1-clip0,N)}
+    if(tint){cx.globalCompositeOperation='lighten';cx.fillStyle=tint;cx.fillRect(c0,0,c1-c0,N)}
     cx.restore();
   }
-  function drawSwap(now){
-    let t=still?1:Math.min(1,(now-swapT0)/320); const e=1-Math.pow(1-t,3);
-    const p=swapDir>0?e:1-e, split=Math.round(N*(1-p));  // p：新 bot 占了多少
-    if(split>0) page(-N*p,0,split,null);
-    if(split<N) page(split,split,N,'#FF6700');
-    if(swapDir>0||t<1) raf=requestAnimationFrame(drawSwap); else raf=0;
+  function draw(now){
+    const t=still?1:Math.min(1,(now-t0)/SLIDE), e=1-Math.pow(1-t,3), split=Math.round(N*(1-e));
+    page(-N*e,0,split,BOTS[from]); page(split,split,N,BOTS[to]);
+    if(t>=1&&onDone){const f=onDone;onDone=null;from=to;f()}
+    raf=requestAnimationFrame(draw);
   }
-  function startSwap(dir){cancelAnimationFrame(raf);swapDir=dir;swapT0=performance.now();raf=requestAnimationFrame(drawSwap)}
+  function slideTo(i,done){from=to;to=i;t0=performance.now();onDone=done||null}
+  function startSwap(){
+    from=to=0; t0=-1e9; cancelAnimationFrame(raf); raf=requestAnimationFrame(draw);
+    const next=()=>slideTo((to+1)%BOTS.length);
+    next(); clearInterval(timer); timer=setInterval(next,SLIDE+HOLD);
+  }
+  function stopSwap(){clearInterval(timer);cancelAnimationFrame(raf);raf=0;onDone=null;win.classList.remove('keep')}
   function open(k){
     win.dataset.k=k;
-    if(k==='swap') startSwap(1);
+    if(k==='swap') startSwap();
     ims.forEach(m=>m.classList.toggle('on',m.dataset.k===k));
     if(k==='set'){pg.classList.add('rise');pg.offsetWidth;pg.classList.remove('rise');pg.classList.add('on')}
   }
+  const covers={set:1,sleep:1,err:1};  // 这几页整屏盖住：换 bot 停在当前颜色，盖严了再收
   bs.forEach(b=>b.addEventListener('click',()=>{
     const k=b.dataset.k; if(k===cur) return;
     bs.forEach(x=>x.setAttribute('aria-selected',x===b));
     cap.querySelector('b').textContent=b.textContent+'。'; cap.querySelector('span').textContent=b.dataset.cap;
-    const my=++seq, wait=still?0:closeMs[cur];
-    if(cur==='swap'&&!still){startSwap(-1);win.dataset.k='swapout'}else win.dataset.k='idle';
+    const my=++seq, go=()=>{if(my===seq) open(k)};
     pg.classList.remove('on'); ims.forEach(m=>m.classList.remove('on'));
-    cur=k; setTimeout(()=>{if(my===seq) open(k)},wait);
+    const was=cur; cur=k;
+    if(was==='swap'){
+      clearInterval(timer); win.classList.add('keep'); win.dataset.k='idle';
+      if(covers[k]){open(k);setTimeout(()=>{if(my===seq)stopSwap()},300)}
+      else if(still||to===0&&!onDone){stopSwap();go()}
+      else{const after=()=>{stopSwap();go()}; if(onDone){onDone=()=>slideTo(0,after)}else slideTo(0,after)}
+      return;
+    }
+    win.dataset.k='idle';
+    setTimeout(go,still?0:closeMs[was]);
   }));
   // 表情视频：看得见才播；减少动效时停在第一帧
   if(!still) new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?fv.play().catch(()=>{}):fv.pause()),{threshold:.2}).observe(win);
