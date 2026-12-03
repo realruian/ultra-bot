@@ -1345,7 +1345,10 @@ show(location.hash.slice(1));
       clearInterval(timer); win.classList.add('keep'); win.dataset.k='idle';
       if(covers[k]){open(k);setTimeout(()=>{if(my===seq)stopSwap()},300)}
       else if(still||to===0&&!onDone){stopSwap();go()}
-      else{const after=()=>{stopSwap();go()}; if(onDone){onDone=()=>slideTo(0,after)}else slideTo(0,after)}
+      else{  // 还在滑：等这一下滑完；然后接着往左滑回 Jarvis（黑底），再开新页
+        const after=()=>{stopSwap();go()};
+        if(performance.now()-t0<SLIDE) onDone=()=>slideTo(0,after); else slideTo(0,after);
+      }
       return;
     }
     win.dataset.k='idle';
