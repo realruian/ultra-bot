@@ -672,15 +672,6 @@ body{overflow-x:clip}
 @keyframes vizdraw{to{stroke-dashoffset:0}}
 .viz-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 28px}
 .viz-src{font-size:12px;color:var(--faint);margin:12px 0 0}
-.viz-size{margin:0 0 56px}
-.viz-size .body{fill:var(--card2);stroke:var(--line2);stroke-width:1.2}
-.viz-size .scr{fill:#2c2b27}
-.viz-size .ground{stroke:var(--line2)}
-.viz-size .dim{stroke:var(--faint);stroke-width:1}
-.viz-size .dm{fill:var(--ink2);font-size:14px;font-family:var(--mono)}
-.viz-size .nm{fill:var(--ink);font-size:17px;font-weight:600}
-.viz-size .sm{font-size:13px}
-.viz-size .tk{font-size:12px}
 /* 能力树 */
 .tree{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:36px;align-items:center;margin:8px 0 0}
 .t-root{position:relative;display:flex;justify-content:center}
@@ -1305,7 +1296,6 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
 
   <div class="block">
     <div class="block-head"><h2>硬件组成</h2></div>
-    <!--viz:size--><figure class="viz viz-size"><div class="viz-sc" style="--mw:640px"><svg viewBox="0 0 1010 392" role="img" aria-label="按真实比例的正面外形：B1 宽 245 毫米、高 172 毫米；Ultra Bot 直径 78 毫米；Ultra Bot Max 直径 160 毫米"><rect class="body" x="92" y="270" width="367.5" height="60" rx="13.5"/><path class="body" d="M107 272 L119 96 Q120 72 143 72 L399.5 72 Q422.5 72 423.5 96 L438.5 272 Z"/><rect class="scr" x="137" y="111" width="192" height="123" rx="7.5"/><line class="dim" x1="92" x2="459.5" y1="50" y2="50"/><line class="dim" x1="92" x2="92" y1="44" y2="56"/><line class="dim" x1="459.5" x2="459.5" y1="44" y2="56"/><text class="dm" x="275.8" y="41" text-anchor="middle">245 mm</text><line class="dim" x1="70" x2="70" y1="72" y2="330"/><line class="dim" x1="64" x2="76" y1="72" y2="72"/><line class="dim" x1="64" x2="76" y1="330" y2="330"/><text class="dm" x="60" y="206" text-anchor="end">172 mm</text><text class="nm" x="275.8" y="360" text-anchor="middle">参考方案 B1</text><text class="sm" x="275.8" y="380" text-anchor="middle">外包尺寸 245 × 148 × 172 mm</text><path class="body" d="M730 330 A120 120 0 1 1 870 330 Z"/><ellipse class="scr" cx="800" cy="226.5" rx="76.1" ry="71.5"/><line class="dim" x1="680" x2="920" y1="90.5" y2="90.5"/><line class="dim" x1="680" x2="680" y1="84.5" y2="96.5"/><line class="dim" x1="920" x2="920" y1="84.5" y2="96.5"/><text class="dm" x="800" y="81.5" text-anchor="middle">Ø160 mm</text><line class="dim" x1="942" x2="942" y1="112.5" y2="330"/><line class="dim" x1="936" x2="948" y1="112.5" y2="112.5"/><line class="dim" x1="936" x2="948" y1="330" y2="330"/><text class="dm" x="952" y="226.2" text-anchor="start">145 mm</text><text class="nm" x="800" y="360" text-anchor="middle">Ultra Bot Max</text><text class="sm" x="800" y="380" text-anchor="middle">4 英寸屏，立在桌上</text><circle class="body" cx="575" cy="271.5" r="58.5"/><circle class="scr" cx="575" cy="271.5" r="33.3"/><line class="dim" x1="516.5" x2="633.5" y1="191" y2="191"/><line class="dim" x1="516.5" x2="516.5" y1="185" y2="197"/><line class="dim" x1="633.5" x2="633.5" y1="185" y2="197"/><text class="dm" x="575" y="182" text-anchor="middle">Ø78 mm</text><text class="nm" x="575" y="360" text-anchor="middle">Ultra Bot</text><text class="sm" x="575" y="380" text-anchor="middle">1.75 英寸屏（不含底座）</text><line class="ground" x1="20" x2="990" y1="330" y2="330"/><line class="dim" x1="840" x2="990" y1="26" y2="26"/><line class="dim" x1="840" x2="840" y1="21" y2="31"/><line class="dim" x1="990" x2="990" y1="21" y2="31"/><text class="tk" x="832" y="30" text-anchor="end">比例尺 100 mm</text></svg></div><figcaption>正面外形按真实比例；B1 的机身轮廓和屏幕位置按外包尺寸与照片示意。</figcaption></figure><!--/viz:size-->
     <div class="cmp c3">
       <div class="cmp-head"><div class="col-a">参考方案 B1</div><div class="col-b">Ultra&nbsp;Bot</div><div class="col-b">Ultra&nbsp;Bot&nbsp;Max</div></div>
       <div class="cmp-dev">
@@ -1590,7 +1580,7 @@ show(location.hash.slice(1));
 // 滚动进入
 (function(){
   const groups='.grid,.flowline,.says,.botpair,.steps,.faces,.views,.stats,.screens,.parts,.cmp-dev,.t-branches';
-  const singles='.feat,.ai-list,.sec>.center,.sec>h2,.block-head,.appshot,.sec>table,.block>table,.callout,.cmp-row,.scene,.dev-row,.faq,.note,.cap,.band-in>h2,.band-in>.lead,.t-root,.t-legend,.viz-size';
+  const singles='.feat,.ai-list,.sec>.center,.sec>h2,.block-head,.appshot,.sec>table,.block>table,.callout,.cmp-row,.scene,.dev-row,.faq,.note,.cap,.band-in>h2,.band-in>.lead,.t-root,.t-legend';
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>t.style.transitionDelay='',1300)}}),{rootMargin:'0px 0px -8% 0px'});
   const seen=new Set();
   document.querySelectorAll(groups).forEach(g=>[...g.children].forEach((c,i)=>{if(seen.has(c))return;seen.add(c);c.classList.add('rv');c.style.transitionDelay=Math.min(i,8)*60+'ms';io.observe(c)}));
