@@ -632,7 +632,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 .zA{position:relative}
 .zA{height:360vh;margin:40px calc(50% - 50vw) 0}
 .zA-pin{position:sticky;top:var(--hh,61px);height:calc(100vh - var(--hh,61px));overflow:hidden;display:grid;place-items:center}
-.zA-wall{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 28px;width:min(940px,90vw);transform-origin:0 0}
+.zA-wall{display:grid;grid-template-columns:repeat(5,1fr);gap:44px 64px;width:min(1000px,84vw);transform-origin:0 0}
 .zA-t{margin:0;text-align:center}
 .zA-t:not(.main){opacity:0}
 .zA-dev{position:relative}
@@ -640,9 +640,9 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 .zA-scr{position:absolute;left:20.157%;top:14.66%;width:59.686%;height:58.38%;border-radius:50%;overflow:hidden;background:#000}
 .zA-scr img,.zA-scr video{display:block;width:100%;height:100%;object-fit:cover}
 .zA-scr .zA-hi{position:absolute;inset:0} /* 放大时用的 3072 高清静帧（= 视频第一帧），缩到设备大小后淡出、换视频 */
-.zA-t figcaption{font-size:14px;color:rgba(242,241,237,.75);margin-top:-2px;opacity:0}
+.zA-t figcaption{font-size:14px;color:rgba(242,241,237,.75);margin-top:14px;opacity:0}
 body{overflow-x:clip}
-@media (max-width:700px){.zA-wall{grid-template-columns:repeat(3,1fr);gap:2px 14px;width:88vw}.zA-t figcaption{font-size:12px}}
+@media (max-width:700px){.zA-wall{grid-template-columns:repeat(3,1fr);gap:28px 24px;width:84vw}.zA-t figcaption{font-size:12px;margin-top:8px}}
 @media (prefers-reduced-motion:reduce){
   .zA{height:auto}.zA-pin{position:static;height:auto;overflow:visible}
   .zA-t:not(.main),.zA-t figcaption{opacity:1}
@@ -779,21 +779,21 @@ body{overflow-x:clip}
     </div>
     <!-- 方案 A：满屏表情缩进设备屏幕，再拉远成一面表情墙（照 Apple HomeView「A perfect face for any space」） -->
     <div class="zA"><div class="zA-pin"><div class="zA-wall">
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/01_listening.webp" alt="" loading="lazy"></div></div><figcaption>聆听</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/02_thinking.webp" alt="" loading="lazy"></div></div><figcaption>思考</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/03_streaming.webp" alt="" loading="lazy"></div></div><figcaption>回答</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/08_happy.webp" alt="" loading="lazy"></div></div><figcaption>开心</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/10_laughing.webp" alt="" loading="lazy"></div></div><figcaption>大笑</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/15_surprised.webp" alt="" loading="lazy"></div></div><figcaption>惊讶</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/12_curious.webp" alt="" loading="lazy"></div></div><figcaption>好奇</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/01_listening.webp" alt=""></div></div><figcaption>聆听</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/02_thinking.webp" alt=""></div></div><figcaption>思考</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/03_streaming.webp" alt=""></div></div><figcaption>回答</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/08_happy.webp" alt=""></div></div><figcaption>开心</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/10_laughing.webp" alt=""></div></div><figcaption>大笑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/15_surprised.webp" alt=""></div></div><figcaption>惊讶</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/12_curious.webp" alt=""></div></div><figcaption>好奇</figcaption></figure>
       <figure class="zA-t main"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><video class="zA-v" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="zA-hi" src="img/render/ui/idle_hd.webp" alt=""></div></div><figcaption>待机</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/16_suspicious.webp" alt="" loading="lazy"></div></div><figcaption>怀疑</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/17_angry.webp" alt="" loading="lazy"></div></div><figcaption>生气</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/18_confused.webp" alt="" loading="lazy"></div></div><figcaption>疑惑</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/19_sad.webp" alt="" loading="lazy"></div></div><figcaption>难过</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/07_drowsy.webp" alt="" loading="lazy"></div></div><figcaption>犯困</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/04_sleeping.webp" alt="" loading="lazy"></div></div><figcaption>睡眠</figcaption></figure>
-      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb-hd/27_alerting.webp" alt="" loading="lazy"></div></div><figcaption>警示</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/16_suspicious.webp" alt=""></div></div><figcaption>怀疑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/17_angry.webp" alt=""></div></div><figcaption>生气</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/18_confused.webp" alt=""></div></div><figcaption>疑惑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/19_sad.webp" alt=""></div></div><figcaption>难过</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/07_drowsy.webp" alt=""></div></div><figcaption>犯困</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/04_sleeping.webp" alt=""></div></div><figcaption>睡眠</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/27_alerting.webp" alt=""></div></div><figcaption>警示</figcaption></figure>
     </div></div></div>
   </div>
 
