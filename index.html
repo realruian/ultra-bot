@@ -726,8 +726,11 @@ body{overflow-x:clip}
   .t-br::after{width:20px}
   .t-cat{justify-self:start}.t-cat::after{display:none}
   .t-leaves li{grid-template-columns:1fr}
+  .t-leaves li::after{top:21px}.t-leaves li:first-child::before{top:21px}.t-leaves li:last-child::before{bottom:calc(100% - 21px)}
+  .t-br::after{top:46px}.t-br:first-child::before{top:46px}.t-br:last-child::before{bottom:calc(100% - 46px)}
   .t-legend{margin-left:0}
 }
+.dlg-more,.d-sec,.viz,.viz-pair>*{min-width:0}
 @media (prefers-reduced-motion:reduce){.viz .dl{animation:none;stroke-dashoffset:0}.t-more>summary::before{transition:none}}
 
 .nw{white-space:nowrap}
