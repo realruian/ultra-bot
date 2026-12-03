@@ -628,12 +628,10 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
   dialog.dlg.closing{animation-direction:reverse}
   .msg{animation:none;opacity:1;transform:none}
 }
-/* 滚动缩放（方案 A–D，照 Apple HomeView）：段落里放一个固定画面，滚动进度驱动缩放；减少动效时直接最终状态 */
-.zA,.zB,.zC{position:relative}
+/* 表情墙滚动缩放（照 Apple HomeView）：段落里放一个固定画面，滚动进度驱动缩放；减少动效时直接最终状态 */
+.zA{position:relative}
 .zA{height:360vh;margin:40px calc(50% - 50vw) 0}
-.zB{height:240vh}
-.zC{height:210vh;margin-top:8px}
-.zA-pin,.zB-pin,.zC-pin{position:sticky;top:var(--hh,61px);height:calc(100vh - var(--hh,61px));overflow:hidden;display:grid;place-items:center}
+.zA-pin{position:sticky;top:var(--hh,61px);height:calc(100vh - var(--hh,61px));overflow:hidden;display:grid;place-items:center}
 .zA-wall{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 28px;width:min(940px,90vw);transform-origin:0 0}
 .zA-t{margin:0;text-align:center}
 .zA-t:not(.main){opacity:0}
@@ -642,17 +640,11 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 .zA-scr{position:absolute;left:20.157%;top:14.66%;width:59.686%;height:58.38%;border-radius:50%;overflow:hidden;background:#000}
 .zA-scr img,.zA-scr video{display:block;width:100%;height:100%;object-fit:cover}
 .zA-t figcaption{font-size:14px;color:rgba(242,241,237,.75);margin-top:-2px;opacity:0}
-.zB,.zC{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
 body{overflow-x:clip}
-.zB .sizes{margin:0 auto;width:min(860px,calc(100% - 48px));transform-origin:0 0}
-.zB .cap-s{opacity:0}
-.zC .ui-dev{transform-origin:0 0}
-.zC .seg,.zC .seg-cap{opacity:0}
-.zD{will-change:transform}
 @media (max-width:700px){.zA-wall{grid-template-columns:repeat(3,1fr);gap:2px 14px;width:88vw}.zA-t figcaption{font-size:12px}}
 @media (prefers-reduced-motion:reduce){
-  .zA,.zB,.zC{height:auto}.zA-pin,.zB-pin,.zC-pin{position:static;height:auto;overflow:visible}
-  .zA-t:not(.main),.zA-t figcaption,.zB .cap-s,.zC .seg,.zC .seg-cap{opacity:1}
+  .zA{height:auto}.zA-pin{position:static;height:auto;overflow:visible}
+  .zA-t:not(.main),.zA-t figcaption{opacity:1}
 }
 </style>
 </head>
@@ -785,7 +777,7 @@ body{overflow-x:clip}
       <p class="lead">AI 每一步在想什么，都写在脸上：30 种表情随聆听、思考、回答切换。<br>轻点屏幕随机反应，拖动时视线跟随。</p>
     </div>
     <!-- 方案 A：满屏表情缩进设备屏幕，再拉远成一面表情墙（照 Apple HomeView「A perfect face for any space」） -->
-    <div class="zA" id="zoom-a"><div class="zA-pin"><div class="zA-wall">
+    <div class="zA"><div class="zA-pin"><div class="zA-wall">
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/01_listening.png" alt="" loading="lazy"></div></div><figcaption>聆听</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/02_thinking.png" alt="" loading="lazy"></div></div><figcaption>思考</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/03_streaming.png" alt="" loading="lazy"></div></div><figcaption>回答</figcaption></figure>
@@ -810,14 +802,11 @@ body{overflow-x:clip}
       <h2>设备上的操作</h2>
       <p class="lead">两个按键和触摸屏，常用操作都在设备上完成。</p>
     </div>
-    <!-- 方案 C：屏幕先铺满画面，往下滑缩回机身，再出现切换按钮 -->
-    <div class="zC" id="zoom-c"><div class="zC-pin">
-    <div class="uisw">
+    <div class="uisw" style="margin-top:72px">
       <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><div class="ui-scr ui-pg" data-k="set"><img src="img/render/ui/max_settings.png" alt="设置：选中「模型」" loading="lazy"><span class="mv" aria-hidden="true">Grok</span></div><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
       <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项，比如模型">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
       <p class="seg-cap"><b>待机。</b><span>表情随通话状态变化</span></p>
     </div>
-    </div></div>
     <div class="grid g2" style="margin-top:72px;align-items:start;gap:40px">
       <div class="card plain" style="padding:0">
         <table>
@@ -852,15 +841,12 @@ body{overflow-x:clip}
       <h2>两种尺寸</h2>
       <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。<br>规格与芯片见 <a href="#tech">技术方案</a>。</p>
     </div>
-    <!-- 方案 B：Max 侧面大特写，往下滑一边拉远一边转向正面，露出两台并排 -->
-    <div class="zB" id="zoom-b"><div class="zB-pin">
     <div class="sizes">
       <img src="img/render/turn/ultra_35.webp" data-turn="img/render/turn/ultra_" width="446" height="446" alt="Ultra Bot">
       <img src="img/render/turn/max_35.webp" data-turn="img/render/turn/max_" width="919" height="844" alt="Ultra Bot Max">
       <div class="cap-s"><h3>Ultra&nbsp;Bot</h3><p class="dim"><span class="nw">直径 78&nbsp;mm ·</span> <span class="nw">1.75 英寸</span></p><p><span class="nw">拿在手里，</span><span class="nw">内置电池</span></p></div>
       <div class="cap-s"><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dim"><span class="nw">直径 160&nbsp;mm ·</span> <span class="nw">4 英寸</span></p><p><span class="nw">立在桌上，</span><span class="nw">720×720 大屏</span></p></div>
     </div>
-    </div></div>
     <div style="height:72px"></div>
     <span class="k views-k">Ultra&nbsp;Bot · 直径 78&nbsp;mm</span>
     <div class="views">
@@ -883,7 +869,7 @@ body{overflow-x:clip}
       <h2>Mac 管理端</h2>
       <p class="lead">设备的 AI 调度中心：连接 Grok&nbsp;Bot 与 30+ 模型，记录每次通话。</p>
     </div>
-    <div class="appshot zD" id="zoom-d" style="margin-top:44px"><img src="img/app/总览.png" alt="Ultra Bot App 总览"></div>
+    <div class="appshot" style="margin-top:44px"><img src="img/app/总览.png" alt="Ultra Bot App 总览"></div>
     <p class="cap"><b>总览</b>：唤醒次数、接通率、平均接通时间、异常次数、最近通话。</p>
     <p class="note">首次安装引导：检查环境 → 系统权限 → 选择主 bot → 连接设备 → 试拨。系统组成与芯片见 <a href="#tech">技术方案</a>。</p>
   </div>
@@ -1430,7 +1416,7 @@ show(location.hash.slice(1));
   // 表情视频：看得见才播；减少动效时停在第一帧
   if(!still) new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?fv.play().catch(()=>{}):fv.pause()),{threshold:.2}).observe(win);
 })();
-// 滚动缩放（方案 A–D，照 Apple HomeView）：每段里一个固定画面，滚动进度 p（0→1）驱动缩放；减少动效时 CSS 直接给最终状态
+// 表情墙滚动缩放（照 Apple HomeView）：一个固定画面，滚动进度 p（0→1）驱动缩放；减少动效时 CSS 直接给最终状态
 (function(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const cl=v=>Math.min(1,Math.max(0,v)), eo=t=>1-Math.pow(1-t,3), eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
@@ -1470,60 +1456,32 @@ show(location.hash.slice(1));
     new IntersectionObserver(es=>es[0].isIntersecting?vid.play().catch(()=>{}):vid.pause()).observe(zA);
   }
 
-  // B 两种尺寸：Max 侧面大特写 → 拉远并转向正面，露出两台
-  const zB=document.querySelector('.zB');
-  if(zB){
-    const pin=zB.firstElementChild, sz=pin.querySelector('.sizes'), ims=[...sz.querySelectorAll('img[data-turn]')], mx=ims[ims.length-1], caps=[...sz.querySelectorAll('.cap-s')], F=36;
-    const src=(im,i)=>im.dataset.turn+String(i).padStart(2,'0')+'.webp';
-    let loaded=false,cur=-1,g;
-    new IntersectionObserver(es=>{if(es[0].isIntersecting&&!loaded){loaded=true;ims.forEach(im=>{for(let i=0;i<F;i++){const m=new Image();m.src=src(im,i)}})}},{rootMargin:'100% 0px'}).observe(zB);
-    stages.push({st:zB,measure(){
-      sz.style.transform='';
-      const P=box(pin,pin), z=box(sz,pin), m=box(mx,pin);
-      g={P,z,cx:m.x-z.x+m.w/2,cy:m.y-z.y+m.h/2,nx:m.x+m.w/2,ny:m.y+m.h/2,S0:Math.min(2.4,1.25*P.h/m.h)};
-    },draw(p){
-      const {P,z,cx,cy,nx,ny,S0}=g, u=eio(cl(p/.8)), s=geo(S0,1,u);
-      const ax=lerp(P.w/2,nx,u), ay=lerp(P.h/2,ny,u);
-      T(sz,ax-z.x-s*cx,ay-z.y-s*cy,s);
-      const i=Math.round(cl(p/.8)*(F-1)); if(i!==cur){cur=i;ims.forEach(im=>im.src=src(im,i))}
-      const c=cl((p-.8)/.14); caps.forEach(f=>{f.style.opacity=c;f.style.transform=`translateY(${(1-c)*12}px)`});
-    }});
-  }
-
-  // C 设备上的操作：界面先铺满画面 → 缩回机身 → 再出切换按钮
-  const zC=document.querySelector('.zC');
-  if(zC){
-    const pin=zC.firstElementChild, dev=pin.querySelector('.ui-dev'), win=pin.querySelector('.ui-win'), ctl=[pin.querySelector('.seg'),pin.querySelector('.seg-cap')];
-    let g;
-    stages.push({st:zC,measure(){
-      dev.style.transform='';
-      const P=box(pin,pin), d=box(dev,pin), w=box(win,pin);
-      g={P,d,cx:w.x-d.x+w.w/2,cy:w.y-d.y+w.h/2,nx:w.x+w.w/2,ny:w.y+w.h/2,S0:Math.hypot(P.w,P.h)/w.w*1.03};
-    },draw(p){
-      const {P,d,cx,cy,nx,ny,S0}=g, u=eio(cl(p/.7)), s=geo(S0,1,u);
-      T(dev,lerp(P.w/2,nx,u)-d.x-s*cx,lerp(P.h/2,ny,u)-d.y-s*cy,s);
-      const c=cl((p-.7)/.16);
-      ctl.forEach(e=>{e.style.opacity=c;e.style.transform=`translateY(${(1-c)*14}px)`;e.style.pointerEvents=c>.5?'':'none'});
-    }});
-  }
-
-  // D Mac 管理端：截图随滚动从后仰立起、放大到位
-  const zD=document.querySelector('.zD');
-  if(zD){
-    let top0=0;
-    stages.push({st:zD,measure(){zD.style.transform='';top0=zD.getBoundingClientRect().top+scrollY},
-      draw(){const vh=innerHeight, t=top0-scrollY, e=eo(cl((vh-t)/(vh*.7)));
-        zD.style.transform=`perspective(1400px) rotateX(${(1-e)*16}deg) translateY(${(1-e)*60}px) scale(${.88+.12*e})`},
-      prog(){return 0}});
-  }
-
   let ticking=false;
-  const run=()=>{ticking=false;stages.forEach(z=>z.draw(z.prog?0:prog(z.st)))};
+  const run=()=>{ticking=false;stages.forEach(z=>z.draw(prog(z.st)))};
   const measure=()=>{stages.forEach(z=>z.measure());run()};
   addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(run)}},{passive:true});
   addEventListener('resize',measure); addEventListener('load',measure);
   new ResizeObserver(()=>measure()).observe(document.body);
   measure();
+})();
+// 两种尺寸：往下滑时两台从侧面转向正面（70°，36 帧，渲染脚本 my-stopwatch/shell/v2-卡口/render/turn.sh）；减少动效时停在最后一帧
+(function(){
+  const box=document.querySelector('.sizes'); if(!box) return;
+  const ims=[...box.querySelectorAll('img[data-turn]')], F=36;
+  if(!ims.length||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const src=(im,i)=>im.dataset.turn+String(i).padStart(2,'0')+'.webp';
+  let cur=-1, ticking=false, loaded=false;
+  new IntersectionObserver(es=>{if(es[0].isIntersecting&&!loaded){loaded=true;ims.forEach(im=>{for(let i=0;i<F;i++){const m=new Image();m.src=src(im,i)}})}},{rootMargin:'100% 0px'}).observe(box);
+  function upd(){
+    ticking=false;
+    // 图顶刚露出屏幕底边时是第 0 帧（侧着），图中心滑到屏幕 45% 高时转完
+    const r=ims[ims.length-1].getBoundingClientRect(), vh=innerHeight;
+    const p=Math.min(1,Math.max(0,(vh-r.top)/(vh-(vh*.45-r.height/2))));
+    const i=Math.round(p*(F-1));
+    if(i!==cur){cur=i;ims.forEach(im=>im.src=src(im,i))}
+  }
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(upd)}},{passive:true});
+  addEventListener('resize',upd); upd();
 })();
 // 滚动进入
 (function(){
@@ -1532,7 +1490,7 @@ show(location.hash.slice(1));
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>t.style.transitionDelay='',1300)}}),{rootMargin:'0px 0px -8% 0px'});
   const seen=new Set();
   document.querySelectorAll(groups).forEach(g=>[...g.children].forEach((c,i)=>{if(seen.has(c))return;seen.add(c);c.classList.add('rv');c.style.transitionDelay=Math.min(i,8)*60+'ms';io.observe(c)}));
-  document.querySelectorAll(singles).forEach(el=>{if(seen.has(el)||el.closest('.rv')||el.classList.contains('zD'))return;seen.add(el);el.classList.add('rv');io.observe(el)});
+  document.querySelectorAll(singles).forEach(el=>{if(seen.has(el)||el.closest('.rv')))return;seen.add(el);el.classList.add('rv');io.observe(el)});
 })();
 // 第二批动效
 (function(){
