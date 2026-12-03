@@ -651,6 +651,7 @@ body{overflow-x:clip}
 .h-lg{display:inline-flex;align-items:center;gap:8px}
 .h-lg .lg{width:1.05em;height:1.05em;flex:none}
 .h-row{display:flex;align-items:center;gap:.3em}
+.lg-i{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:5px}
 th .h-lg{display:inline}
 th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
 </style>
@@ -772,7 +773,7 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
     <div class="ai-list">
       <div class="ai-row"><span class="k">优先支持</span><div><span class="chip"><img class="lg" src="img/logos/nousresearch.svg" alt="">Hermes</span><span class="chip"><img class="lg" src="img/logos/grok.svg" alt="">Grok&nbsp;Bot</span><span class="chip"><img class="lg" src="img/logos/claudecode.svg" alt="">Claude&nbsp;Code</span><span class="chip"><img class="lg" src="img/logos/codex.svg" alt="">Codex</span><span class="chip"><img class="lg" src="img/logos/kimi.svg" alt="">Kimi</span><span class="chip"><img class="lg" src="img/logos/gemini.svg" alt="">Gemini</span><span class="chip"><img class="lg" src="img/logos/deepseek.svg" alt="">DeepSeek</span><span class="chip"><img class="lg" src="img/logos/workbuddy.svg" alt="">WorkBuddy</span></div></div>
       <div class="ai-row"><span class="k">可选接入</span><div><span class="chip"><img class="lg" src="img/logos/openclaw.svg" alt="">OpenClaw</span><span class="chip"><img class="lg" src="img/logos/qwen.svg" alt="">Qwen&nbsp;Code</span><span class="chip"><img class="lg" src="img/logos/githubcopilot.svg" alt="">GitHub&nbsp;Copilot&nbsp;CLI</span><span class="chip"><img class="lg" src="img/logos/cursor.svg" alt="">Cursor</span><span class="chip"><img class="lg" src="img/logos/opencode.svg" alt="">OpenCode</span><span class="chip"><img class="lg" src="img/logos/grok.svg" alt="">Grok&nbsp;Build</span><span class="chip"><img class="lg" src="img/logos/kiro.svg" alt="">Kiro</span><span class="chip"><img class="lg" src="img/logos/junie.svg" alt="">Junie</span><span class="chip"><img class="lg" src="img/logos/mistral.svg" alt="">Mistral&nbsp;Vibe</span><span class="chip"><img class="lg" src="img/logos/goose.svg" alt="">Goose</span></div></div>
-      <div class="ai-row"><span class="k">通用接法</span><div><span class="chip">任意 API（OpenAI / Anthropic 格式）</span><span class="chip">任意命令行工具</span></div></div>
+      <div class="ai-row"><span class="k">通用接法</span><div><span class="chip"><img class="lg" src="img/logos/openai.svg" alt=""><img class="lg" src="img/logos/anthropic.svg" alt="" style="margin-left:-2px">任意 API（OpenAI / Anthropic 格式）</span><span class="chip">任意命令行工具</span></div></div>
     </div>
     <p class="cap">按搭建资料包的 AI 清单：后台办事的一层可换成以上任一种，前台语音也可换成其他实时语音模型。</p>
   </div>
@@ -1021,7 +1022,7 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
         <tr><td class="id">L2</td><th><span class="h-lg"><img class="lg" src="img/logos/claude.svg" alt="">Claude</span></th><td class="impl">Claude Opus 5.5 · Sonnet 5.5 · Haiku 5.5 · Fable 5.2</td><td class="prm">长文写作、代码工程、深度分析；经 Claude Code 命令行调度</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
         <tr><td class="id">L3</td><th><span class="h-lg"><img class="lg" src="img/logos/gemini.svg" alt="">Gemini</span></th><td class="impl">Gemini 4 Neon · Gemini 4 Carbon</td><td class="prm">超长上下文、多模态理解、视频与文档解析；经 Gemini CLI 调度</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
         <tr><td class="id">L4</td><th><span class="h-lg"><img class="lg" src="img/logos/grok.svg" alt="">Grok</span></th><td class="impl">Grok · Grok Build</td><td class="prm">实时资讯与社交平台检索；与方案一的首席同源</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">L5</td><th>国产大模型</th><td class="impl">DeepSeek V4 Pro · Kimi K3.1 · Qwen · GLM · MiniMax M3.1</td><td class="prm">中文写作、长文档、低成本批量任务；OpenAI 兼容接口一行接入</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
+        <tr><td class="id">L5</td><th>国产大模型</th><td class="impl"><img class="lg-i" src="img/logos/deepseek.svg" alt="">DeepSeek V4 Pro · <img class="lg-i" src="img/logos/kimi.svg" alt="">Kimi K3.1 · <img class="lg-i" src="img/logos/qwen.svg" alt="">Qwen · <img class="lg-i" src="img/logos/zhipu.svg" alt="">GLM · <img class="lg-i" src="img/logos/minimax.svg" alt="">MiniMax M3.1</td><td class="prm">中文写作、长文档、低成本批量任务；OpenAI 兼容接口一行接入</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
         <tr class="grp"><td colspan="5">V · 视觉</td></tr>
         <tr><td class="id">V1</td><th>图像生成</th><td class="impl">GPT Image 2.6 · Seedream 5.5 · Midjourney V7 · MiniMax H3 Image</td><td class="prm">海报、角色、分镜、产品图；多参考图保持角色一致</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
         <tr><td class="id">V2</td><th>视频生成</th><td class="impl">Seedance 2.5 · Veo 3.1 · 可灵 · Runway Gen-4 · MiniMax H3</td><td class="prm">文生视频、图生视频、首尾帧、多镜头延展</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
