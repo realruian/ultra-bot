@@ -291,6 +291,19 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .flowline div+div{padding-left:18px;border-left:1px solid var(--line)}
 .flowline h4{margin-top:8px}
 .botpair{display:grid;grid-template-columns:1.6fr 1fr;gap:48px;align-items:center;margin-top:48px}
+/* 两种尺寸：列宽按直径 78:160，图都按外轮廓裁，并排 = 真实比例 */
+.sizes{display:grid;grid-template-columns:78fr 160fr;column-gap:64px;max-width:860px;margin:56px auto 0}
+.sizes img{width:100%;height:auto;align-self:end;filter:drop-shadow(0 24px 28px rgba(38,37,30,.18))}
+.sizes .cap-s{text-align:center;margin-top:32px}
+.sizes h3{margin:0}
+.sizes .dim{font:13px/1.4 var(--mono);color:var(--sub);margin:8px 0 0}
+.sizes .cap-s p{font-size:15px;color:var(--sub);margin:10px 0 0;line-height:1.5}
+@media (max-width:600px){.sizes{column-gap:20px}.sizes .cap-s p{font-size:14px}}
+.views-k{display:block;margin:44px 0 0}
+.views-k+.views{margin-top:14px}
+.parts-k{margin:0 0 16px}
+.parts+.parts-k{margin-top:56px}
+.devspec th[scope=col]{white-space:nowrap}
 .pickshot img{width:280px;margin:0 auto;border-radius:50%;box-shadow:0 0 0 7px #2c2b27,0 30px 50px -20px rgba(0,0,0,.5)}
 @media (max-width:900px){.flowline,.botpair{grid-template-columns:1fr}.flowline div+div{border-left:none;padding-left:0}}
 
@@ -593,6 +606,20 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
   </div>
 
+  <!-- 1.5 两种尺寸 -->
+  <div class="sec">
+    <div class="center">
+      <h2>两种尺寸</h2>
+      <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。</p>
+    </div>
+    <div class="sizes">
+      <img src="img/render/max/size_ultra.webp" width="600" height="600" alt="Ultra Bot">
+      <img src="img/render/max/size_max.webp" width="1200" height="1184" alt="Ultra Bot Max">
+      <div class="cap-s"><h3>Ultra&nbsp;Bot</h3><p class="dim">直径 78&nbsp;mm · 1.75 英寸</p><p>可拿在手里；<span class="nw">内置电池，</span><span class="nw">底座充电，</span><span class="nw">振动反馈</span></p></div>
+      <div class="cap-s"><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dim">直径 160&nbsp;mm · 4 英寸</p><p><span class="nw">720×720 大屏、</span><span class="nw">双麦克风、</span><span class="nw">外接扬声器；</span><span class="nw">USB-C 供电，</span><span class="nw">直接立在桌上</span></p></div>
+    </div>
+  </div>
+
   <!-- 2 通话流程 -->
   <div class="sec">
     <div class="center">
@@ -709,12 +736,19 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
   <div class="sec">
     <div class="center">
       <h2>设备</h2>
-      <p class="lead">两个按键、触摸屏和振动，常用操作都在设备上完成。规格与芯片见 <a href="#tech">技术方案</a>。</p>
+      <p class="lead">两个按键和触摸屏，常用操作都在设备上完成。规格与芯片见 <a href="#tech">技术方案</a>。</p>
     </div>
-    <div class="views" style="margin-top:44px">
+    <span class="k views-k">Ultra&nbsp;Bot · 直径 78&nbsp;mm</span>
+    <div class="views">
       <div data-d="view" data-frame="0" tabindex="0" role="button" class="has-d shot"><img src="img/render/spin/00.webp" alt="正面"></div>
       <div data-d="view" data-frame="18" tabindex="0" role="button" class="has-d shot"><img src="img/render/spin/18.webp" alt="侧面"></div>
       <div data-d="view" data-frame="36" tabindex="0" role="button" class="has-d shot"><img src="img/render/spin/36.webp" alt="背面"></div>
+    </div>
+    <span class="k views-k">Ultra&nbsp;Bot&nbsp;Max · 直径 160&nbsp;mm</span>
+    <div class="views">
+      <div data-d="max" data-i="0" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/front.webp" alt="正面" loading="lazy"></div>
+      <div data-d="max" data-i="1" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/side.webp" alt="侧面" loading="lazy"></div>
+      <div data-d="max" data-i="2" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/back.webp" alt="背面" loading="lazy"></div>
     </div>
 
     <div class="screens g5" style="margin-top:88px">
@@ -744,7 +778,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
             <tr><th>休眠显示</th><td>时钟 / 睡眠表情</td></tr>
             <tr><th>亮度、音量</th><td>10–100%</td></tr>
             <tr><th>自动熄屏</th><td>不熄屏 / 5 分钟 / 30 分钟</td></tr>
-            <tr><th>振动、时间格式</th><td>开关；24 / 12 小时</td></tr>
+            <tr><th>振动、时间格式</th><td>开关（Ultra&nbsp;Bot）；24 / 12 小时</td></tr>
             <tr><th>Wi-Fi、还原</th><td>扫码添加网络；清除设置</td></tr>
           </tbody>
         </table>
@@ -922,20 +956,24 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
   </div>
 
   <div class="block">
-    <div class="block-head"><h2>设备规格</h2></div>
-    <div class="dev-row">
-      <div class="shot"><img src="img/render/spin/00.webp" alt="Ultra Bot 设备"></div>
-      <div class="spec">
-        <div><span>主控</span><span>ESP32-S3，双核 240 MHz，Wi-Fi；<span class="nw">16MB Flash</span> + <span class="nw">8MB PSRAM</span></span></div>
-        <div><span>屏幕</span><span>1.75 英寸圆形 AMOLED，466×466，电容触摸</span></div>
-        <div><span>音频</span><span>ES8311 编解码，单麦克风 + 扬声器</span></div>
-        <div><span>交互</span><span>双按键、电源键、触摸、振动马达</span></div>
-        <div><span>供电</span><span>450 mAh 锂电池，底座充电</span></div>
-        <div><span>外壳</span><span>磨砂球壳 + 底座，3D 打印</span></div>
-        <div><span>固件</span><span>基于开源 xiaozhi-esp32 修改</span></div>
-      </div>
+    <div class="block-head"><h2>设备规格</h2><p>两种尺寸跑同一套固件，差别在硬件。</p></div>
+    <table class="devspec">
+      <thead><tr><th scope="col"></th><th scope="col">Ultra&nbsp;Bot</th><th scope="col">Ultra&nbsp;Bot&nbsp;Max</th></tr></thead>
+      <tbody>
+        <tr><th>主控</th><td>ESP32-S3，双核 240&nbsp;MHz；<span class="nw">16MB Flash</span> + <span class="nw">8MB PSRAM</span></td><td>ESP32-P4，双核 400&nbsp;MHz；<span class="nw">32MB Flash</span> + <span class="nw">32MB PSRAM</span></td></tr>
+        <tr><th>无线</th><td>Wi-Fi，主控内置</td><td>Wi-Fi&nbsp;6，由 ESP32-C6 协处理器负责</td></tr>
+        <tr><th>屏幕</th><td>1.75 英寸圆形 AMOLED，466×466，电容触摸</td><td>4 英寸圆形 LCD，720×720，电容触摸</td></tr>
+        <tr><th>收音</th><td>单麦克风（ES8311）</td><td>双麦克风（ES7210）</td></tr>
+        <tr><th>扬声器</th><td>内置 1&nbsp;W 小扬声器</td><td>外接箱体扬声器</td></tr>
+        <tr><th>交互</th><td>双按键、电源键、触摸、振动马达</td><td>双按键、触摸</td></tr>
+        <tr><th>供电</th><td>450&nbsp;mAh 锂电池，底座充电</td><td>USB-C 供电</td></tr>
+        <tr><th>尺寸</th><td>球形，直径 78&nbsp;mm，配底座</td><td>球形，直径 160&nbsp;mm，高 145&nbsp;mm；屏幕上仰 20°</td></tr>
+        <tr><th>外壳</th><td>磨砂球壳 + 底座，3D 打印</td><td>球壳，底部切平直接立在桌上，3D 打印</td></tr>
+        <tr><th>摄像头</th><td>无</td><td>预留摄像头接口</td></tr>
+        <tr><th>固件</th><td colspan="2">同一套，基于开源 xiaozhi-esp32 修改</td></tr>
+      </tbody>
+    </table>
     </div>
-  </div>
 
   <div class="block">
     <div class="block-head"><h2>芯片与零件</h2><p>以下芯片与元件可单独采购。自研电路板时主芯片沿用、固件不变，麦克风与扬声器升级（见进度页「已知问题」）。</p></div>
