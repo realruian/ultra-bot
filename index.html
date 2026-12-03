@@ -628,6 +628,30 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
   dialog.dlg.closing{animation-direction:reverse}
   .msg{animation:none;opacity:1;transform:none}
 }
+/* 滚动缩放（方案 A–D，照 Apple HomeView）：段落里放一个固定画面，滚动进度驱动缩放；减少动效时直接最终状态 */
+.zA,.zB,.zC{position:relative}
+.zA{height:360vh;margin:40px -32px 0}
+.zB{height:240vh}
+.zC{height:210vh;margin-top:8px}
+.zA-pin,.zB-pin,.zC-pin{position:sticky;top:var(--hh,61px);height:calc(100vh - var(--hh,61px));overflow:hidden;display:grid;place-items:center}
+.zA-wall{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 28px;width:min(940px,90vw);transform-origin:0 0;will-change:transform}
+.zA-t{margin:0;text-align:center}
+.zA-t:not(.main){opacity:0}
+.zA-dev{position:relative}
+.zA-base{display:block;width:100%;height:auto}
+.zA-scr{position:absolute;left:20.157%;top:14.66%;width:59.686%;height:58.38%;border-radius:50%;overflow:hidden;background:#000}
+.zA-scr img,.zA-scr video{display:block;width:100%;height:100%;object-fit:cover}
+.zA-t figcaption{font-size:14px;color:rgba(242,241,237,.75);margin-top:-2px;opacity:0}
+.zB .sizes{margin:0 auto;width:100%;will-change:transform}
+.zB .cap-s{opacity:0}
+.zC .ui-dev{will-change:transform}
+.zC .seg,.zC .seg-cap{opacity:0}
+.zD{will-change:transform}
+@media (max-width:700px){.zA{margin:24px -20px 0}.zA-wall{grid-template-columns:repeat(3,1fr);gap:2px 14px;width:88vw}.zA-t figcaption{font-size:12px}}
+@media (prefers-reduced-motion:reduce){
+  .zA,.zB,.zC{height:auto}.zA-pin,.zB-pin,.zC-pin{position:static;height:auto;overflow:visible}
+  .zA-t:not(.main),.zA-t figcaption,.zB .cap-s,.zC .seg,.zC .seg-cap{opacity:1}
+}
 </style>
 </head>
 <body>
@@ -757,23 +781,25 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     <div class="band-in center">
       <h2>表情与交互</h2>
       <p class="lead">AI 每一步在想什么，都写在脸上：30 种表情随聆听、思考、回答切换。<br>轻点屏幕随机反应，拖动时视线跟随。</p>
-      <div class="faces big">
-        <div class="scr"><img src="img/faces-gb/00_idle.png" alt=""><div class="t">待机</div></div>
-        <div class="scr"><img src="img/faces-gb/01_listening.png" alt=""><div class="t">聆听</div></div>
-        <div class="scr"><img src="img/faces-gb/02_thinking.png" alt=""><div class="t">思考</div></div>
-        <div class="scr"><img src="img/faces-gb/03_streaming.png" alt=""><div class="t">回答</div></div>
-        <div class="scr"><img src="img/faces-gb/08_happy.png" alt=""><div class="t">开心</div></div>
-        <div class="scr"><img src="img/faces-gb/10_laughing.png" alt=""><div class="t">大笑</div></div>
-        <div class="scr"><img src="img/faces-gb/15_surprised.png" alt=""><div class="t">惊讶</div></div>
-        <div class="scr"><img src="img/faces-gb/12_curious.png" alt=""><div class="t">好奇</div></div>
-        <div class="scr"><img src="img/faces-gb/16_suspicious.png" alt=""><div class="t">怀疑</div></div>
-        <div class="scr"><img src="img/faces-gb/17_angry.png" alt=""><div class="t">生气</div></div>
-        <div class="scr"><img src="img/faces-gb/18_confused.png" alt=""><div class="t">疑惑</div></div>
-        <div class="scr"><img src="img/faces-gb/19_sad.png" alt=""><div class="t">难过</div></div>
-        <div class="scr"><img src="img/faces-gb/04_sleeping.png" alt=""><div class="t">睡眠</div></div>
-        <div class="scr"><img src="img/faces-gb/27_alerting.png" alt=""><div class="t">警示</div></div>
-      </div>
     </div>
+    <!-- 方案 A：满屏表情缩进设备屏幕，再拉远成一面表情墙（照 Apple HomeView「A perfect face for any space」） -->
+    <div class="zA"><div class="zA-pin"><div class="zA-wall">
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/01_listening.png" alt="" loading="lazy"></div></div><figcaption>聆听</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/02_thinking.png" alt="" loading="lazy"></div></div><figcaption>思考</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/03_streaming.png" alt="" loading="lazy"></div></div><figcaption>回答</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/08_happy.png" alt="" loading="lazy"></div></div><figcaption>开心</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/10_laughing.png" alt="" loading="lazy"></div></div><figcaption>大笑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/15_surprised.png" alt="" loading="lazy"></div></div><figcaption>惊讶</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/12_curious.png" alt="" loading="lazy"></div></div><figcaption>好奇</figcaption></figure>
+      <figure class="zA-t main"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt=""><div class="zA-scr"><video class="zA-v" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video></div></div><figcaption>待机</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/16_suspicious.png" alt="" loading="lazy"></div></div><figcaption>怀疑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/17_angry.png" alt="" loading="lazy"></div></div><figcaption>生气</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/18_confused.png" alt="" loading="lazy"></div></div><figcaption>疑惑</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/19_sad.png" alt="" loading="lazy"></div></div><figcaption>难过</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/07_drowsy.png" alt="" loading="lazy"></div></div><figcaption>犯困</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/04_sleeping.png" alt="" loading="lazy"></div></div><figcaption>睡眠</figcaption></figure>
+      <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/27_alerting.png" alt="" loading="lazy"></div></div><figcaption>警示</figcaption></figure>
+    </div></div></div>
   </div>
 
   <!-- 6 设备上的操作 -->
@@ -782,11 +808,14 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <h2>设备上的操作</h2>
       <p class="lead">两个按键和触摸屏，常用操作都在设备上完成。</p>
     </div>
-    <div class="uisw" style="margin-top:72px">
+    <!-- 方案 C：屏幕先铺满画面，往下滑缩回机身，再出现切换按钮 -->
+    <div class="zC"><div class="zC-pin">
+    <div class="uisw">
       <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><div class="ui-scr ui-pg" data-k="set"><img src="img/render/ui/max_settings.png" alt="设置：选中「模型」" loading="lazy"><span class="mv" aria-hidden="true">Grok</span></div><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
       <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项，比如模型">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
       <p class="seg-cap"><b>待机。</b><span>表情随通话状态变化</span></p>
     </div>
+    </div></div>
     <div class="grid g2" style="margin-top:72px;align-items:start;gap:40px">
       <div class="card plain" style="padding:0">
         <table>
@@ -821,12 +850,15 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <h2>两种尺寸</h2>
       <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。<br>规格与芯片见 <a href="#tech">技术方案</a>。</p>
     </div>
+    <!-- 方案 B：Max 侧面大特写，往下滑一边拉远一边转向正面，露出两台并排 -->
+    <div class="zB"><div class="zB-pin">
     <div class="sizes">
       <img src="img/render/turn/ultra_35.webp" data-turn="img/render/turn/ultra_" width="446" height="446" alt="Ultra Bot">
       <img src="img/render/turn/max_35.webp" data-turn="img/render/turn/max_" width="919" height="844" alt="Ultra Bot Max">
       <div class="cap-s"><h3>Ultra&nbsp;Bot</h3><p class="dim"><span class="nw">直径 78&nbsp;mm ·</span> <span class="nw">1.75 英寸</span></p><p><span class="nw">拿在手里，</span><span class="nw">内置电池</span></p></div>
       <div class="cap-s"><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dim"><span class="nw">直径 160&nbsp;mm ·</span> <span class="nw">4 英寸</span></p><p><span class="nw">立在桌上，</span><span class="nw">720×720 大屏</span></p></div>
     </div>
+    </div></div>
     <div style="height:72px"></div>
     <span class="k views-k">Ultra&nbsp;Bot · 直径 78&nbsp;mm</span>
     <div class="views">
@@ -849,7 +881,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <h2>Mac 管理端</h2>
       <p class="lead">设备的 AI 调度中心：连接 Grok&nbsp;Bot 与 30+ 模型，记录每次通话。</p>
     </div>
-    <div class="appshot" style="margin-top:44px"><img src="img/app/总览.png" alt="Ultra Bot App 总览"></div>
+    <div class="appshot zD" style="margin-top:44px"><img src="img/app/总览.png" alt="Ultra Bot App 总览"></div>
     <p class="cap"><b>总览</b>：唤醒次数、接通率、平均接通时间、异常次数、最近通话。</p>
     <p class="note">首次安装引导：检查环境 → 系统权限 → 选择主 bot → 连接设备 → 试拨。系统组成与芯片见 <a href="#tech">技术方案</a>。</p>
   </div>
