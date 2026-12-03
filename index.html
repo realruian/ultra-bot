@@ -372,7 +372,8 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .ui-pg{opacity:1;transform:translateY(100%);visibility:hidden;transition:transform .26s cubic-bezier(.55,.055,.675,.19),visibility 0s .26s}
 .ui-pg.rise{transform:translateY(13.7%);visibility:visible;transition:none}
 .ui-pg.on{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.215,.61,.355,1)}
-.ui-pg.quiet{transition:none}
+.ui-pg.quiet,.ui-scr.quiet{transition:none}
+.ui-win.snap *{transition:none!important}
 .ui-pg img{display:block;width:100%;height:100%;object-fit:cover}
 /* 「模型」的数值叠在图上（位置照固件：720 图里 x=197、y=389.5 左中），循环换几个模型做示意 */
 .mv{position:absolute;left:27.36%;top:54.1%;transform:translateY(-50%);font:6.53cqw/1 "Noto Sans SC",var(--sans);color:#BDBDBD;white-space:nowrap;transition:opacity .15s var(--ease-out)}
@@ -1306,8 +1307,12 @@ show(location.hash.slice(1));
   const win=sw.querySelector('.ui-win'), fv=sw.querySelector('.fv'), pg=sw.querySelector('.ui-pg');
   const bs=[...sw.querySelectorAll('.seg button')], ims=[...sw.querySelectorAll('.ui-scr:not(.ui-pg)')], cap=sw.querySelector('.seg-cap');
   const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const closeMs={bot:480,set:260,swap:0,sleep:200,err:200,idle:0};
-  let cur='idle', seq=0;
+  // 两层：表情层（待机 / 选 bot / 换 bot，同一张表情上的状态）和整屏页（设置 / 休眠 / 异常，盖在表情上）。
+  // 去整屏页：直接盖上来，盖严了再把底下悄悄收回待机，中间不露出表情；
+  // 去表情层：整屏页往下沉 / 淡出的同时表情层开始变；表情层之间切换先收旧的再开新的
+  let faceK='idle', coverK=null, seq=0, z=1;
+  const covers={set:pg,sleep:ims.find(m=>m.dataset.k==='sleep'),err:ims.find(m=>m.dataset.k==='err')};
+  const after=(ms,my,f)=>setTimeout(()=>{if(my===seq)f()},still?0:ms);
   // 换 bot：同一帧表情画两份，分界线左边旧 bot、右边新 bot；四个 bot 轮流往左滑（名单同固件默认：Jarvis 黑底，其余染色）
   const BOTS=[null,'#FF6700','#FF9800','#FF309B'], HOLD=1500, SLIDE=320;
   const cv=sw.querySelector('.ui-swap'), cx=cv.getContext('2d'), N=cv.width;
@@ -1343,41 +1348,49 @@ show(location.hash.slice(1));
       mv.classList.add('out'); setTimeout(()=>{mv.textContent=MODELS[mi];mv.classList.remove('out')},150);
     },1500);
   }
-  function open(k){
-    win.dataset.k=k;
+  // 表情层：先收旧的（选 bot 倒着放 480ms；换 bot 接着滑回 Jarvis），再开新的
+  function setFace(k,my){
+    if(faceK==='bot'&&k!=='bot'){win.dataset.k='idle';faceK='idle';return after(480,my,()=>setFace(k,my))}
+    if(faceK==='swap'&&k!=='swap'){
+      clearInterval(timer); win.classList.add('keep'); win.dataset.k='idle'; faceK='idle';
+      const done=()=>{if(my===seq){stopSwap();setFace(k,my)}};
+      if(still||to===0&&!onDone) done();
+      else if(performance.now()-t0<SLIDE) onDone=()=>slideTo(0,done);  // 还在滑：滑完这一下再滑回
+      else slideTo(0,done);
+      return;
+    }
+    if(k===faceK) return;
+    faceK=k; win.dataset.k=k;
     if(k==='swap') startSwap();
-    ims.forEach(m=>m.classList.toggle('on',m.dataset.k===k));
-    if(k==='set'){pg.classList.add('rise');pg.offsetWidth;pg.classList.remove('rise');pg.classList.add('on');startModel()}
   }
-  const full={sleep:1,err:1};  // 休眠（熄屏 → 时钟）、异常：整屏直接盖上来，底下的页面等盖严了再收，不露出表情
+  // 表情层直接回待机，不放动画（只在整屏页盖严之后调）
+  function resetFace(){
+    stopSwap(); faceK='idle';
+    win.classList.add('snap'); win.dataset.k='idle'; win.offsetWidth; win.classList.remove('snap');
+  }
+  function quietOff(el){el.classList.add('quiet');el.classList.remove('on');el.offsetWidth;el.classList.remove('quiet')}
+  function openCover(k,my){
+    const el=covers[k]; el.style.zIndex=++z;
+    if(k==='set'){el.classList.add('rise');el.offsetWidth;el.classList.remove('rise');el.classList.add('on');startModel()}
+    else el.classList.add('on');
+    const prev=coverK; coverK=k;
+    after(k==='set'?260:220,my,()=>{  // 盖严了：收掉底下的整屏页、表情层回待机
+      if(prev&&prev!==k) quietOff(covers[prev]);
+      if(prev!=='set'&&k!=='set') clearInterval(mtimer);
+      resetFace();
+    });
+  }
+  function closeCover(){
+    if(!coverK) return;
+    covers[coverK].classList.remove('on'); coverK=null;  // 设置往下沉 260ms；休眠 / 异常淡出 200ms
+  }
   bs.forEach(b=>b.addEventListener('click',()=>{
-    const k=b.dataset.k; if(k===cur) return;
+    const k=b.dataset.k; if(b.getAttribute('aria-selected')==='true') return;
     bs.forEach(x=>x.setAttribute('aria-selected',x===b));
     cap.querySelector('b').textContent=b.textContent+'。'; cap.querySelector('span').textContent=b.dataset.cap;
-    const my=++seq, go=()=>{if(my===seq) open(k)};
-    const was=cur; cur=k; clearInterval(mtimer);
-    if(full[k]){
-      if(was==='swap'){clearInterval(timer);win.classList.add('keep')}
-      ims.forEach(m=>m.classList.toggle('on',m.dataset.k===k));
-      setTimeout(()=>{
-        if(my!==seq) return;
-        stopSwap(); pg.classList.add('quiet'); pg.classList.remove('on'); win.dataset.k=k; pg.offsetWidth; pg.classList.remove('quiet');
-      },still?0:220);
-      return;
-    }
-    pg.classList.remove('on'); ims.forEach(m=>m.classList.remove('on'));
-    if(was==='swap'){
-      clearInterval(timer); win.classList.add('keep'); win.dataset.k='idle';
-      if(k==='set'){open(k);setTimeout(()=>{if(my===seq)stopSwap()},300)}  // 设置从当前颜色上浮上来，盖严了再收
-      else if(still||to===0&&!onDone){stopSwap();go()}
-      else{  // 还在滑：等这一下滑完；然后接着往左滑回 Jarvis（黑底），再开新页
-        const after=()=>{stopSwap();go()};
-        if(performance.now()-t0<SLIDE) onDone=()=>slideTo(0,after); else slideTo(0,after);
-      }
-      return;
-    }
-    win.dataset.k='idle';
-    setTimeout(go,still?0:closeMs[was]);
+    const my=++seq;
+    if(covers[k]){ if(coverK!=='set'||k!=='set') {if(k!=='set')clearInterval(mtimer); openCover(k,my)} return }
+    clearInterval(mtimer); closeCover(); setFace(k,my);
   }));
   // 表情视频：看得见才播；减少动效时停在第一帧
   if(!still) new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?fv.play().catch(()=>{}):fv.pause()),{threshold:.2}).observe(win);
