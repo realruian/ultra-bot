@@ -330,7 +330,8 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .cmp.c3 :is(.cmp-head,.cmp-dev,.cmp-row){grid-template-columns:repeat(3,minmax(0,1fr))}
 .cmp.c3 .cmp-cell{grid-template-columns:1fr;gap:14px;align-items:start}
 .cmp.c3 .cmp-cell .pic{justify-content:flex-start}
-.cmp.c3 .cmp-cell .pic.chipname,.cmp.c3 .cmp-cell .pic.empty{justify-content:center;width:120px}
+.cmp.c3 .cmp-cell .pic.chipname,.cmp.c3 .cmp-cell .pic.empty{justify-content:center;width:min(120px,100%)}
+@media (max-width:600px){.cmp.c3 .cmp-dev figure{padding:20px 8px 16px}.cmp.c3 .cmp-dev h3{font-size:17px;overflow-wrap:normal}.cmp.c3 .cmp-cell .pic.chipname{font-size:13px}}
 @media (max-width:700px){
   .cmp-dev img{height:160px}.cmp-dev figure{padding:24px 14px 18px}
   .cmp-cell{grid-template-columns:1fr;gap:10px}.cmp-cell .pic{height:70px;justify-content:flex-start}
@@ -1153,7 +1154,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <div class="cmp-dev">
         <figure><img src="img/parts/cut/b1.png" alt="参考方案 B1"><figcaption><h3>B1</h3><p>梯形机身、斜屏，245 × 148 × 172 mm</p></figcaption></figure>
         <figure><img src="img/render/spin/00.webp" alt="Ultra Bot 设备"><figcaption><h3>Ultra&nbsp;Bot</h3><p>球形，直径 78 mm，配底座</p></figcaption></figure>
-        <figure><img src="img/render/max/front.webp" alt="Ultra Bot Max 设备" loading="lazy"><figcaption><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p>球形，直径 160 mm，立在桌上</p></figcaption></figure>
+        <figure><img src="img/render/max/front.webp" alt="Ultra Bot Max 设备" loading="lazy"><figcaption><h3><span class="nw">Ultra&nbsp;Bot</span> <span class="nw">Max</span></h3><p>球形，直径 160 mm，立在桌上</p></figcaption></figure>
       </div>
       <div class="cmp-row"><span class="k">主控</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi5.png" alt=""></div><div><h4>树莓派 5（8GB）+ 散热器</h4><p>在设备内运行 Linux 版 Grok&nbsp;Bot</p></div></div>
