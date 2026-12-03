@@ -298,7 +298,7 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .sizes h3{margin:0}
 .sizes .dim{font:13px/1.4 var(--mono);color:var(--sub);margin:8px 0 0}
 .sizes .cap-s p{font-size:15px;color:var(--sub);margin:10px 0 0;line-height:1.5}
-@media (max-width:600px){.sizes{column-gap:20px}.sizes .cap-s p{font-size:14px}}
+@media (max-width:600px){.sizes{grid-template-columns:1fr 1fr;column-gap:16px}.sizes img:first-child{width:48.75%;justify-self:center}.sizes .cap-s p{font-size:14px}}
 .views-k{display:block;margin:44px 0 0}
 .views-k+.views{margin-top:14px}
 .parts-k{margin:0 0 16px}
@@ -620,8 +620,8 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     <div class="sizes">
       <img src="img/render/max/size_ultra.webp" width="600" height="600" alt="Ultra Bot">
       <img src="img/render/max/size_max.webp" width="1200" height="1184" alt="Ultra Bot Max">
-      <div class="cap-s"><h3>Ultra&nbsp;Bot</h3><p class="dim">直径 78&nbsp;mm · 1.75 英寸</p><p>可拿在手里；<span class="nw">内置电池，</span><span class="nw">底座充电，</span><span class="nw">振动反馈</span></p></div>
-      <div class="cap-s"><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dim">直径 160&nbsp;mm · 4 英寸</p><p><span class="nw">720×720 大屏、</span><span class="nw">双麦克风、</span><span class="nw">外接扬声器；</span><span class="nw">USB-C 供电，</span><span class="nw">直接立在桌上</span></p></div>
+      <div class="cap-s"><h3>Ultra&nbsp;Bot</h3><p class="dim"><span class="nw">直径 78&nbsp;mm ·</span> <span class="nw">1.75 英寸</span></p><p>可拿在手里；<span class="nw">内置电池，</span><span class="nw">底座充电，</span><span class="nw">振动反馈</span></p></div>
+      <div class="cap-s"><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dim"><span class="nw">直径 160&nbsp;mm ·</span> <span class="nw">4 英寸</span></p><p><span class="nw">720×720 大屏、</span><span class="nw">双麦克风、</span><span class="nw">外接扬声器；</span><span class="nw">USB-C 供电，</span><span class="nw">直接立在桌上</span></p></div>
     </div>
   </div>
 
