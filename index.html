@@ -326,6 +326,11 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .cmp-cell .pic.empty{background:var(--card);border-radius:var(--r);color:var(--faint);font-size:14px}
 .cmp-cell h4{margin:0 0 4px}
 .cmp-cell p{font-size:14px;color:var(--sub);margin:0}
+/* 三列：B1 / Ultra Bot / Ultra Bot Max；格子里图在上、字在下 */
+.cmp.c3 :is(.cmp-head,.cmp-dev,.cmp-row){grid-template-columns:repeat(3,minmax(0,1fr))}
+.cmp.c3 .cmp-cell{grid-template-columns:1fr;gap:14px;align-items:start}
+.cmp.c3 .cmp-cell .pic{justify-content:flex-start}
+.cmp.c3 .cmp-cell .pic.chipname,.cmp.c3 .cmp-cell .pic.empty{justify-content:center;width:120px}
 @media (max-width:700px){
   .cmp-dev img{height:160px}.cmp-dev figure{padding:24px 14px 18px}
   .cmp-cell{grid-template-columns:1fr;gap:10px}.cmp-cell .pic{height:70px;justify-content:flex-start}
@@ -1143,44 +1148,51 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 
   <div class="block">
     <div class="block-head"><h2>硬件组成</h2></div>
-    <div class="cmp">
-      <div class="cmp-head"><div class="col-a">参考方案 B1</div><div class="col-b">Ultra&nbsp;Bot</div></div>
+    <div class="cmp c3">
+      <div class="cmp-head"><div class="col-a">参考方案 B1</div><div class="col-b">Ultra&nbsp;Bot</div><div class="col-b">Ultra&nbsp;Bot&nbsp;Max</div></div>
       <div class="cmp-dev">
         <figure><img src="img/parts/cut/b1.png" alt="参考方案 B1"><figcaption><h3>B1</h3><p>梯形机身、斜屏，245 × 148 × 172 mm</p></figcaption></figure>
         <figure><img src="img/render/e_front_t.png" alt="Ultra Bot 设备"><figcaption><h3>Ultra&nbsp;Bot</h3><p>球形，直径 78 mm，配底座</p></figcaption></figure>
+        <figure><img src="img/render/max/front.webp" alt="Ultra Bot Max 设备" loading="lazy"><figcaption><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p>球形，直径 160 mm，立在桌上</p></figcaption></figure>
       </div>
       <div class="cmp-row"><span class="k">主控</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi5.png" alt=""></div><div><h4>树莓派 5（8GB）+ 散热器</h4><p>在设备内运行 Linux 版 Grok&nbsp;Bot</p></div></div>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32s3_module.png" alt=""></div><div><h4>ESP32-S3</h4><p>唤醒、收音与播放、表情；<span class="nw">Grok&nbsp;Bot</span> 运行在 <span class="nw">Mac&nbsp;上</span></p></div></div>
+        <div class="cmp-cell"><div class="pic chipname">ESP32-P4</div><div><h4>ESP32-P4 + ESP32-C6</h4><p>同 Ultra&nbsp;Bot，算力更高；<span class="nw">C6 负责 Wi-Fi&nbsp;6</span></p></div></div>
       </div>
       <div class="cmp-row"><span class="k">屏幕</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi_display2.png" alt=""></div><div><h4>5 英寸触摸屏</h4><p>Raspberry Pi Touch Display 2</p></div></div>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/ws_amoled175.png" alt=""></div><div><h4><span class="nw">1.75 英寸</span><span class="nw">圆形 AMOLED</span></h4><p>466×466，电容触摸</p></div></div>
+        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/ws_p4_4c.png" alt="" loading="lazy"></div><div><h4><span class="nw">4 英寸</span><span class="nw">圆形 LCD</span></h4><p>720×720，电容触摸</p></div></div>
       </div>
       <div class="cmp-row"><span class="k">音频</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/ws_usb_audio.png" alt=""></div><div><h4>USB 声卡 + 扬声器</h4><p>双麦克风 + 功放，外接 4Ω 3W 扬声器</p></div></div>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp_lyrat_8311a.png" alt="" loading="lazy"></div><div><h4>ES8311 + 麦克风 + 扬声器</h4><p>单麦克风，支持回声消除</p></div></div>
+        <div class="cmp-cell"><div class="pic chipname">ES7210</div><div><h4>ES7210 + ES8311 + 扬声器</h4><p>双麦克风，外接箱体扬声器，支持回声消除</p></div></div>
       </div>
       <div class="cmp-row"><span class="k">摄像头</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi_cam3.png" alt=""></div><div><h4>树莓派相机模块 3</h4><p>带遮挡滑盖</p></div></div>
-        <div class="cmp-cell"><div class="pic empty">规划中</div><div><h4>摄像头（规划中）</h4><p>4 英寸大屏形态已预留摄像头接口</p></div></div>
+        <div class="cmp-cell"><div class="pic empty">无</div><div><h4>无摄像头</h4><p>拍照由 Ultra&nbsp;Bot&nbsp;Max 承担</p></div></div>
+        <div class="cmp-cell"><div class="pic empty">预留</div><div><h4>摄像头接口（预留）</h4><p>拍照识别规划中</p></div></div>
       </div>
       <div class="cmp-row"><span class="k">转动</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32s3_devkitc.png" alt=""></div><div><h4>ESP32-S3 + 舵机 + 转盘</h4><p>另有角度传感器、保护板</p></div></div>
         <div class="cmp-cell"><div class="pic"><img src="img/render/ballbot.webp" alt=""></div><div><h4>舵机底座（样机）</h4><p>MG90S 舵机 + 舵机驱动板，头部随表情摆动</p></div></div>
+        <div class="cmp-cell"><div class="pic empty">无</div><div><h4>不转动</h4><p>直接立在桌上</p></div></div>
       </div>
       <div class="cmp-row"><span class="k">供电</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi_psu27.png" alt=""></div><div><h4>27W USB-C 电源</h4><p>第二批加约 49 Wh 电池</p></div></div>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/sf_lipo400.png" alt="" loading="lazy"></div><div><h4>内置锂电池</h4><p>底座充电</p></div></div>
+        <div class="cmp-cell"><div class="pic chipname">USB-C</div><div><h4>USB-C 供电</h4><p>线从背面下方引出</p></div></div>
       </div>
     </div>
     <table style="margin-top:28px">
-      <thead><tr><th>部件</th><th class="col-a">参考方案 B1</th><th class="col-b">Ultra&nbsp;Bot</th></tr></thead>
+      <thead><tr><th>部件</th><th class="col-a">参考方案 B1</th><th class="col-b">Ultra&nbsp;Bot</th><th class="col-b">Ultra&nbsp;Bot&nbsp;Max</th></tr></thead>
       <tbody>
-        <tr><th>按键</th><td>说话键、静音拨档、在桌开关、急停</td><td>双按键、电源键、触摸屏</td></tr>
-        <tr><th>灯 / 振动</th><td>彩灯 / 无</td><td>屏幕表情 / 振动马达</td></tr>
-        <tr><th>外壳</th><td>3D 打印，<span class="nw">正式件 14 个</span> + <span class="nw">内部件 4 个</span></td><td>3D 打印球壳 + 底座</td></tr>
-        <tr><th>Mac 端软件</th><td>无</td><td><span class="nw">Grok&nbsp;Bot、</span><span class="nw">Ultra&nbsp;Bot&nbsp;App、</span>BlackHole</td></tr>
+        <tr><th>按键</th><td>说话键、静音拨档、在桌开关、急停</td><td>双按键、电源键、触摸屏</td><td>双按键、触摸屏</td></tr>
+        <tr><th>灯 / 振动</th><td>彩灯 / 无</td><td>屏幕表情 / 振动马达</td><td>屏幕表情 / 无</td></tr>
+        <tr><th>外壳</th><td>3D 打印，<span class="nw">正式件 14 个</span> + <span class="nw">内部件 4 个</span></td><td>3D 打印球壳 + 底座</td><td>3D 打印球壳，底部切平</td></tr>
+        <tr><th>Mac 端软件</th><td>无</td><td colspan="2"><span class="nw">Grok&nbsp;Bot、</span><span class="nw">Ultra&nbsp;Bot&nbsp;App、</span>BlackHole</td></tr>
       </tbody>
     </table>
   </div>
@@ -1216,6 +1228,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 <template id="d-dc-bg"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg me">「把上周的访谈记录整理成一页，放到共享文件夹里。」</div><div class="msg ai"><b>首席</b>好，我交给后台做，好了告诉你。</div><div class="msg sys">后台 · 读取访谈记录 → 生成摘要 → 存入共享文件夹</div></div></div><div class="dlg-txt"><span class="k">直连首席</span><h3>后台执行</h3><p class="dlg-lead">通话里交办的事，首席转给后台处理，通话照常继续。</p><dl><dt>可调用</dt><dd>看板、已连接的应用、云电脑</dd><dt>交办方式</dt><dd>直接说要做什么，不用指定工具</dd><dt>并行</dt><dd>后台做事时通话不受影响，可以继续交办下一件</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">一件事的路径</span><ol class="d-steps"><li><b>说需求</b>「整理访谈记录放到共享文件夹」</li><li><b>首席拆解</b>判断要用哪些工具</li><li><b>后台执行</b>读取、生成、存档</li><li><b>完成</b>结果在通话中回报</li></ol></div></div></div></template>
 <template id="d-dc-report"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg me">「看一下看板上今天还有什么没做。」</div><div class="msg ai"><b>首席</b>我去看，稍等。</div><div class="msg me">「顺便说下，明天的会改到几点了？」</div><div class="msg ai"><b>首席</b>改到下午三点。</div><div class="msg sys">约 1 分钟后</div><div class="msg ai"><b>首席</b>看板查好了：今天还剩两件，都是下午的。</div></div></div><div class="dlg-txt"><span class="k">直连首席</span><h3>通话中回报</h3><p class="dlg-lead">后台做完，首席在同一通电话里说出结果；等的时候可以聊别的。</p><dl><dt>实测</dt><dd>查询看板任务，约 1 分钟后回报（11-29）</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">实测时间线（11-29）</span><ol class="d-steps"><li><b>0 秒</b>交办「看看板」</li><li><b>期间</b>照常问别的问题</li><li><b>约 1 分钟</b>首席主动插入回报</li><li><b>继续</b>通话不中断</li></ol></div></div></div></template>
 <template id="d-dc-transfer"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg me">「转给生活管家。」</div><div class="msg ai"><b>首席</b>好，帮你转过去。</div><div class="msg sys">转接 · 生活管家</div><div class="msg me">「周末带孩子去哪玩比较好？」</div></div></div><div class="dlg-txt"><span class="k">直连首席</span><h3>转接</h3><p class="dlg-lead">说「转给 ××」，通话转到 Grok&nbsp;Bot 里对应的 bot，不用挂断重拨。</p><dl><dt>实现</dt><dd>Grok&nbsp;Bot 内置转接能力</dd><dt>范围</dt><dd>设备名单中的 bot</dd><dt>另一种方式</dt><dd>主页横划或长按左键选 bot，下一通生效</dd><dt>名单同步</dt><dd>Mac 端 Bot 页管理名单，设备每分钟自动同步</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">Mac 端管理名单</span><div class="d-figs"><figure><div class="ph"><img src="img/app/Bot.png" alt="" loading="lazy"></div><figcaption>Bot 页<small>选择哪些 bot 同步到设备、排序</small></figcaption></figure></div></div></div></div></template>
+<template id="d-max"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/render/max/front.webp" alt="正面"><div class="g-ths"><button class="g-th sq on" data-src="img/render/max/front.webp" aria-label="正面"><img src="img/render/max/front.webp" alt=""></button><button class="g-th sq" data-src="img/render/max/side.webp" aria-label="侧面"><img src="img/render/max/side.webp" alt=""></button><button class="g-th sq" data-src="img/render/max/back.webp" aria-label="背面"><img src="img/render/max/back.webp" alt=""></button></div></div><div class="dlg-txt"><span class="k">大尺寸</span><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dlg-lead">同一套软件装进 4 英寸大屏。屏幕上仰 20°，球底切平，直接立在桌上，不用底座。</p><dl><dt>尺寸</dt><dd>球形，直径 160&nbsp;mm，高 145&nbsp;mm</dd><dt>屏幕</dt><dd>4 英寸圆形 LCD，720×720，电容触摸；表情与界面按 720×720 重绘</dd><dt>收音</dt><dd>双麦克风，球壳两侧进声槽</dd><dt>扬声器</dt><dd>外接箱体扬声器，背面横槽出声</dd><dt>按键</dt><dd>背面上方两个</dd><dt>外壳</dt><dd>前后两半，旋转卡口，拧 20° 锁紧、反拧打开；3D 打印</dd><dt>供电</dt><dd>USB-C，线从背面下方引出</dd></dl></div></div></template>
 <template id="d-turn"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/render/ballbot.webp" alt="整机"><div class="g-ths"><button class="g-th sq on" data-src="img/render/ballbot.webp" aria-label="整机"><img src="img/render/ballbot.webp" alt=""></button><button class="g-th sq" data-src="img/render/ballbot/side.webp" aria-label="侧面"><img src="img/render/ballbot/side.webp" alt=""></button><button class="g-th sq" data-src="img/render/ballbot/back.webp" aria-label="背面"><img src="img/render/ballbot/back.webp" alt=""></button><button class="g-th sq" data-src="img/render/ballbot/explode.webp" aria-label="爆炸图"><img src="img/render/ballbot/explode.webp" alt=""></button></div></div><div class="dlg-txt"><span class="k">开发中</span><h3>转头</h3><p class="dlg-lead">设备装进球形头部，舵机藏在头里，由底座驱动。唤醒、聆听、思考时头部各有动作；说话时随音量左右摆动，说完回正。</p><dl><dt>摆动</dt><dd>说话时跟音量最大 ±18°；机械上限 ±20°</dd><dt>驱动</dt><dd>MG90S 舵机 + 舵机驱动板，6V 供电</dd><dt>联动</dt><dd>设备通过 Wi-Fi 把动作发给底座，不用接线</dd><dt>已完成</dt><dd>结构设计；整机组装；真实通话<span class="nw">实测（12-02）</span></dd><dt>待完成</dt><dd>设备与底座免路由器直连；底座电路盒；走线口</dd><dt>控制</dt><dd>每 20&nbsp;ms 平滑一次，限速 180&nbsp;°/s，不甩不响</dd><dt>通信</dt><dd>Wi-Fi + ESP-NOW 双通道，没有路由器也能直连</dd><dt>校准</dt><dd>正中角度存在底座里，断电不丢</dd><dt>静音</dt><dd>停住半秒自动断开舵机信号，不嗡嗡响</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">动作跟着状态走（真机实测）</span><table><thead><tr><th>状态</th><th>球头动作</th></tr></thead><tbody><tr><th>叫醒</th><td>甩到 +16° 0.25 秒再回正</td></tr><tr><th>聆听</th><td>转到 −12° 停住，像侧耳听</td></tr><tr><th>思考</th><td>1.5 秒缓缓转到 +15°</td></tr><tr><th>说话</th><td>跟播放音量摆动，最大 ±18°</td></tr><tr><th>待机</th><td>回正，舵机断电</td></tr></tbody></table></div><div class="d-sec"><span class="k">结构</span><div class="d-figs"><figure><div class="ph"><img src="img/render/ballbot/principle.webp" alt="" loading="lazy"></div><figcaption>原理<small>舵机在底座，转盘带着球转</small></figcaption></figure><figure><div class="ph"><img src="img/render/ballbot/swing_top.webp" alt="" loading="lazy"></div><figcaption>摆角<small>俯视：机械上限 ±20°</small></figcaption></figure></div></div></div></div></template>
 <template id="d-say-remind"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">周四 17:42</div><div class="msg sys">按下左键 · 接通</div><div class="msg me">「明天上午十点提醒我开会，跟设计那边对一下首页改版。」</div><div class="msg ai"><b>首席</b>好，明天上午十点，和设计对首页改版。要不要提前十分钟再叫你一次？</div><div class="msg me">「要。」</div><div class="msg sys">后台 · 提醒事项新建 2 条：9:50、10:00</div><div class="msg ai"><b>首席</b>设好了，九点五十和十点各提醒一次。</div></div></div><div class="dlg-txt"><span class="k">任务 · 提醒</span><h3>「明天上午十点提醒我开会」</h3><p class="dlg-lead"></p><dl><dt>用到</dt><dd>后台 → Mac「提醒事项」</dd><dt>用时</dt><dd>说完到设好约 6 秒</dd><dt>到点</dt><dd>Mac 和 iPhone 同时提醒（iCloud 同步）</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">这一句话背后</span><ol class="d-steps"><li><b>听懂</b>时间：明天 10:00；事项：对首页改版</li><li><b>追问</b>要不要提前提醒</li><li><b>执行</b>后台新建 2 条提醒</li><li><b>确认</b>念一遍设好的时间</li></ol></div></div></div></template>
 <template id="d-say-search"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">周五 21:05</div><div class="msg me">「下周要去深圳出差，查一下那边的天气。」</div><div class="msg ai"><b>首席</b>我查一下，好了告诉你。</div><div class="msg me">「顺便问下，深圳机场到南山大概多久？」</div><div class="msg ai"><b>首席</b>不堵车四十分钟左右，晚高峰要一个小时以上。</div><div class="msg sys">后台 · 查询深圳 12-08 至 12-14 天气</div><div class="msg ai"><b>首席</b>天气查到了：下周深圳以多云为主，周二、周三有雷阵雨，最高 27 度，最低 19 度。周二周三出门记得带伞。</div></div></div><div class="dlg-txt"><span class="k">任务 · 查资料</span><h3>「查一下下周深圳的天气」</h3><p class="dlg-lead"></p><dl><dt>用到</dt><dd>后台 → 联网查询</dd><dt>用时</dt><dd>约 20 秒回报</dd><dt>等的时候</dt><dd>照常聊别的，查好了首席直接插进来说</dd><dt>来源</dt><dd>联网检索，按出差日期取 7 天预报</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">这一句话背后</span><ol class="d-steps"><li><b>听懂</b>地点：深圳；时间：下周</li><li><b>交办</b>后台联网查询</li><li><b>并行</b>你接着问别的</li><li><b>回报</b>查好主动插进来说</li></ol></div></div></div></template>
@@ -1324,7 +1337,7 @@ show(location.hash.slice(1));
     const r=el.getBoundingClientRect(), cx=r.left+r.width/2-innerWidth/2, cy=r.top+r.height/2-innerHeight/2;
     dlg.style.setProperty('--dx',(cx*.12).toFixed(0)+'px'); dlg.style.setProperty('--dy',(cy*.12).toFixed(0)+'px');
     body.querySelectorAll('.msg').forEach((m,i)=>m.style.animationDelay=(reduce?0:180+i*110)+'ms');
-    initGallery(body); initViewer(body, +(el.dataset.frame||0));
+    initGallery(body, +(el.dataset.i||0)); initViewer(body, +(el.dataset.frame||0));
     document.documentElement.classList.add('dlg-open');
     dlg.classList.remove('closing'); dlg.showModal(); dlg.scrollTop=0;
   };
@@ -1342,8 +1355,9 @@ show(location.hash.slice(1));
   document.addEventListener('keydown',e=>{const el=e.target.closest&&e.target.closest('.has-d');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(el)}});
   dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
   dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('.dlg-x'))close()});
-  function initGallery(root){
+  function initGallery(root,start){
     const main=root.querySelector('.g-main'); const ths=[...root.querySelectorAll('.g-th')]; if(!main||!ths.length) return;
+    if(start&&ths[start]){ths.forEach((x,k)=>x.classList.toggle('on',k===start));main.src=ths[start].dataset.src}
     ths.forEach(b=>b.addEventListener('click',()=>{ths.forEach(x=>x.classList.toggle('on',x===b));main.style.opacity=0;
       setTimeout(()=>{main.src=b.dataset.src;main.style.opacity=1},reduce?0:140)}));
   }
