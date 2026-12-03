@@ -1428,24 +1428,100 @@ show(location.hash.slice(1));
   // 表情视频：看得见才播；减少动效时停在第一帧
   if(!still) new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?fv.play().catch(()=>{}):fv.pause()),{threshold:.2}).observe(win);
 })();
-// 两种尺寸：往下滑时两台从侧面转向正面（70°，36 帧，渲染脚本 my-stopwatch/shell/v2-卡口/render/turn.sh）；减少动效时停在最后一帧
+// 滚动缩放（方案 A–D，照 Apple HomeView）：每段里一个固定画面，滚动进度 p（0→1）驱动缩放；减少动效时 CSS 直接给最终状态
 (function(){
-  const box=document.querySelector('.sizes'); if(!box) return;
-  const ims=[...box.querySelectorAll('img[data-turn]')], F=36;
-  if(!ims.length||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-  const src=(im,i)=>im.dataset.turn+String(i).padStart(2,'0')+'.webp';
-  let cur=-1, ticking=false, loaded=false;
-  new IntersectionObserver(es=>{if(es[0].isIntersecting&&!loaded){loaded=true;ims.forEach(im=>{for(let i=0;i<F;i++){const m=new Image();m.src=src(im,i)}})}},{rootMargin:'100% 0px'}).observe(box);
-  function upd(){
-    ticking=false;
-    // 图顶刚露出屏幕底边时是第 0 帧（侧着），图中心滑到屏幕 45% 高时转完
-    const r=ims[ims.length-1].getBoundingClientRect(), vh=innerHeight;
-    const p=Math.min(1,Math.max(0,(vh-r.top)/(vh-(vh*.45-r.height/2))));
-    const i=Math.round(p*(F-1));
-    if(i!==cur){cur=i;ims.forEach(im=>im.src=src(im,i))}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const cl=v=>Math.min(1,Math.max(0,v)), eo=t=>1-Math.pow(1-t,3), eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const lerp=(a,b,t)=>a+(b-a)*t, geo=(a,b,t)=>a*Math.pow(b/a,t);
+  // 元素相对固定画面的自然位置（量的时候先清掉变换）
+  const box=(el,pin)=>{const r=el.getBoundingClientRect(),q=pin.getBoundingClientRect();return{x:r.left-q.left,y:r.top-q.top,w:r.width,h:r.height}};
+  const prog=st=>{const r=st.getBoundingClientRect(),hh=parseFloat(getComputedStyle(st.firstElementChild).top)||0;return cl((hh-r.top)/(r.height-(innerHeight-hh)))};
+  const T=(el,x,y,s)=>{el.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+  const stages=[];
+
+  // A 表情与交互：满屏待机表情 → 缩进 Ultra Bot 屏幕 → 拉远成一面表情墙
+  const zA=document.querySelector('.zA');
+  if(zA){
+    const pin=zA.firstElementChild, wall=pin.firstElementChild, tiles=[...wall.children], main=wall.querySelector('.main');
+    const vid=main.querySelector('video'), caps=tiles.map(t=>t.querySelector('figcaption'));
+    let g;
+    stages.push({st:zA,measure(){
+      wall.style.transform='';
+      const P=box(pin,pin), w=box(wall,pin), sc=box(main.querySelector('.zA-scr'),pin), dv=box(main.querySelector('.zA-dev'),pin);
+      const cx=sc.x-w.x+sc.w/2, cy=sc.y-w.y+sc.h/2;
+      const S0=Math.hypot(P.w,P.h)/sc.w*1.04, S1=Math.min(.62*P.h/dv.h,.7*P.w/dv.w), sE=Math.min(1,(P.h-48)/w.h,(P.w-24)/w.w);
+      const end={x:(P.w-sE*w.w)/2-w.x+w.x+sE*cx, y:(P.h-sE*w.h)/2-w.y+w.y+sE*cy}; // 墙居中时屏幕中心
+      const m=tiles.indexOf(main), cols=getComputedStyle(wall).gridTemplateColumns.split(' ').length;
+      const dist=tiles.map((t,i)=>Math.hypot(i%cols-m%cols,Math.floor(i/cols)-Math.floor(m/cols)));
+      const dmax=Math.max(...dist);
+      g={P,w,cx,cy,S0,S1,sE,end,dist:dist.map(d=>d/dmax)};
+    },draw(p){
+      const {P,w,cx,cy,S0,S1,sE,end,dist}=g, C={x:P.w/2,y:P.h/2};
+      let s,at,u2=0;
+      if(p<.42){s=geo(S0,S1,eo(p/.42));at=C}
+      else if(p<.5){s=S1;at=C}
+      else{u2=eio(cl((p-.5)/.36));s=geo(S1,sE,u2);at={x:lerp(C.x,end.x,u2),y:lerp(C.y,end.y,u2)}}
+      T(wall,at.x-w.x-s*cx,at.y-w.y-s*cy,s);
+      tiles.forEach((t,i)=>{if(t!==main)t.style.opacity=cl((u2-dist[i]*.45)/.45)});
+      const c=cl((p-.86)/.08); caps.forEach(f=>f.style.opacity=c);
+    }});
+    new IntersectionObserver(es=>es[0].isIntersecting?vid.play().catch(()=>{}):vid.pause()).observe(zA);
   }
-  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(upd)}},{passive:true});
-  addEventListener('resize',upd); upd();
+
+  // B 两种尺寸：Max 侧面大特写 → 拉远并转向正面，露出两台
+  const zB=document.querySelector('.zB');
+  if(zB){
+    const pin=zB.firstElementChild, sz=pin.querySelector('.sizes'), ims=[...sz.querySelectorAll('img[data-turn]')], mx=ims[ims.length-1], caps=[...sz.querySelectorAll('.cap-s')], F=36;
+    const src=(im,i)=>im.dataset.turn+String(i).padStart(2,'0')+'.webp';
+    let loaded=false,cur=-1,g;
+    new IntersectionObserver(es=>{if(es[0].isIntersecting&&!loaded){loaded=true;ims.forEach(im=>{for(let i=0;i<F;i++){const m=new Image();m.src=src(im,i)}})}},{rootMargin:'100% 0px'}).observe(zB);
+    stages.push({st:zB,measure(){
+      sz.style.transform='';
+      const P=box(pin,pin), z=box(sz,pin), m=box(mx,pin);
+      g={P,z,cx:m.x-z.x+m.w/2,cy:m.y-z.y+m.h/2,nx:m.x+m.w/2,ny:m.y+m.h/2,S0:Math.min(2.4,1.25*P.h/m.h)};
+    },draw(p){
+      const {P,z,cx,cy,nx,ny,S0}=g, u=eio(cl(p/.8)), s=geo(S0,1,u);
+      const ax=lerp(P.w/2,nx,u), ay=lerp(P.h/2,ny,u);
+      T(sz,ax-z.x-s*cx,ay-z.y-s*cy,s);
+      const i=Math.round(cl(p/.8)*(F-1)); if(i!==cur){cur=i;ims.forEach(im=>im.src=src(im,i))}
+      const c=cl((p-.8)/.14); caps.forEach(f=>{f.style.opacity=c;f.style.transform=`translateY(${(1-c)*12}px)`});
+    }});
+  }
+
+  // C 设备上的操作：界面先铺满画面 → 缩回机身 → 再出切换按钮
+  const zC=document.querySelector('.zC');
+  if(zC){
+    const pin=zC.firstElementChild, dev=pin.querySelector('.ui-dev'), win=pin.querySelector('.ui-win'), ctl=[pin.querySelector('.seg'),pin.querySelector('.seg-cap')];
+    let g;
+    stages.push({st:zC,measure(){
+      dev.style.transform='';
+      const P=box(pin,pin), d=box(dev,pin), w=box(win,pin);
+      g={P,d,cx:w.x-d.x+w.w/2,cy:w.y-d.y+w.h/2,nx:w.x+w.w/2,ny:w.y+w.h/2,S0:Math.hypot(P.w,P.h)/w.w*1.03};
+    },draw(p){
+      const {P,d,cx,cy,nx,ny,S0}=g, u=eio(cl(p/.7)), s=geo(S0,1,u);
+      T(dev,lerp(P.w/2,nx,u)-d.x-s*cx,lerp(P.h/2,ny,u)-d.y-s*cy,s);
+      const c=cl((p-.7)/.16);
+      ctl.forEach(e=>{e.style.opacity=c;e.style.transform=`translateY(${(1-c)*14}px)`;e.style.pointerEvents=c>.5?'':'none'});
+    }});
+  }
+
+  // D Mac 管理端：截图随滚动从后仰立起、放大到位
+  const zD=document.querySelector('.zD');
+  if(zD){
+    let top0=0;
+    stages.push({st:zD,measure(){zD.style.transform='';top0=zD.getBoundingClientRect().top+scrollY},
+      draw(){const vh=innerHeight, t=top0-scrollY, e=eo(cl((vh-t)/(vh*.7)));
+        zD.style.transform=`perspective(1400px) rotateX(${(1-e)*16}deg) translateY(${(1-e)*60}px) scale(${.88+.12*e})`},
+      prog(){return 0}});
+  }
+
+  let ticking=false;
+  const run=()=>{ticking=false;stages.forEach(z=>z.draw(z.prog?0:prog(z.st)))};
+  const measure=()=>{stages.forEach(z=>z.measure());run()};
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(run)}},{passive:true});
+  addEventListener('resize',measure); addEventListener('load',measure);
+  new ResizeObserver(()=>measure()).observe(document.body);
+  measure();
 })();
 // 滚动进入
 (function(){
@@ -1454,7 +1530,7 @@ show(location.hash.slice(1));
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const t=e.target;t.classList.add('in');io.unobserve(t);setTimeout(()=>t.style.transitionDelay='',1300)}}),{rootMargin:'0px 0px -8% 0px'});
   const seen=new Set();
   document.querySelectorAll(groups).forEach(g=>[...g.children].forEach((c,i)=>{if(seen.has(c))return;seen.add(c);c.classList.add('rv');c.style.transitionDelay=Math.min(i,8)*60+'ms';io.observe(c)}));
-  document.querySelectorAll(singles).forEach(el=>{if(seen.has(el)||el.closest('.rv'))return;seen.add(el);el.classList.add('rv');io.observe(el)});
+  document.querySelectorAll(singles).forEach(el=>{if(seen.has(el)||el.closest('.rv')||el.classList.contains('zD'))return;seen.add(el);el.classList.add('rv');io.observe(el)});
 })();
 // 第二批动效
 (function(){
