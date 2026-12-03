@@ -634,7 +634,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 .zB{height:240vh}
 .zC{height:210vh;margin-top:8px}
 .zA-pin,.zB-pin,.zC-pin{position:sticky;top:var(--hh,61px);height:calc(100vh - var(--hh,61px));overflow:hidden;display:grid;place-items:center}
-.zA-wall{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 28px;width:min(940px,90vw);transform-origin:0 0;will-change:transform}
+.zA-wall{display:grid;grid-template-columns:repeat(5,1fr);gap:4px 28px;width:min(940px,90vw);transform-origin:0 0}
 .zA-t{margin:0;text-align:center}
 .zA-t:not(.main){opacity:0}
 .zA-dev{position:relative}
@@ -642,9 +642,11 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 .zA-scr{position:absolute;left:20.157%;top:14.66%;width:59.686%;height:58.38%;border-radius:50%;overflow:hidden;background:#000}
 .zA-scr img,.zA-scr video{display:block;width:100%;height:100%;object-fit:cover}
 .zA-t figcaption{font-size:14px;color:rgba(242,241,237,.75);margin-top:-2px;opacity:0}
-.zB .sizes{margin:0 auto;width:100%;will-change:transform}
+.zB,.zC{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+body{overflow-x:clip}
+.zB .sizes{margin:0 auto;width:100%;transform-origin:0 0}
 .zB .cap-s{opacity:0}
-.zC .ui-dev{will-change:transform}
+.zC .ui-dev{transform-origin:0 0}
 .zC .seg,.zC .seg-cap{opacity:0}
 .zD{will-change:transform}
 @media (max-width:700px){.zA{margin:24px -20px 0}.zA-wall{grid-template-columns:repeat(3,1fr);gap:2px 14px;width:88vw}.zA-t figcaption{font-size:12px}}
