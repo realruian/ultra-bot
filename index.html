@@ -664,20 +664,6 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
   </div>
 
-  <!-- 1.5 两种尺寸 -->
-  <div class="sec">
-    <div class="center">
-      <h2>两种尺寸</h2>
-      <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。</p>
-    </div>
-    <div class="sizes">
-      <img src="img/render/max/size_ultra.webp" width="446" height="446" alt="Ultra Bot">
-      <img src="img/render/max/size_max.webp" width="919" height="844" alt="Ultra Bot Max">
-      <div class="cap-s"><h3>Ultra&nbsp;Bot</h3><p class="dim"><span class="nw">直径 78&nbsp;mm ·</span> <span class="nw">1.75 英寸</span></p><p><span class="nw">拿在手里，</span><span class="nw">内置电池</span></p></div>
-      <div class="cap-s"><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dim"><span class="nw">直径 160&nbsp;mm ·</span> <span class="nw">4 英寸</span></p><p><span class="nw">立在桌上，</span><span class="nw">720×720 大屏</span></p></div>
-    </div>
-  </div>
-
   <!-- 2 通话流程 -->
   <div class="sec">
     <div class="center">
@@ -790,26 +776,13 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
   </div>
 
-  <!-- 6 设备 -->
+  <!-- 6 设备上的操作 -->
   <div class="sec">
     <div class="center">
-      <h2>设备</h2>
-      <p class="lead">两个按键和触摸屏，常用操作都在设备上完成。规格与芯片见 <a href="#tech">技术方案</a>。</p>
+      <h2>设备上的操作</h2>
+      <p class="lead">两个按键和触摸屏，常用操作都在设备上完成。</p>
     </div>
-    <span class="k views-k">Ultra&nbsp;Bot · 直径 78&nbsp;mm</span>
-    <div class="views">
-      <div data-d="view" data-frame="0" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_front.webp" alt="正面"></div>
-      <div data-d="view" data-frame="18" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_side.webp" alt="侧面"></div>
-      <div data-d="view" data-frame="36" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_back.webp" alt="背面"></div>
-    </div>
-    <span class="k views-k">Ultra&nbsp;Bot&nbsp;Max · 直径 160&nbsp;mm</span>
-    <div class="views">
-      <div data-d="max" data-i="0" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/front.webp" alt="正面" loading="lazy"></div>
-      <div data-d="max" data-i="1" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/side.webp" alt="侧面" loading="lazy"></div>
-      <div data-d="max" data-i="2" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/back.webp" alt="背面" loading="lazy"></div>
-    </div>
-
-    <div class="uisw" style="margin-top:96px">
+    <div class="uisw" style="margin-top:72px">
       <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><div class="ui-scr ui-pg" data-k="set"><img src="img/render/ui/max_settings.png" alt="设置：选中「模型」" loading="lazy"><span class="mv" aria-hidden="true">Grok</span></div><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
       <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项，比如模型">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
       <p class="seg-cap"><b>待机。</b><span>表情随通话状态变化</span></p>
@@ -840,6 +813,34 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
         </table>
       </div>
     </div>
+  </div>
+
+  <!-- 7 两种尺寸 -->
+  <div class="sec">
+    <div class="center">
+      <h2>两种尺寸</h2>
+      <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。<br>规格与芯片见 <a href="#tech">技术方案</a>。</p>
+    </div>
+    <div class="sizes">
+      <img src="img/render/max/size_ultra.webp" width="446" height="446" alt="Ultra Bot">
+      <img src="img/render/max/size_max.webp" width="919" height="844" alt="Ultra Bot Max">
+      <div class="cap-s"><h3>Ultra&nbsp;Bot</h3><p class="dim"><span class="nw">直径 78&nbsp;mm ·</span> <span class="nw">1.75 英寸</span></p><p><span class="nw">拿在手里，</span><span class="nw">内置电池</span></p></div>
+      <div class="cap-s"><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dim"><span class="nw">直径 160&nbsp;mm ·</span> <span class="nw">4 英寸</span></p><p><span class="nw">立在桌上，</span><span class="nw">720×720 大屏</span></p></div>
+    </div>
+    <div style="height:72px"></div>
+    <span class="k views-k">Ultra&nbsp;Bot · 直径 78&nbsp;mm</span>
+    <div class="views">
+      <div data-d="view" data-frame="0" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_front.webp" alt="正面"></div>
+      <div data-d="view" data-frame="18" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_side.webp" alt="侧面"></div>
+      <div data-d="view" data-frame="36" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_back.webp" alt="背面"></div>
+    </div>
+    <span class="k views-k">Ultra&nbsp;Bot&nbsp;Max · 直径 160&nbsp;mm</span>
+    <div class="views">
+      <div data-d="max" data-i="0" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/front.webp" alt="正面" loading="lazy"></div>
+      <div data-d="max" data-i="1" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/side.webp" alt="侧面" loading="lazy"></div>
+      <div data-d="max" data-i="2" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/back.webp" alt="背面" loading="lazy"></div>
+    </div>
+
   </div>
 
   <!-- 7 Mac 管理端 -->
