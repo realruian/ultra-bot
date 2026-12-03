@@ -262,6 +262,7 @@ h1.xl{font-size:88px;letter-spacing:-.04em}
 :is(p:not(.lead),li,td,dd,figcaption,.d,.spec span,.msg){line-break:strict;overflow-wrap:break-word}
 :is(p,li,td,dd,figcaption,.d,.msg){text-wrap:pretty}
 @media (max-width:760px){.says{grid-template-columns:1fr!important}}
+@media (max-width:420px){.grid.g4{grid-template-columns:1fr}}
 .rows{margin-top:56px;display:flex;flex-direction:column;gap:20px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:44px 56px}
 .row.rev .pic{order:2}
@@ -1133,7 +1134,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
         <tr><th>按键</th><td>说话键、静音拨档、在桌开关、急停</td><td>双按键、电源键、触摸屏</td></tr>
         <tr><th>灯 / 振动</th><td>彩灯 / 无</td><td>屏幕表情 / 振动马达</td></tr>
         <tr><th>外壳</th><td>3D 打印，<span class="nw">正式件 14 个</span> + <span class="nw">内部件 4 个</span></td><td>3D 打印球壳 + 底座</td></tr>
-        <tr><th>Mac 端软件</th><td>无</td><td>Grok&nbsp;Bot、Ultra&nbsp;Bot&nbsp;App、BlackHole</td></tr>
+        <tr><th>Mac 端软件</th><td>无</td><td><span class="nw">Grok&nbsp;Bot、</span><span class="nw">Ultra&nbsp;Bot&nbsp;App、</span>BlackHole</td></tr>
       </tbody>
     </table>
   </div>
