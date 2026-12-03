@@ -1454,7 +1454,7 @@ show(location.hash.slice(1));
       T(wall,at.x-w.x-s*cx,at.y-w.y-s*cy,s);
       tiles.forEach((t,i)=>{if(t!==main)t.style.opacity=cl((u2-dist[i]*.45)/.45)});
       const c=cl((p-.86)/.08); caps.forEach(f=>f.style.opacity=c);
-      const h=cl((p-.42)/.06); hi.style.opacity=1-h; g_live(h>0);
+      const h=cl((p-.42)/.06); hi.style.opacity=1-h; g_live(h>=1); // 淡出时视频停在第一帧（和静帧同一帧），完全换掉后才开始播
     }});
     // 放大阶段视频停在第一帧、盖着高清静帧；缩到设备大小后静帧淡出、视频从头播
     let seen=false, live=false;
