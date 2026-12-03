@@ -630,7 +630,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
 }
 /* 滚动缩放（方案 A–D，照 Apple HomeView）：段落里放一个固定画面，滚动进度驱动缩放；减少动效时直接最终状态 */
 .zA,.zB,.zC{position:relative}
-.zA{height:360vh;margin:40px -32px 0}
+.zA{height:360vh;margin:40px calc(50% - 50vw) 0}
 .zB{height:240vh}
 .zC{height:210vh;margin-top:8px}
 .zA-pin,.zB-pin,.zC-pin{position:sticky;top:var(--hh,61px);height:calc(100vh - var(--hh,61px));overflow:hidden;display:grid;place-items:center}
@@ -649,7 +649,7 @@ body{overflow-x:clip}
 .zC .ui-dev{transform-origin:0 0}
 .zC .seg,.zC .seg-cap{opacity:0}
 .zD{will-change:transform}
-@media (max-width:700px){.zA{margin:24px -20px 0}.zA-wall{grid-template-columns:repeat(3,1fr);gap:2px 14px;width:88vw}.zA-t figcaption{font-size:12px}}
+@media (max-width:700px){.zA-wall{grid-template-columns:repeat(3,1fr);gap:2px 14px;width:88vw}.zA-t figcaption{font-size:12px}}
 @media (prefers-reduced-motion:reduce){
   .zA,.zB,.zC{height:auto}.zA-pin,.zB-pin,.zC-pin{position:static;height:auto;overflow:visible}
   .zA-t:not(.main),.zA-t figcaption,.zB .cap-s,.zC .seg,.zC .seg-cap{opacity:1}
