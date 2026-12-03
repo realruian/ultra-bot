@@ -331,7 +331,7 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .cmp.c3 .cmp-cell{grid-template-columns:1fr;gap:14px;align-items:start}
 .cmp.c3 .cmp-cell .pic{justify-content:flex-start}
 .cmp.c3 .cmp-cell .pic.chipname,.cmp.c3 .cmp-cell .pic.empty{justify-content:center;width:min(120px,100%)}
-@media (max-width:600px){.cmp.c3 .cmp-dev figure{padding:20px 8px 16px}.cmp.c3 .cmp-dev h3{font-size:17px;overflow-wrap:normal}.cmp.c3 .cmp-cell .pic.chipname{font-size:13px}}
+@media (max-width:600px){.cmp.c3 .cmp-dev figure{padding:20px 8px 16px}.cmp.c3 .cmp-dev h3{font-size:15px;overflow-wrap:normal}.cmp.c3 .cmp-cell .pic.chipname{font-size:13px}}
 @media (max-width:700px){
   .cmp-dev img{height:160px}.cmp-dev figure{padding:24px 14px 18px}
   .cmp-cell{grid-template-columns:1fr;gap:10px}.cmp-cell .pic{height:70px;justify-content:flex-start}
@@ -649,9 +649,9 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
     <div class="grid g4" style="margin-top:44px">
       <div data-d="dc-mem" tabindex="0" role="button" class="has-d card"><h4>记忆</h4><p class="sm muted">延续首席的对话与记忆，和 Grok&nbsp;Bot 共用一个会话。</p></div>
-      <div data-d="dc-bg" tabindex="0" role="button" class="has-d card"><h4>后台执行</h4><p class="sm muted">交办的任务由首席转给后台，可用看板、<span class="nw">已连接应用和云电脑。</span></p></div>
+      <div data-d="dc-bg" tabindex="0" role="button" class="has-d card"><h4>后台执行</h4><p class="sm muted">任务转给后台，可用看板、<span class="nw">已连接应用和云电脑。</span></p></div>
       <div data-d="dc-report" tabindex="0" role="button" class="has-d card"><h4>通话中回报</h4><p class="sm muted">后台处理完成后，首席在同一通话中直接回报结果。</p></div>
-      <div data-d="dc-transfer" tabindex="0" role="button" class="has-d card"><h4>转接</h4><p class="sm muted">说「转给生活管家」，通过 Grok&nbsp;Bot 内置能力将通话转接至<span class="nw">对应&nbsp;bot。</span></p></div>
+      <div data-d="dc-transfer" tabindex="0" role="button" class="has-d card"><h4>转接</h4><p class="sm muted">说「转给生活管家」，经 Grok&nbsp;Bot 转接到<span class="nw">对应&nbsp;bot。</span></p></div>
     </div>
 
 
@@ -659,7 +659,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     <div class="says">
       <div data-d="say-remind" tabindex="0" role="button" class="has-d say"><span class="k">提醒</span><p><span class="nw">「明天上午十点</span><span class="nw">提醒我开会」</span></p></div>
       <div data-d="say-search" tabindex="0" role="button" class="has-d say"><span class="k">查资料</span><p><span class="nw">「查一下</span><span class="nw">下周深圳的天气」</span></p></div>
-      <div data-d="say-open" tabindex="0" role="button" class="has-d say"><span class="k">打开应用</span><p><span class="nw">「打开</span><span class="nw">昨天那份方案」</span></p></div>
+      <div data-d="say-open" tabindex="0" role="button" class="has-d say"><span class="k">打开应用</span><p><span class="nw">「打开昨天</span><span class="nw">写的那份方案」</span></p></div>
       <div data-d="say-msg" tabindex="0" role="button" class="has-d say"><span class="k">发消息</span><p><span class="nw">「跟团队说</span><span class="nw">会议改到三点」</span></p></div>
       <div data-d="say-progress" tabindex="0" role="button" class="has-d say"><span class="k">查进度</span><p><span class="nw">「上次交代的事</span><span class="nw">做到哪了」</span></p></div>
     </div>
@@ -988,7 +988,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <div data-d="pt-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32s3_module.png" alt=""></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-S3R8</h4><p>双核 240 MHz，集成 Wi-Fi，内置 8MB PSRAM；本地唤醒词识别、音频处理、屏幕驱动</p></div></div>
       <div data-d="pt-pcb" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_amoled175_pcb.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主板</span><h4>主板 + 16MB Flash</h4><p>承载主控和以下各芯片；IO 扩展 M5IOE1 接振动马达和按键；图为同类圆形主板</p></div></div>
       <div data-d="pt-scr" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_amoled175.png" alt=""></div><div class="txt"><span class="k">屏幕</span><h4><span class="nw">1.75 英寸</span><span class="nw">圆形 AMOLED</span></h4><p>466×466，CO5300 驱动，CST820 电容触摸；图为同款屏幕开发板</p></div></div>
-      <div data-d="pt-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp_lyrat_8311a.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES8311 编解码 + 麦克风 + 扬声器</h4><p>采集回放信号做回声消除；图为同款芯片音频板</p></div></div>
+      <div data-d="pt-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp_lyrat_8311a.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES8311 编解码 + 麦克风 + 扬声器</h4><p>同时采集回放信号，用于回声消除；图为同款芯片音频板</p></div></div>
       <div data-d="pt-pwr" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/sf_lipo400.png" alt="" loading="lazy"></div><div class="txt"><span class="k">电源</span><h4><span class="nw">锂电池 +</span> <span class="nw">电源管理 M5PM1</span></h4><p>充电、电量、开关机；底座供电；图为同类锂电池</p></div></div>
       <div data-d="pt-imu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/sf_bmi270.png" alt="" loading="lazy"></div><div class="txt"><span class="k">传感器</span><h4>6 轴姿态 BMI270 + 时钟 RX8130CE</h4><p>已在板上，预留拿起亮屏、断网计时；图为同款模块</p></div></div>
     </div>
@@ -997,7 +997,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <div data-d="mx-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-P4</h4><p>双核 400&nbsp;MHz，32MB PSRAM；界面与音频</p></div></div>
       <div data-d="mx-board" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_back.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主板</span><h4>微雪 4 英寸圆屏主板</h4><p>P4、C6 与音频芯片都在板上，背面接按键</p></div></div>
       <div data-d="mx-c6" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32c6_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">无线</span><h4>乐鑫 ESP32-C6</h4><p>Wi-Fi&nbsp;6 协处理器，经 SDIO 为主控联网</p></div></div>
-      <div data-d="mx-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES7210 双麦 + ES8311</h4><p>双麦收音，采集回放信号做回声消除</p></div></div>
+      <div data-d="mx-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES7210 + ES8311</h4><p>双麦收音，采集回放信号做回声消除</p></div></div>
       <div data-d="mx-spk" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_speaker.png" alt="" loading="lazy"></div><div class="txt"><span class="k">扬声器</span><h4>随板配套箱体扬声器</h4><p>双腔箱体，装在球壳后半，背面横槽出声</p></div></div>
       <div data-d="mx-key" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/key_module.png" alt="" loading="lazy"></div><div class="txt"><span class="k">按键</span><h4>两个外接按键模块</h4><p>装在球壳背面上方；图为模型渲染</p></div></div>
     </div>
@@ -1158,8 +1158,8 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       </div>
       <div class="cmp-row"><span class="k">主控</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi5.png" alt=""></div><div><h4>树莓派 5（8GB）+ 散热器</h4><p>在设备内运行 Linux 版 Grok&nbsp;Bot</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32s3_module.png" alt=""></div><div><h4>ESP32-S3</h4><p>唤醒、音频、表情；<span class="nw">Grok&nbsp;Bot</span> 在 <span class="nw">Mac&nbsp;上</span></p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></div><div><h4>ESP32-P4 + ESP32-C6</h4><p>算力更高；<span class="nw">C6 负责 Wi-Fi&nbsp;6</span></p></div></div>
+        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32s3_module.png" alt=""></div><div><h4>ESP32-S3</h4><p><span class="nw">Grok&nbsp;Bot</span> 在 <span class="nw">Mac&nbsp;上运行</span></p></div></div>
+        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></div><div><h4>ESP32-P4 + ESP32-C6</h4><p>算力更高；<span class="nw">C6 管 Wi-Fi&nbsp;6</span></p></div></div>
       </div>
       <div class="cmp-row"><span class="k">屏幕</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi_display2.png" alt=""></div><div><h4>5 英寸触摸屏</h4><p>Raspberry Pi Touch Display 2</p></div></div>
@@ -1178,7 +1178,7 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       </div>
       <div class="cmp-row"><span class="k">转动</span>
         <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32s3_devkitc.png" alt=""></div><div><h4>ESP32-S3 + 舵机 + 转盘</h4><p>另有角度传感器、保护板</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/render/ballbot.webp" alt=""></div><div><h4>舵机底座（样机）</h4><p>MG90S 舵机 + 驱动板，随表情摆动</p></div></div>
+        <div class="cmp-cell"><div class="pic"><img src="img/render/ballbot.webp" alt=""></div><div><h4>舵机底座（样机）</h4><p>MG90S 舵机 + 驱动板</p></div></div>
         <div class="cmp-cell"><div class="pic empty">无</div><div><h4>不转动</h4><p>直接立在桌上</p></div></div>
       </div>
       <div class="cmp-row"><span class="k">供电</span>
