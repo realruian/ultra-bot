@@ -247,6 +247,7 @@ h1.xl{font-size:88px;letter-spacing:-.04em}
 .sec>h2{margin-bottom:24px}
 .band{margin:140px calc(50% - 50vw) 0;padding:110px 32px}
 .band.dark{background:#0d0d0c;color:#f2f1ed}
+.band.dark.face-band{background:#000} /* 表情墙这段跟屏幕同为纯黑：满屏表情缩小时，上面标题区和屏幕之间不出色差线 */
 .band.dark .lead,.band.dark .note{color:rgba(242,241,237,.6)}
 .band-in{max-width:1136px;margin:0 auto}
 .faces.big{margin-top:56px;gap:34px 18px}
@@ -772,7 +773,7 @@ body{overflow-x:clip}
   </div>
 
   <!-- 5 形象 -->
-  <div class="band dark">
+  <div class="band dark face-band">
     <div class="band-in center">
       <h2>表情与交互</h2>
       <p class="lead">AI 每一步在想什么，都写在脸上：30 种表情随聆听、思考、回答切换。<br>轻点屏幕随机反应，拖动时视线跟随。</p>
