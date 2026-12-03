@@ -362,6 +362,21 @@ ol.clean-ol{margin:12px 0 0;padding-left:20px;font-size:14px;line-height:1.9}
 .block-head{margin-bottom:32px}
 @media (max-width:760px){.block-head{flex-direction:column;align-items:flex-start;gap:8px}}
 .faces.big{margin-top:72px}
+.uisw{display:flex;flex-direction:column;align-items:center}
+.ui-dev{position:relative;width:min(520px,86vw)}
+.ui-base{display:block;width:100%;height:auto;filter:drop-shadow(0 30px 34px rgba(38,37,30,.2))}
+.ui-win{position:absolute;left:var(--sx);top:var(--sy);width:var(--sw);height:var(--sh);border-radius:50%;overflow:hidden;background:#000}
+.ui-scr{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s var(--ease-out)}
+.ui-scr.on{opacity:1}
+.seg{display:inline-flex;gap:2px;margin-top:44px;padding:4px;border-radius:999px;background:rgba(38,37,30,.07);max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;border:0;background:none;font:inherit;font-size:15px;color:var(--ink2);padding:9px 18px;border-radius:999px;cursor:pointer;transition:background-color .2s var(--ease-out),color .2s var(--ease-out)}
+.seg button[aria-selected="true"]{background:var(--ink);color:#fff}
+@media (hover:hover) and (pointer:fine){.seg button[aria-selected="false"]:hover{color:var(--ink)}}
+.seg-cap{margin:20px 0 0;font-size:17px;color:var(--sub);text-align:center}
+.seg-cap b{color:var(--ink);font-weight:600}
+@media (max-width:600px){.seg button{font-size:14px;padding:8px 13px}.seg-cap{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.ui-scr,.seg button{transition:none}}
 .cmp-dev img.sm{height:190px;margin-top:70px}
 @media (max-width:700px){.cmp-dev img.sm{height:116px;margin-top:44px}}
 @media (max-width:900px){.botpair{gap:56px}.botpair>.center{padding-top:0}}
@@ -626,8 +641,8 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。</p>
     </div>
     <div class="sizes">
-      <img src="img/render/max/size_ultra.webp" width="498" height="498" alt="Ultra Bot">
-      <img src="img/render/max/size_max.webp" width="1020" height="925" alt="Ultra Bot Max">
+      <img src="img/render/max/size_ultra.webp" width="446" height="446" alt="Ultra Bot">
+      <img src="img/render/max/size_max.webp" width="919" height="844" alt="Ultra Bot Max">
       <div class="cap-s"><h3>Ultra&nbsp;Bot</h3><p class="dim"><span class="nw">直径 78&nbsp;mm ·</span> <span class="nw">1.75 英寸</span></p><p><span class="nw">拿在手里，</span><span class="nw">内置电池</span></p></div>
       <div class="cap-s"><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dim"><span class="nw">直径 160&nbsp;mm ·</span> <span class="nw">4 英寸</span></p><p><span class="nw">立在桌上，</span><span class="nw">720×720 大屏</span></p></div>
     </div>
@@ -753,9 +768,9 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
     </div>
     <span class="k views-k">Ultra&nbsp;Bot · 直径 78&nbsp;mm</span>
     <div class="views">
-      <div data-d="view" data-frame="0" tabindex="0" role="button" class="has-d shot"><img src="img/render/spin/00.webp" alt="正面"></div>
-      <div data-d="view" data-frame="18" tabindex="0" role="button" class="has-d shot"><img src="img/render/spin/18.webp" alt="侧面"></div>
-      <div data-d="view" data-frame="36" tabindex="0" role="button" class="has-d shot"><img src="img/render/spin/36.webp" alt="背面"></div>
+      <div data-d="view" data-frame="0" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_front.webp" alt="正面"></div>
+      <div data-d="view" data-frame="18" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_side.webp" alt="侧面"></div>
+      <div data-d="view" data-frame="36" tabindex="0" role="button" class="has-d shot"><img src="img/render/views/ultra_back.webp" alt="背面"></div>
     </div>
     <span class="k views-k">Ultra&nbsp;Bot&nbsp;Max · 直径 160&nbsp;mm</span>
     <div class="views">
@@ -764,12 +779,10 @@ dialog.dlg.closing::backdrop{animation:dlgFade .18s var(--ease-out) reverse forw
       <div data-d="max" data-i="2" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/back.webp" alt="背面" loading="lazy"></div>
     </div>
 
-    <div class="screens g5" style="margin-top:88px">
-      <div data-d="scr-err" tabindex="0" role="button" class="has-d scr"><img src="img/ui/09_出错.png" alt=""><div class="t">异常提示</div><div class="d">振动并显示原因，随后回到待机</div></div>
-      <div data-d="scr-vol" tabindex="0" role="button" class="has-d scr"><img src="img/ui/07_音量圈.png" alt=""><div class="t">音量</div><div class="d">设置里调节；外圈显示当前值</div></div>
-      <div data-d="scr-set" tabindex="0" role="button" class="has-d scr"><img src="img/ui/01_设置.png" alt=""><div class="t">设置</div><div class="d">长按右键；上下滑动切换选项</div></div>
-      <div data-d="scr-wifi" tabindex="0" role="button" class="has-d scr"><img src="img/ui/03_设置_WiFi.png" alt=""><div class="t">Wi-Fi</div><div class="d">当前网络；扫码添加</div></div>
-      <div data-d="scr-sleep" tabindex="0" role="button" class="has-d scr"><img src="img/ui/06_睡觉时钟.png" alt=""><div class="t">休眠</div><div class="d">待机 3 分钟后显示时钟或睡眠表情</div></div>
+    <div class="uisw" style="margin-top:96px">
+      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win"><img class="ui-scr on" data-k="idle" src="img/faces-gb/00_idle.png" alt="待机"><img class="ui-scr" data-k="bot" src="img/ui/08_选bot.png" alt="选 bot" loading="lazy"><img class="ui-scr" data-k="set" src="img/ui/01_设置.png" alt="设置" loading="lazy"><img class="ui-scr" data-k="vol" src="img/ui/07_音量圈.png" alt="音量" loading="lazy"><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
+      <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项">设置</button><button type="button" role="tab" aria-selected="false" data-k="vol" data-cap="设置里调节，外圈显示当前值">音量</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
+      <p class="seg-cap"><b>待机。</b><span>表情随通话状态变化</span></p>
     </div>
     <div class="grid g2" style="margin-top:72px;align-items:start;gap:40px">
       <div class="card plain" style="padding:0">
@@ -1270,6 +1283,16 @@ tabs.forEach(b=>b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.p);sho
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();const id=a.getAttribute('href').slice(1);history.replaceState(null,'','#'+id);show(id)}});
 document.querySelectorAll('.faq details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('.faq details').forEach(o=>{if(o!==d)o.open=false})}));
 show(location.hash.slice(1));
+// 设备界面切换
+(function(){
+  const sw=document.querySelector('.uisw'); if(!sw) return;
+  const bs=[...sw.querySelectorAll('.seg button')], ims=[...sw.querySelectorAll('.ui-scr')], cap=sw.querySelector('.seg-cap');
+  bs.forEach(b=>b.addEventListener('click',()=>{
+    bs.forEach(x=>x.setAttribute('aria-selected',x===b));
+    ims.forEach(m=>m.classList.toggle('on',m.dataset.k===b.dataset.k));
+    cap.querySelector('b').textContent=b.textContent+'。'; cap.querySelector('span').textContent=b.dataset.cap;
+  }));
+})();
 // 滚动进入
 (function(){
   const groups='.grid,.flowline,.says,.botpair,.steps,.faces,.views,.stats,.screens,.parts,.cmp-dev';
