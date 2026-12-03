@@ -785,7 +785,7 @@ body{overflow-x:clip}
       <p class="lead">AI 每一步在想什么，都写在脸上：30 种表情随聆听、思考、回答切换。<br>轻点屏幕随机反应，拖动时视线跟随。</p>
     </div>
     <!-- 方案 A：满屏表情缩进设备屏幕，再拉远成一面表情墙（照 Apple HomeView「A perfect face for any space」） -->
-    <div class="zA"><div class="zA-pin"><div class="zA-wall">
+    <div class="zA" id="zoom-a"><div class="zA-pin"><div class="zA-wall">
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/01_listening.png" alt="" loading="lazy"></div></div><figcaption>聆听</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/02_thinking.png" alt="" loading="lazy"></div></div><figcaption>思考</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui.webp" alt="" loading="lazy"><div class="zA-scr"><img src="img/faces-gb/03_streaming.png" alt="" loading="lazy"></div></div><figcaption>回答</figcaption></figure>
@@ -811,7 +811,7 @@ body{overflow-x:clip}
       <p class="lead">两个按键和触摸屏，常用操作都在设备上完成。</p>
     </div>
     <!-- 方案 C：屏幕先铺满画面，往下滑缩回机身，再出现切换按钮 -->
-    <div class="zC"><div class="zC-pin">
+    <div class="zC" id="zoom-c"><div class="zC-pin">
     <div class="uisw">
       <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt=""></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt=""><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt=""><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt=""><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt=""><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt=""><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt=""></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><div class="ui-scr ui-pg" data-k="set"><img src="img/render/ui/max_settings.png" alt="设置：选中「模型」" loading="lazy"><span class="mv" aria-hidden="true">Grok</span></div><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
       <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项，比如模型">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
@@ -853,7 +853,7 @@ body{overflow-x:clip}
       <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。<br>规格与芯片见 <a href="#tech">技术方案</a>。</p>
     </div>
     <!-- 方案 B：Max 侧面大特写，往下滑一边拉远一边转向正面，露出两台并排 -->
-    <div class="zB"><div class="zB-pin">
+    <div class="zB" id="zoom-b"><div class="zB-pin">
     <div class="sizes">
       <img src="img/render/turn/ultra_35.webp" data-turn="img/render/turn/ultra_" width="446" height="446" alt="Ultra Bot">
       <img src="img/render/turn/max_35.webp" data-turn="img/render/turn/max_" width="919" height="844" alt="Ultra Bot Max">
@@ -883,7 +883,7 @@ body{overflow-x:clip}
       <h2>Mac 管理端</h2>
       <p class="lead">设备的 AI 调度中心：连接 Grok&nbsp;Bot 与 30+ 模型，记录每次通话。</p>
     </div>
-    <div class="appshot zD" style="margin-top:44px"><img src="img/app/总览.png" alt="Ultra Bot App 总览"></div>
+    <div class="appshot zD" id="zoom-d" style="margin-top:44px"><img src="img/app/总览.png" alt="Ultra Bot App 总览"></div>
     <p class="cap"><b>总览</b>：唤醒次数、接通率、平均接通时间、异常次数、最近通话。</p>
     <p class="note">首次安装引导：检查环境 → 系统权限 → 选择主 bot → 连接设备 → 试拨。系统组成与芯片见 <a href="#tech">技术方案</a>。</p>
   </div>
