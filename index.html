@@ -259,7 +259,7 @@ h1.xl{font-size:88px;letter-spacing:-.04em}
 .nw{white-space:nowrap}
 /* 中文只在标点和空格处换行（整句太长才在中间断），避免把词拆开、末行只剩一两个字 */
 :is(p,h1,h2,h3,h4,li,td,th,dd,dt,figcaption,.t,.d,.spec span,.msg,summary){word-break:keep-all;overflow-wrap:anywhere}
-@media (max-width:520px){:is(p,h1,h2,h3,h4,li,td,th,dd,dt,figcaption,.t,.d,.spec span,.msg,summary){word-break:normal;line-break:strict}}
+@media (max-width:520px){:is(p:not(.lead),h3,h4,li,td,th,dd,dt,figcaption,.t,.d,.spec span,.msg,summary){word-break:normal;line-break:strict}}
 :is(p,li,td,dd,figcaption,.d,.msg){text-wrap:pretty}
 @media (max-width:760px){.says{grid-template-columns:1fr!important}}
 .rows{margin-top:56px;display:flex;flex-direction:column;gap:20px}
