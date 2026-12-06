@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Jarvis 后台服务：Jarvis.app 用 SMAppService.agent 注册；跑 App 里的 jarvis-server.sh，它再起安装目录里的服务器 -->
+	<key>Label</key>
+	<string>local.jarvis.server</string>
+	<key>BundleProgram</key>
+	<string>Contents/Resources/jarvis-server.sh</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<!-- 挂了（非 0 退出、被杀）就拉起；没装服务器时脚本 exit 0，不反复拉 -->
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+</dict>
+</plist>

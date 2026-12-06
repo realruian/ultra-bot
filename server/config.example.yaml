@@ -1,0 +1,62 @@
+# Ultra Bot 本地服务器配置示例
+# 复制到 xiaozhi-esp32-server/main/xiaozhi-server/data/.config.yaml，填上你自己的 Key。
+# 这里只写需要改的项，其余沿用上游 config.yaml 的默认值。
+
+server:
+  ip: 0.0.0.0
+  port: 8000          # 设备连这个 WebSocket 端口
+  http_port: 8003     # 设备找 Mac、App 面板用
+
+selected_module:
+  VAD: SileroVAD
+  ASR: DoubaoStreamASRV2
+  LLM: DoubaoLLM
+  TTS: HuoshanDoubleStreamTTSV2
+  Memory: nomem
+  Intent: function_call
+
+# 火山引擎语音（实时语音、识别、合成共用）：控制台 → 豆包语音 → 应用管理
+volc_speech:
+  appid: "你的 AppID"
+  access_token: "你的 Access Token"
+
+LLM:
+  DoubaoLLM:
+    type: openai
+    base_url: https://ark.cn-beijing.volces.com/api/v3
+    model_name: doubao-seed-2-0-lite-260428
+    thinking: "off"
+    api_key: "你的方舟 API Key"
+
+ASR:
+  DoubaoStreamASRV2:
+    type: doubao_stream
+    appid: "你的 AppID"
+    access_token: "你的 Access Token"
+    resource_id: volc.seedasr.sauc.duration
+    end_window_size: 200
+    output_dir: tmp/
+
+TTS:
+  HuoshanDoubleStreamTTSV2:
+    type: huoshan_double_stream
+    appid: "你的 AppID"
+    access_token: "你的 Access Token"
+    resource_id: seed-tts-2.0
+    speaker: zh_female_vv_uranus_bigtts
+
+realtime:
+  enabled: true
+  provider: seed            # seed = Seed + Codex；grokcall = Grok Bot
+  api_key_file: data/.seedrealtime_key   # 文件里只放一行 Seed 实时语音的 Key
+  speaker: zh_female_vv_jupiter_bigtts
+  bot_name: 豆豆             # AI 的名字，App 里也能改
+  out_boost_db: 28          # 给 Ultra Bot 小喇叭放大；Max 不放大
+  end_smooth_window_ms: 1000
+  grok:                     # 只有 provider: grokcall 才用
+    port: 47800             # Mac App 里的通话桥端口
+    bot: Grok               # Grok 客户端里的主 bot 名字
+    bots: []                # 设备上左右滑能切换的其他 bot
+    hold_s: 25
+    out_boost_db: 28
+    in_agc_db: 0

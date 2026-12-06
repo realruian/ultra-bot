@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ultra Bot 桌面 AI 终端 · 方案说明</title>
+<title>Ultra Bot · 开源桌面 AI 终端</title>
+<meta name="description" content="Ultra Bot：开源的桌面 AI 语音终端。喊一声和 AI 通话、让它替你操作 Mac；硬件清单、固件、外壳全部开源。">
 <link rel="icon" href="data:image/svg+xml,<svg viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'><circle cx='50' cy='50' r='50' fill='%2326251e'/><rect x='29.4' y='36.7' width='11.4' height='26.2' rx='5.7' fill='%23f5f5f2'/><rect x='59' y='36.7' width='11.4' height='26.2' rx='5.7' fill='%23f5f5f2'/></svg>">
 <style>
 :root{
@@ -726,137 +727,131 @@ body{overflow-x:clip}
 .lg-i{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.2em;margin-right:5px}
 th .h-lg{display:inline}
 th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
+
+/* 开源页新增 */
+.bom .p,.bom td:nth-child(4){white-space:nowrap}
+.bom tr.total th,.bom tr.total td{font-weight:600;border-top:1px solid var(--line2)}
+.bom tr.grp td{font-size:13px;color:var(--sub);padding-top:28px}
+.bom+.parts-k{margin-top:56px}
+@media (max-width:760px){
+.bom thead{display:none}
+.bom tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.bom th,.bom td{display:block;padding:0;border:0}
+.bom td:empty{display:none}
+.bom td:nth-child(2){grid-column:1}
+.bom td:nth-child(3){grid-column:1/-1;font-size:13px;color:var(--sub)}
+.bom td:nth-child(4){grid-column:2;grid-row:2;font-size:13px;color:var(--sub)}
+.bom td:nth-child(4)::before{content:"× "}
+.bom td.p{grid-column:2;grid-row:1}
+.bom tr.grp td{grid-column:1/-1}
+.bom tr.total{border-top:1px solid var(--line2)}
+.bom tr.total th,.bom tr.total td{border-top:0}
+}
+.cmd{font:13px/1.6 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;overflow-x:auto;white-space:pre;margin:12px 0}
+code{font-family:var(--mono);font-size:.9em}
+ol.howto{list-style:none;counter-reset:hw;margin:0;padding:0}
+ol.howto>li{counter-increment:hw;position:relative;padding:32px 0 32px 64px;border-top:1px solid var(--line)}
+ol.howto>li::before{content:counter(hw);position:absolute;left:0;top:30px;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#f7f7f4;display:grid;place-items:center;font-size:16px}
+ol.howto table{margin-top:12px}
+@media (max-width:760px){ol.howto>li{padding-left:52px}ol.howto>li::before{width:34px;height:34px}}
 </style>
 </head>
 <body>
 <header>
   <div class="bar">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#26251e"/><rect x="29.4" y="36.7" width="11.4" height="26.2" rx="5.7" fill="#f5f5f2"/><rect x="59" y="36.7" width="11.4" height="26.2" rx="5.7" fill="#f5f5f2"/></svg>Ultra&nbsp;Bot 桌面 AI 终端</div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#26251e"/><rect x="29.4" y="36.7" width="11.4" height="26.2" rx="5.7" fill="#f5f5f2"/><rect x="59" y="36.7" width="11.4" height="26.2" rx="5.7" fill="#f5f5f2"/></svg>Ultra&nbsp;Bot 开源桌面 AI 终端</div>
     <nav class="tabs" id="tabs">
       <button data-p="intro">介绍</button>
-      <button data-p="tech">技术方案</button>
-      <button data-p="progress">进度</button>
-      <button data-p="compare">功能与硬件</button>
+      <button data-p="tech">工作原理</button>
+      <button data-p="bom">硬件清单</button>
+      <button data-p="build">自己做一台</button>
     </nav>
   </div>
 </header>
 
 <main>
 
-<!-- ============ 介绍（按 Muse Charm 官网顺序） ============ -->
+<!-- ============ 介绍 ============ -->
 <section class="page" id="intro">
 
-  <!-- 1 开头 -->
   <div class="center hero">
-    <p class="eyebrow">2026-12-03 · 方案说明</p>
+    <p class="eyebrow">开源硬件 · 2026-12</p>
     <h1 class="xl">Ultra&nbsp;Bot</h1>
-    <p class="lead">Grok&nbsp;Bot 的桌面 AI 入口。<br>语音唤起与首席的通话，任务交由后台执行，结果在通话中回报。</p>
+    <p class="lead">放在桌上的 AI 语音终端。<br>喊一声就能和 AI 通话，让它替你操作 Mac。硬件、固件、外壳全部开源。</p>
   </div>
   <div class="spin-stage">
     <div class="spin-sticky">
       <div class="fig-hero"><div class="fig-scroll"><img id="spin" src="img/render/spin/00.webp" width="1000" height="1000" alt="Ultra Bot 设备"></div></div>
-      <div class="spin-note left" data-a="0"><span class="k">语音唤醒</span><h4>一声唤醒，接通首席</h4><p>从听到答，双眼随对话变换表情</p></div>
-      <div class="spin-note right" data-a="90"><span class="k">一触直达</span><h4>手机电脑，都不用碰</h4><p>单击直呼首席，长按换其他&nbsp;bot</p></div>
-      <div class="spin-note left" data-a="180"><span class="k">随时插话</span><h4>想打断，直接开口</h4><p>回声消除，首席在说也能听清你</p></div>
-      <div class="spin-note right" data-a="270"><span class="k">桌面常驻</span><h4>就在手边，随叫随到</h4><p>底座充电，连着 Mac 待命</p></div>
+      <div class="spin-note left" data-a="0"><span class="k">语音唤醒</span><h4>喊一声，直接开聊</h4><p>唤醒词在设备上识别，双眼随对话变换表情</p></div>
+      <div class="spin-note right" data-a="90"><span class="k">一触直达</span><h4>手机电脑，都不用碰</h4><p>轻点屏幕开始或挂断，左右滑换&nbsp;bot</p></div>
+      <div class="spin-note left" data-a="180"><span class="k">随时插话</span><h4>想打断，直接开口</h4><p>回声消除，AI 在说也能听清你</p></div>
+      <div class="spin-note right" data-a="270"><span class="k">替你办事</span><h4>一句话，Mac 去做</h4><p>开应用、放音乐、设提醒，复杂的交给 Codex</p></div>
     </div>
   </div>
 
-  <!-- 2 通话流程 -->
+  <!-- 通话流程 -->
   <div class="sec">
     <div class="center">
       <h2>通话流程</h2>
       <p class="lead">开口即用 AI，无需打开手机或电脑。</p>
     </div>
     <div class="steps" style="margin-top:44px">
-      <div data-d="st-wake" tabindex="0" role="button" class="has-d step"><span class="k">1 · 唤醒</span><img src="img/faces-gb/00_idle.png" alt=""><h4>识别唤醒词</h4><p class="sm muted">也可按左键</p></div>
-      <div data-d="st-connect" tabindex="0" role="button" class="has-d step"><span class="k">2 · 接通</span><img src="img/faces-gb/02_thinking.png" alt=""><h4>发起通话</h4><p class="sm muted">Mac 接通所选 bot</p></div>
-      <div data-d="st-talk" tabindex="0" role="button" class="has-d step"><span class="k">3 · 对话</span><img src="img/faces-gb/01_listening.png" alt=""><h4>实时语音</h4><p class="sm muted">表情跟着回答变化</p></div>
-      <div data-d="st-interrupt" tabindex="0" role="button" class="has-d step"><span class="k">4 · 打断</span><img src="img/faces-gb/03_streaming.png" alt=""><h4>直接打断</h4><p class="sm muted">回答中途直接插话</p></div>
-      <div data-d="st-hangup" tabindex="0" role="button" class="has-d step"><span class="k">5 · 挂断</span><img src="img/faces-gb/07_drowsy.png" alt=""><h4>回到待机</h4><p class="sm muted">语音或左键结束</p></div>
+      <div class="step"><span class="k">1 · 唤醒</span><img src="img/faces-gb/00_idle.png" alt=""><h4>识别唤醒词</h4><p class="sm muted">也可轻点屏幕或按左键</p></div>
+      <div class="step"><span class="k">2 · 接通</span><img src="img/faces-gb/02_thinking.png" alt=""><h4>发起通话</h4><p class="sm muted">Mac 接通所选 AI</p></div>
+      <div class="step"><span class="k">3 · 对话</span><img src="img/faces-gb/01_listening.png" alt=""><h4>实时语音</h4><p class="sm muted">表情跟着回答变化</p></div>
+      <div class="step"><span class="k">4 · 打断</span><img src="img/faces-gb/03_streaming.png" alt=""><h4>直接打断</h4><p class="sm muted">回答中途直接插话</p></div>
+      <div class="step"><span class="k">5 · 挂断</span><img src="img/faces-gb/07_drowsy.png" alt=""><h4>回到待机</h4><p class="sm muted">轻点屏幕，或没人说话自动挂断</p></div>
     </div>
   </div>
 
-  <!-- 3 直连首席 -->
+  <!-- 两种 AI -->
   <div class="sec">
     <div class="center">
-      <h2>直连首席</h2>
-      <p class="lead">一按即连云端 AI 首席，沿用其记忆、工具与声音。</p>
+      <h2>两种 AI，设置里切换</h2>
+      <p class="lead">想让它替你操作 Mac，用 Seed&nbsp;+&nbsp;Codex；想和 Grok 里的 bot 聊，用 Grok&nbsp;Bot。<br>在设备设置的「模型」一项随时切换，下一通生效。</p>
     </div>
-    <div class="grid g4" style="margin-top:44px">
-      <div data-d="dc-mem" tabindex="0" role="button" class="has-d card"><h4>记忆</h4><p class="sm muted">延续首席的对话与记忆，和 Grok&nbsp;Bot 共用一个会话。</p></div>
-      <div data-d="dc-bg" tabindex="0" role="button" class="has-d card"><h4>后台执行</h4><p class="sm muted">任务转给后台，可用看板、<span class="nw">已连接应用和云电脑。</span></p></div>
-      <div data-d="dc-report" tabindex="0" role="button" class="has-d card"><h4>通话中回报</h4><p class="sm muted">后台处理完成后，首席在同一通话中直接回报结果。</p></div>
-      <div data-d="dc-transfer" tabindex="0" role="button" class="has-d card"><h4>转接</h4><p class="sm muted">说「转给生活管家」，经 Grok&nbsp;Bot 转接到<span class="nw">对应&nbsp;bot。</span></p></div>
-    </div>
-
-
-    <div class="block-head" style="margin-top:72px"><h3>任务示例</h3></div>
-    <div class="says">
-      <div data-d="say-remind" tabindex="0" role="button" class="has-d say"><span class="k">提醒</span><p><span class="nw">「明天上午十点</span><span class="nw">提醒我开会」</span></p></div>
-      <div data-d="say-search" tabindex="0" role="button" class="has-d say"><span class="k">查资料</span><p><span class="nw">「查一下</span><span class="nw">下周深圳的天气」</span></p></div>
-      <div data-d="say-open" tabindex="0" role="button" class="has-d say"><span class="k">打开应用</span><p><span class="nw">「打开昨天</span><span class="nw">写的那份方案」</span></p></div>
-      <div data-d="say-msg" tabindex="0" role="button" class="has-d say"><span class="k">发消息</span><p><span class="nw">「跟团队说</span><span class="nw">会议改到三点」</span></p></div>
-      <div data-d="say-progress" tabindex="0" role="button" class="has-d say"><span class="k">查进度</span><p><span class="nw">「上次交代的事</span><span class="nw">做到哪了」</span></p></div>
-    </div>
-  </div>
-
-  <!-- 4 多 bot、多 AI -->
-  <div class="sec">
-    <div class="center">
-      <h2>一台设备，整个 AI 生态</h2>
-      <p class="lead">Grok&nbsp;Bot 全部 bot 随时切换；<span class="nw">Seed + Codex 方案</span>一句话调度 GPT、Claude、Gemini 等 30+ 主流模型与任意命令行工具。</p>
-    </div>
-    <div class="botpair">
-      <div>
-        <div class="appshot"><img src="img/app/Bot.png" alt="Ultra Bot App Bot 页"></div>
-        <p class="cap"><b>Mac 端选择</b>：勾选 bot、拖动排序，<span class="nw">1 分钟内</span>同步到设备。</p>
-      </div>
-      <div class="center">
-        <div class="pickshot"><img src="img/ui/08_选bot.png" alt="设备选 bot 界面"></div>
-        <p class="cap"><b>设备上切换</b>：长按左键，环形排开，<span class="nw">点选切换。</span></p>
-      </div>
-    </div>
-    <table style="margin-top:72px">
-      <thead><tr><th>切换方式</th><th>操作</th></tr></thead>
-      <tbody>
-        <tr><th>环形选择</th><td>长按左键后点选对应 bot；超过 6 个时显示「更多」列表</td></tr>
-        <tr><th>横划</th><td>主页左右划动，依名单顺序切换</td></tr>
-        <tr><th>通话中转接</th><td>说「转给 ××」</td></tr>
-      </tbody>
-    </table>
-    <p class="note">名单在设备开机、通话结束及每 60 秒同步一次。群聊不支持语音通话，不在名单中。</p>
-    <div class="block-head" style="margin-top:88px"><h3>两套方案</h3><p>想和首席本人聊，用方案一；想让 Mac 稳定地替你办事，用方案二。在设备设置的「模型」一项随时切换。</p></div>
-    <div class="grid g2">
-      <div data-d="plan-grok" tabindex="0" role="button" class="has-d card"><span class="k">方案一</span><h3 class="h-row" style="margin-top:6px"><span class="h-lg"><img class="lg" src="img/logos/grok.svg" alt="">Grok&nbsp;Bot</span></h3><p class="muted">直接与首席通话；Grok&nbsp;Bot 里的各个 bot 都能切换、转接，交办的任务由后台处理。</p></div>
-      <div data-d="plan-seed" tabindex="0" role="button" class="has-d card"><span class="k">方案二</span><h3 class="h-row" style="margin-top:6px"><span class="h-lg"><img class="lg" src="img/logos/bytedance.svg" alt="">Seed</span> + <span class="h-lg"><img class="lg" src="img/logos/codex.svg" alt="">Codex</span></h3><p class="muted">Seed 实时语音在前台对话；查日程、邮件、文件和操作电脑交给 Codex，做完由同一个声音回报。</p></div>
+    <div class="grid g2" style="margin-top:44px">
+      <div class="card"><span class="k">方案一</span><h3 class="h-row" style="margin-top:6px"><span class="h-lg"><img class="lg" src="img/logos/bytedance.svg" alt="">Seed</span> + <span class="h-lg"><img class="lg" src="img/logos/codex.svg" alt="">Codex</span></h3><p class="muted">Seed 端到端实时语音在前台对话；常用的事由 Mac 直接办，复杂的交给 Codex 命令行，做完由同一个声音回报。</p></div>
+      <div class="card"><span class="k">方案二</span><h3 class="h-row" style="margin-top:6px"><span class="h-lg"><img class="lg" src="img/logos/grok.svg" alt="">Grok&nbsp;Bot</span></h3><p class="muted">Mac 端操作官方 Grok 客户端发起语音通话，沿用账号里的记忆；Grok 里的多个 bot 可以左右滑切换。</p></div>
     </div>
 
     <table class="why2" style="margin-top:40px">
-      <thead><tr><th>为什么要两套</th><th>方案一 Grok Bot</th><th>方案二 Seed + Codex</th></tr></thead>
+      <thead><tr><th>怎么选</th><th>Seed + Codex</th><th>Grok Bot</th></tr></thead>
       <tbody>
-        <tr><th>擅长</th><td>和首席本人对话：沿用记忆，各个 bot 都能切换、转接</td><td>替你操作 Mac：日程、邮件、文件、操作电脑</td></tr>
-        <tr><th>交办任务</th><td>首席转给 Grok 自己的后台；Grok&nbsp;Bot 没有公开接口，设备这边没法<span class="nw">直接下指令</span></td><td>直接调用 Mac 上已登录的 Codex 官方命令行，<span class="nw">一句话直接下达</span></td></tr>
-        <tr><th>结果回来</th><td><span class="nw">首席在通话里说；</span>结果文字不会<span class="nw">原路返回</span></td><td>结果文字原路返回（最多等 90 秒），语音念给你；10 分钟内的下一条指令接着上次做</td></tr>
-        <tr><th>稳定性</th><td>依赖 Grok&nbsp;Bot 的界面和语音通话</td><td>官方<span class="nw">支持的用法</span></td></tr>
+        <tr><th>擅长</th><td>替你操作 Mac：应用、音乐、提醒、日程、文件</td><td>和 Grok 里的 bot 聊天，沿用账号记忆</td></tr>
+        <tr><th>交办任务</th><td>常用的事 Mac 直接办；复杂的交给 Codex，结果原路回来念给你</td><td>由 Grok 自己处理，设备这边不能直接下指令</td></tr>
+        <tr><th>需要准备</th><td>火山引擎实时语音 API Key；Mac 上装好并登录 Codex 命令行</td><td>Mac 上装好并登录 Grok 客户端；BlackHole 虚拟声卡</td></tr>
+        <tr><th>稳定性</th><td>官方接口</td><td>依赖 Grok 客户端的界面，客户端改版可能失效</td></tr>
       </tbody>
     </table>
-    <p class="note">Grok&nbsp;Bot 目前没有公开的命令行或 API。等它开放，首席也能按方案二的方式接上，两套可以合成一套。</p>
-    <div class="ai-list">
-      <div class="ai-row"><span class="k">优先支持</span><div><span class="chip"><img class="lg" src="img/logos/nousresearch.svg" alt="">Hermes</span><span class="chip"><img class="lg" src="img/logos/grok.svg" alt="">Grok&nbsp;Bot</span><span class="chip"><img class="lg" src="img/logos/claudecode.svg" alt="">Claude&nbsp;Code</span><span class="chip"><img class="lg" src="img/logos/codex.svg" alt="">Codex</span><span class="chip"><img class="lg" src="img/logos/kimi.svg" alt="">Kimi</span><span class="chip"><img class="lg" src="img/logos/gemini.svg" alt="">Gemini</span><span class="chip"><img class="lg" src="img/logos/deepseek.svg" alt="">DeepSeek</span><span class="chip"><img class="lg" src="img/logos/workbuddy.svg" alt="">WorkBuddy</span></div></div>
-      <div class="ai-row"><span class="k">可选接入</span><div><span class="chip"><img class="lg" src="img/logos/openclaw.svg" alt="">OpenClaw</span><span class="chip"><img class="lg" src="img/logos/qwen.svg" alt="">Qwen&nbsp;Code</span><span class="chip"><img class="lg" src="img/logos/githubcopilot.svg" alt="">GitHub&nbsp;Copilot&nbsp;CLI</span><span class="chip"><img class="lg" src="img/logos/cursor.svg" alt="">Cursor</span><span class="chip"><img class="lg" src="img/logos/opencode.svg" alt="">OpenCode</span><span class="chip"><img class="lg" src="img/logos/grok.svg" alt="">Grok&nbsp;Build</span><span class="chip"><img class="lg" src="img/logos/kiro.svg" alt="">Kiro</span><span class="chip"><img class="lg" src="img/logos/junie.svg" alt="">Junie</span><span class="chip"><img class="lg" src="img/logos/mistral.svg" alt="">Mistral&nbsp;Vibe</span><span class="chip"><img class="lg" src="img/logos/goose.svg" alt="">Goose</span></div></div>
-      <div class="ai-row"><span class="k">通用接法</span><div><span class="chip"><img class="lg" src="img/logos/openai.svg" alt=""><img class="lg" src="img/logos/anthropic.svg" alt="" style="margin-left:-2px">任意 API（OpenAI / Anthropic 格式）</span><span class="chip">任意命令行工具</span></div></div>
+
+    <div class="block-head" style="margin-top:72px"><h3>Seed 模式能直接办的事</h3><p>这些由 Mac 本机执行，几秒内完成；说不清的、要多步的，交给 Codex。</p></div>
+    <div class="says">
+      <div class="say"><span class="k">应用</span><p><span class="nw">「打开浏览器」</span><span class="nw">「把微信关了」</span></p></div>
+      <div class="say"><span class="k">音乐</span><p><span class="nw">「放首歌」</span><span class="nw">「下一首」</span></p></div>
+      <div class="say"><span class="k">提醒</span><p><span class="nw">「十分钟后</span><span class="nw">提醒我喝水」</span></p></div>
+      <div class="say"><span class="k">查询</span><p><span class="nw">「明天天气</span><span class="nw">怎么样」</span></p></div>
+      <div class="say"><span class="k">设置</span><p><span class="nw">「屏幕暗一点」</span><span class="nw">「声音大点」</span></p></div>
     </div>
-    <p class="cap">按搭建资料包的 AI 清单：后台办事的一层可换成以上任一种，前台语音也可换成其他实时语音模型。</p>
+    <table style="margin-top:40px">
+      <thead><tr><th>类别</th><th>能做</th></tr></thead>
+      <tbody>
+        <tr><th>应用与网页</th><td>打开、退出应用；打开网页、联网搜索、读当前网页</td></tr>
+        <tr><th>音乐</th><td>播放、暂停、上一首、下一首（Spotify 等）；换播放器时先停掉另一个</td></tr>
+        <tr><th>系统</th><td>Mac 音量、屏幕亮度、深色模式、Wi-Fi、电量；设备自己的音量</td></tr>
+        <tr><th>时间</th><td>提醒、倒计时、查日程</td></tr>
+        <tr><th>电源</th><td>关机、重启、睡眠：<b>一定先问一遍</b>，你说「确定」才执行</td></tr>
+        <tr><th>复杂任务</th><td>交给 Codex：整理文件、查邮件、跨应用操作；10 分钟内的下一句接着上次做</td></tr>
+      </tbody>
+    </table>
   </div>
 
-  <!-- 5 形象 -->
+  <!-- 表情 -->
   <div class="band dark face-band">
     <div class="band-in center">
       <h2>表情与交互</h2>
-      <p class="lead">AI 每一步在想什么，都写在脸上：30 种表情随聆听、思考、回答切换。<br>轻点屏幕随机反应，拖动时视线跟随。</p>
+      <p class="lead">AI 每一步在想什么，都写在脸上：表情随聆听、思考、回答切换。</p>
     </div>
-    <!-- 方案 A：满屏表情缩进设备屏幕，再拉远成一面表情墙（照 Apple HomeView「A perfect face for any space」） -->
     <div class="zA"><div class="zA-pin"><div class="zA-wall">
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/01_listening.webp" alt=""></div></div><figcaption>聆听</figcaption></figure>
       <figure class="zA-t"><div class="zA-dev"><img class="zA-base" src="img/render/ui/ultra_ui_hd.webp" alt=""><div class="zA-scr"><img src="img/faces-gb-hd/02_thinking.webp" alt=""></div></div><figcaption>思考</figcaption></figure>
@@ -876,15 +871,15 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
     </div></div></div>
   </div>
 
-  <!-- 6 设备上的操作 -->
+  <!-- 设备上的操作 -->
   <div class="sec">
     <div class="center">
       <h2>设备上的操作</h2>
-      <p class="lead">两个按键和触摸屏，常用操作都在设备上完成。</p>
+      <p class="lead">触摸屏加两个按键，常用操作都在设备上完成。</p>
     </div>
     <div class="uisw" style="margin-top:72px">
-      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui_hd.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt="" loading="lazy"></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt="" loading="lazy"><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt="" loading="lazy"><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt="" loading="lazy"><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt="" loading="lazy"><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt="" loading="lazy"><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt="" loading="lazy"></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><div class="ui-scr ui-pg" data-k="set"><img src="img/render/ui/max_settings.png" alt="设置：选中「模型」" loading="lazy"><span class="mv" aria-hidden="true">Grok</span></div><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
-      <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="bot" data-cap="长按左键，环形排开，点选切换">选 bot</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="长按右键打开，上下滑动切换选项，比如模型">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机 3 分钟后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="振动并显示原因，随后回到待机">异常</button></div>
+      <div class="ui-dev" style="--sx:20.157%;--sy:14.66%;--sw:59.686%;--sh:58.38%"><img class="ui-base" src="img/render/ui/ultra_ui_hd.webp" alt="Ultra Bot 正面" loading="lazy"><div class="ui-win" data-k="idle"><div class="ui-face"><video class="fv" src="img/render/ui/max_idle.mp4" poster="img/render/ui/max_idle.jpg" muted loop playsinline preload="metadata" aria-label="待机表情"></video><img class="pc" src="img/render/ui/pick_c.png" alt="" loading="lazy"></div><div class="ui-pick" aria-hidden="true"><img class="pb" style="--i:0" src="img/render/ui/pick_0.png" alt="" loading="lazy"><img class="pb" style="--i:1" src="img/render/ui/pick_1.png" alt="" loading="lazy"><img class="pb" style="--i:2" src="img/render/ui/pick_2.png" alt="" loading="lazy"><img class="pb" style="--i:3" src="img/render/ui/pick_3.png" alt="" loading="lazy"><img class="pb" style="--i:4" src="img/render/ui/pick_4.png" alt="" loading="lazy"><img class="pb" style="--i:5" src="img/render/ui/pick_5.png" alt="" loading="lazy"></div><canvas class="ui-swap" width="720" height="720" aria-hidden="true"></canvas><div class="ui-scr ui-pg" data-k="set"><img src="img/render/ui/max_settings.png" alt="设置：选中「模型」" loading="lazy"><span class="mv" aria-hidden="true">Seed</span></div><img class="ui-scr" data-k="sleep" src="img/ui/06_睡觉时钟.png" alt="休眠" loading="lazy"><img class="ui-scr" data-k="err" src="img/ui/09_出错.png" alt="异常" loading="lazy"></div></div>
+      <div class="seg" role="tablist" aria-label="设备界面"><button type="button" role="tab" aria-selected="true" data-k="idle" data-cap="表情随通话状态变化">待机</button><button type="button" role="tab" aria-selected="false" data-k="swap" data-cap="待机时左右滑动，整屏换成下一个 bot">换 bot</button><button type="button" role="tab" aria-selected="false" data-k="set" data-cap="从上往下划或长按右键打开，上下滑动切换选项">设置</button><button type="button" role="tab" aria-selected="false" data-k="sleep" data-cap="待机一段时间后显示时钟或睡眠表情">休眠</button><button type="button" role="tab" aria-selected="false" data-k="err" data-cap="屏幕底部显示原因，随后回到待机">异常</button></div>
       <p class="seg-cap"><b>待机。</b><span>表情随通话状态变化</span></p>
     </div>
     <div class="grid g2" style="margin-top:72px;align-items:start;gap:40px">
@@ -892,11 +887,11 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
         <table>
           <thead><tr><th>操作</th><th>功能</th></tr></thead>
           <tbody>
-            <tr><th>左键</th><td>呼叫或挂断</td></tr>
-            <tr><th>长按左键</th><td>选择 bot</td></tr>
-            <tr><th>主页左右划</th><td>切换 bot</td></tr>
-            <tr><th>长按右键</th><td>进入设置（音量、亮度等）</td></tr>
-            <tr><th>轻点 / 拖动屏幕</th><td>表情反应 / 视线跟随</td></tr>
+            <tr><th>轻点屏幕 / 左键</th><td>开始或挂断通话</td></tr>
+            <tr><th>主页左右划</th><td>换 bot（Seed 模式下换颜色）</td></tr>
+            <tr><th>从上往下划 / 长按右键</th><td>进入设置</td></tr>
+            <tr><th>从底边往上划</th><td>退出设置</td></tr>
+            <tr><th>长按左键 3 秒</th><td>开关无障碍模式</td></tr>
           </tbody>
         </table>
       </div>
@@ -904,22 +899,37 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
         <table>
           <thead><tr><th>设置项</th><th>选项</th></tr></thead>
           <tbody>
-            <tr><th>休眠显示</th><td>时钟 / 睡眠表情</td></tr>
-            <tr><th>亮度、音量</th><td>10–100%</td></tr>
-            <tr><th>自动熄屏</th><td>不熄屏 / 5 分钟 / 30 分钟</td></tr>
-            <tr><th>振动、时间格式</th><td>开关（Ultra&nbsp;Bot）；24 / 12 小时</td></tr>
-            <tr><th>Wi-Fi、还原</th><td>扫码添加网络；清除设置</td></tr>
+            <tr><th>模型、声音</th><td>Seed / Grok；Seed 的音色</td></tr>
+            <tr><th>自动挂断</th><td>没人说话 15 秒 / 30 秒 / 1 分钟 / 2 分钟后挂断</td></tr>
+            <tr><th>音量、亮度</th><td>10–100%</td></tr>
+            <tr><th>自动熄屏、休眠显示</th><td>熄屏时间；时钟 / 睡眠表情</td></tr>
+            <tr><th>Wi-Fi、还原</th><td>扫码添加网络；清除全部设置</td></tr>
           </tbody>
         </table>
       </div>
     </div>
   </div>
 
-  <!-- 7 两种尺寸 -->
+  <!-- 无障碍 -->
+  <div class="sec">
+    <div class="center">
+      <h2>无障碍模式</h2>
+      <p class="lead">看不见屏幕也能用。手势照 VoiceOver 的习惯，每一步都有语音播报和提示音。</p>
+    </div>
+    <div class="grid g4" style="margin-top:44px">
+      <div class="card"><h4>摸着听</h4><p class="sm muted">点一下选中并念出来；按住拖动，摸到哪念到哪。</p></div>
+      <div class="card"><h4>轻扫</h4><p class="sm muted">左右轻扫换一项，上下轻扫调数值。</p></div>
+      <div class="card"><h4>点两下</h4><p class="sm muted">任意位置点两下执行选中的项；双指点两下开始或挂断通话。</p></div>
+      <div class="card"><h4>提示音</h4><p class="sm muted">执行、到头、换页、可以说话、出错、挂断各有一声；出错时念出原因。</p></div>
+    </div>
+    <p class="note">长按左键 3 秒，或在设置里打开。第一次打开会念一遍完整用法；播报是预先录好的整句，不联网也能用。</p>
+  </div>
+
+  <!-- 两种尺寸 -->
   <div class="sec">
     <div class="center">
       <h2>两种尺寸</h2>
-      <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。<br>规格与芯片见 <a href="#tech">技术方案</a>。</p>
+      <p class="lead">同一套软件，功能相同。小的放在手边，大的立在桌上。<br>零件和价格见 <a href="#bom">硬件清单</a>。</p>
     </div>
     <div class="sizes">
       <img src="img/render/turn/ultra_35.webp" data-turn="img/render/turn/ultra_" width="700" height="700" alt="Ultra Bot" loading="lazy">
@@ -940,43 +950,40 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
       <div data-d="max" data-i="1" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/side.webp" alt="侧面" loading="lazy"></div>
       <div data-d="max" data-i="2" tabindex="0" role="button" class="has-d shot"><img src="img/render/max/back.webp" alt="背面" loading="lazy"></div>
     </div>
-
   </div>
 
-  <!-- 8 Mac 管理端 -->
+  <!-- Mac 端 -->
   <div class="sec">
     <div class="center">
-      <h2>Mac 管理端</h2>
-      <p class="lead">设备的 AI 调度中心：连接 Grok&nbsp;Bot 与 30+ 模型，记录每次通话。</p>
+      <h2>Mac 端</h2>
+      <p class="lead">设备不跑 AI，由同一 Wi-Fi 里的 Mac 负责：一个菜单栏 App 管着本地服务器、AI 设置和通话记录。</p>
     </div>
-    <div class="appshot" style="margin-top:44px"><img src="img/app/总览.png" alt="Ultra Bot App 总览" loading="lazy"></div>
+    <div class="appshot" style="margin-top:44px"><img src="img/app/总览.png" alt="Mac App 总览" loading="lazy"></div>
     <p class="cap"><b>总览</b>：唤醒次数、接通率、平均接通时间、异常次数、最近通话。</p>
-    <p class="note">首次安装引导：检查环境 → 系统权限 → 选择主 bot → 连接设备 → 试拨。系统组成与芯片见 <a href="#tech">技术方案</a>。</p>
+    <p class="note">首次打开有安装引导：检查环境 → 系统权限 → 选择 AI → 连接设备 → 试拨。</p>
   </div>
 
-  <!-- 9 FAQ -->
+  <!-- FAQ -->
   <div class="sec">
     <h2>常见问题</h2>
     <div class="faq">
-      <details name="faq" open><summary>设备与 Grok&nbsp;Bot 如何配合？</summary><p>设备作为首席的语音入口，本地不运行 AI，负责收音、播放与表情显示；语音通话由 Mac 端的 Ultra&nbsp;Bot&nbsp;App 操作 Grok&nbsp;Bot 发起。</p></details>
-      <details name="faq"><summary>支持哪些 bot？</summary><p>Grok&nbsp;Bot 中已有的、支持语音通话的 bot。主 bot 固定，另外最多 7 个，在 Mac 端的 Bot 页选择和排序。</p></details>
-      <details name="faq"><summary>首席支持哪些任务？</summary><p>与在 Grok&nbsp;Bot 中语音通话一致，包括对话、记忆及转交后台的任务（看板、已连接应用、云电脑）；可交办提醒、查资料、打开应用、发消息、查进度等任务。</p></details>
-      <details name="faq"><summary>是否需要手机？</summary><p>不需要。设备通过 Wi-Fi 连接同一局域网内的 Mac。</p></details>
-      <details name="faq"><summary>Mac 是否需要保持运行？</summary><p>需要。Mac 保持运行并关闭自动睡眠，Grok&nbsp;Bot 常驻运行，音频输入设为 BlackHole。</p></details>
-      <details name="faq"><summary>设备通话时，Mac 端能否同时使用 Grok 语音？</summary><p>不能同时使用。设备通话占用 Mac 端 Grok&nbsp;Bot 的语音通道。</p></details>
-      <details name="faq"><summary>唤醒词是否支持更换？</summary><p>可从预置列表中选择，更换后需重新刷写固件。</p></details>
-      <details name="faq"><summary>录音如何存储？</summary><p>设备本地不保存录音；Mac 保存唤醒片段用于排查误唤醒；对话记录保存在用户的 Grok 账号中。</p></details>
-      <details name="faq"><summary>发生异常时如何处理？</summary><p>设备振动并显示原因（如「Grok&nbsp;Bot 已退出」「Mac 已断开」），随后回到待机；Grok&nbsp;Bot 未运行时由 Mac 端自动启动。</p></details>
+      <details name="faq" open><summary>一定要有 Mac 吗？</summary><p>要。设备只负责收音、放音和表情，AI 调度、语音控制电脑都在 Mac 上跑。Mac 要保持开机、关掉自动睡眠，和设备在同一个局域网里。</p></details>
+      <details name="faq"><summary>要不要焊接、画电路板？</summary><p>不用。两台都用现成开发板：Ultra&nbsp;Bot 是一台整机装进打印的外壳；Ultra&nbsp;Bot&nbsp;Max 外接两个按键，用杜邦线插排针即可。</p></details>
+      <details name="faq"><summary>AI 要花钱吗？</summary><p>Seed 实时语音按通话时长计费，需要自己在火山引擎开通、填 API Key；Codex 用你自己的账号。Grok 方案用你自己的 Grok 账号。</p></details>
+      <details name="faq"><summary>唤醒词能换吗？</summary><p>默认是「Alexa」。可以换成乐鑫 ESP-SR 提供的其他唤醒词，改编译参数后重新刷固件。</p></details>
+      <details name="faq"><summary>会误唤醒吗？</summary><p>偶尔会。设备听到唤醒词后，Mac 上的服务器会再听一遍那两秒，不像唤醒词就安静挂断，不会接通。</p></details>
+      <details name="faq"><summary>录音存在哪？</summary><p>设备不存录音，音频实时传给你自己的 Mac；Mac 只保留每次唤醒的片段，用来排查误唤醒。</p></details>
+      <details name="faq"><summary>关机这类操作安全吗？</summary><p>关机、重启、睡眠一定先问一遍，你在问过之后亲口说「确定」才执行；服务器会核对，AI 自己说「确定」不算。</p></details>
     </div>
   </div>
 </section>
 
-<!-- ============ 技术方案 ============ -->
+<!-- ============ 工作原理 ============ -->
 <section class="page" id="tech">
   <div class="hero">
-    <p class="eyebrow">01 · 技术方案</p>
-    <h1>AI 技术方案</h1>
-    <p class="lead">端 · 边 · 云三层架构：设备端完成唤醒、回声消除与降噪，Mac 作为边缘网关调度语音与 AI，云端直连首席与全系旗舰大模型。</p>
+    <p class="eyebrow">01 · 工作原理</p>
+    <h1>工作原理</h1>
+    <p class="lead">设备负责唤醒、收放音和回声消除；同一 Wi-Fi 里的 Mac 跑本地服务器，连接云端实时语音和 Codex。</p>
   </div>
 
   <div class="scene">
@@ -986,68 +993,39 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
         <div class="flow">
           <div class="node dev">
             <img src="img/render/e_front_s.png" alt="" loading="lazy">
-            <div><span class="k">桌面</span><h4>Ultra&nbsp;Bot 设备</h4><p class="sm muted">ESP32-S3：唤醒、收放音、表情</p></div>
+            <div><span class="k">桌面</span><h4>Ultra&nbsp;Bot 设备</h4><p class="sm muted">唤醒、收放音、表情</p></div>
           </div>
           <div class="arrow"><span class="lbl">Wi-Fi</span><i class="pkt"></i><i class="pkt back"></i></div>
           <div class="node mac">
             <span class="k">Mac</span>
-            <h4>Ultra&nbsp;Bot&nbsp;App ⇄ Grok&nbsp;Bot</h4>
+            <h4>本地服务器 + 菜单栏 App</h4>
             <div class="inner">
-              <div class="chip"><b>Ultra&nbsp;Bot&nbsp;App</b><span>音频转发、通话控制、异常检测</span></div>
-              <div class="chip"><b>Grok&nbsp;Bot</b><span>官方 Mac 客户端</span></div>
+              <div class="chip"><b>本地服务器</b><span>设备连接、语音转发、操作 Mac</span></div>
+              <div class="chip"><b>Codex / Grok</b><span>办复杂的事 / Grok 通话</span></div>
             </div>
           </div>
           <div class="arrow"><span class="lbl">互联网</span><i class="pkt"></i><i class="pkt back"></i></div>
           <div class="node">
             <span class="k">云端</span>
-            <h4>首席</h4>
-            <p class="sm muted">对话与任务执行</p>
+            <h4>Seed 实时语音</h4>
+            <p class="sm muted">或 Grok</p>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-
-  <div class="band dark spec-band">
-    <div class="band-in">
-      <div class="block-head"><h2>全栈规格总表</h2><p>D = 设备端，H = Mac 端。从芯片到模型，每一层都自研打通。</p></div>
-      <div class="stats">
-        <div><b>60&nbsp;ms</b><span>Opus 帧长 · 上行 16&nbsp;kHz</span></div>
-        <div><b>36+9&nbsp;dB</b><span>麦克风增益 + 自动增益上限</span></div>
-        <div><b>+28&nbsp;dB</b><span>下行增益 · 压缩 4:1 · 软削顶</span></div>
-        <div><b>90&nbsp;s</b><span>后台单次执行上限 · 10&nbsp;min 续接</span></div>
-      </div>
-      <table class="mod">
-        <thead><tr><th>编号</th><th>模块</th><th>实现</th><th>关键参数</th><th>状态</th></tr></thead>
-        <tbody>
-        <tr class="grp"><td colspan="5">D · 设备端　ESP32-S3R8 / ESP-IDF / FreeRTOS</td></tr>
-        <tr><td class="id">D0</td><th>固件</th><td class="impl">xiaozhi-esp32 定制分支（基线 <code>4de00ae</code>）</td><td class="prm">镜像 <code>d70b553</code>；16MB Flash 分区：应用 / 表情数据 / 配置</td><td class="st"><span class="tag ok">已实测</span></td></tr>
-        <tr><td class="id">D1</td><th>唤醒</th><td class="impl">ESP-SR WakeNet 本地推理</td><td class="prm">不上传；当前版本暂关，改用按键接通</td><td class="st"><span class="tag mid">暂停用</span></td></tr>
-        <tr><td class="id">D2</td><th>音频前端</th><td class="impl">ESP-SR AFE（FD 低开销模式）</td><td class="prm">I²S 24&nbsp;kHz；AEC 硬件回采参考 + NLP 激进档；WebRTC 降噪；WebRTC AGC 目标 −3&nbsp;dBFS / 最多 +9&nbsp;dB；麦克风模拟增益 36&nbsp;dB</td><td class="st"><span class="tag ok">已实测</span></td></tr>
-        <tr><td class="id">D3</td><th>编码与传输</th><td class="impl">Opus + WebSocket</td><td class="prm">上行 16&nbsp;kHz 单声道、60&nbsp;ms 帧；mDNS 发现 Mac + IP 缓存兜底；发送卡住 1&nbsp;s 即挂断</td><td class="st"><span class="tag ok">已实测</span></td></tr>
-        <tr><td class="id">D4</td><th>显示</th><td class="impl">CO5300 · 466×466 AMOLED · LVGL</td><td class="prm">表情为预渲染数据，存 Flash；等屏幕 TE 扫描信号再写入防撕裂；双缓冲 × 10 行</td><td class="st"><span class="tag ok">已实测</span></td></tr>
-        <tr><td class="id">D5</td><th>交互</th><td class="impl">2 键 + CST820 触摸 + 振动马达（M5IOE1）</td><td class="prm">长按右键进设置；轻点逗表情；挂断双振；熄屏 1.5&nbsp;s 后关面板</td><td class="st"><span class="tag ok">已实测</span></td></tr>
-        <tr class="grp"><td colspan="5">H · Mac 端　Python / asyncio</td></tr>
-        <tr><td class="id">H0</td><th>网关</th><td class="impl">设备会话服务（基于 xiaozhi-esp32-server 定制）</td><td class="prm">WebSocket 收发；bot 名单下发；模式切换 <code>POST /xiaozhi/mode</code>，下一通生效</td><td class="st"><span class="tag ok">已实测</span></td></tr>
-        <tr><td class="id">H1</td><th>下行处理</th><td class="impl">DSP 链</td><td class="prm">300&nbsp;Hz 高通 → 2.5&nbsp;kHz +4&nbsp;dB → 增益 +28&nbsp;dB → 压缩 4:1 @ −28&nbsp;dB → 软削顶 12&nbsp;dB</td><td class="st"><span class="tag ok">已实测</span></td></tr>
-        <tr><td class="id">H2</td><th>通话桥</th><td class="impl">方案一：Grok&nbsp;Bot Mac 客户端 + BlackHole 虚拟声卡</td><td class="prm">首席、记忆、bot 转接沿用 Grok&nbsp;Bot；异常检测与自动重拨</td><td class="st"><span class="tag ok">已实测</span></td></tr>
-        <tr><td class="id">H3</td><th>实时语音</th><td class="impl">方案二：Seed 端到端实时语音</td><td class="prm">16&nbsp;kHz PCM 直入，无需单独识别与合成；4 种音色</td><td class="st"><span class="tag mid">真机测试中</span></td></tr>
-        <tr><td class="id">H4</td><th>执行</th><td class="impl">Codex CLI <code>codex exec</code></td><td class="prm">推理档位按任务自动选 low / medium；单次超时 90&nbsp;s；<code>resume</code> 续接 10&nbsp;min；结果原路返回</td><td class="st"><span class="tag mid">真机测试中</span></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
   <div class="block">
-    <div class="block-head"><h2>系统组成</h2></div>
+    <div class="block-head"><h2>系统组成</h2><p>每一部分都在开源仓库里，基于开源项目修改的已注明。</p></div>
     <table>
       <thead><tr><th>组成</th><th>运行位置</th><th>作用</th></tr></thead>
       <tbody>
-        <tr><th>Ultra&nbsp;Bot 设备</th><td>桌面</td><td>本地识别唤醒词；采集与播放音频；显示表情和界面</td></tr>
-        <tr><th>Ultra&nbsp;Bot&nbsp;App</th><td>Mac</td><td>在设备与 Grok&nbsp;Bot 之间转发音频；发起、挂断通话；检测异常并通知设备；开机自启</td></tr>
-        <tr><th>Grok&nbsp;Bot</th><td>Mac</td><td>官方 Mac 客户端，登录用户账号，连接「首席」</td></tr>
-        <tr><th>BlackHole</th><td>Mac</td><td>虚拟音频设备，将设备声音送入 Grok&nbsp;Bot</td></tr>
+        <tr><th>设备固件</th><td>设备</td><td>基于 <a href="https://github.com/78/xiaozhi-esp32">xiaozhi-esp32</a> 修改：唤醒词、回声消除与降噪、表情和界面、找 Mac、无障碍模式</td></tr>
+        <tr><th>本地服务器</th><td>Mac</td><td>基于 <a href="https://github.com/xinnan-tech/xiaozhi-esp32-server">xiaozhi-esp32-server</a> 修改：接设备、转发语音、唤醒二次确认、操作 Mac、调 Codex</td></tr>
+        <tr><th>菜单栏 App</th><td>Mac</td><td>SwiftUI：安装和守护服务器、选 AI、改人设、bot 名单、通话记录、安装引导</td></tr>
+        <tr><th>Seed 实时语音</th><td>云端</td><td>火山引擎端到端实时语音：听、想、说一个模型完成，不用单独识别和合成</td></tr>
+        <tr><th>Codex 命令行</th><td>Mac</td><td>OpenAI 官方命令行，Seed 遇到复杂任务时交给它在 Mac 上执行</td></tr>
+        <tr><th>Grok 客户端 + BlackHole</th><td>Mac</td><td>只有 Grok 方案用：App 点开语音通话，BlackHole 虚拟声卡把设备的声音送进去</td></tr>
       </tbody>
     </table>
   </div>
@@ -1056,10 +1034,10 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
     <div class="block-head"><h2>音频链路</h2></div>
     <table>
       <tbody>
-        <tr><th>上行</th><td>麦克风 → ES8311 → ESP32-S3（降噪、回声消除）→ Opus 编码 → Wi-Fi → Ultra&nbsp;Bot&nbsp;App → BlackHole → Grok&nbsp;Bot</td></tr>
-        <tr><th>下行</th><td>Grok&nbsp;Bot 输出 → Ultra&nbsp;Bot&nbsp;App（滤低频、提人声、放大、压缩限幅）→ Opus 编码 → Wi-Fi → ESP32-S3 → 扬声器</td></tr>
-        <tr><th>唤醒</th><td>设备端 WakeNet 本地识别，不上传</td></tr>
-        <tr><th>打断</th><td>设备同时采集扬声器回放信号做回声消除，首席说话时仍可识别用户插话</td></tr>
+        <tr><th>上行</th><td>麦克风 → 设备（回声消除、降噪）→ Opus 编码 → Wi-Fi → Mac 服务器 → Seed 实时语音（或 BlackHole → Grok）</td></tr>
+        <tr><th>下行</th><td>Seed（或 Grok）的声音 → Mac 服务器（限幅）→ Opus 编码 → Wi-Fi → 设备 → 扬声器</td></tr>
+        <tr><th>唤醒</th><td>设备上 ESP-SR WakeNet 本地识别，不上传；Mac 再用 SenseVoice 复核一遍，挡掉误唤醒</td></tr>
+        <tr><th>打断</th><td>设备同时采集扬声器回放的声音做回声消除，AI 说话时也能听出你在插话</td></tr>
       </tbody>
     </table>
   </div>
@@ -1068,327 +1046,228 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
     <div class="block-head"><h2>网络与数据</h2></div>
     <table>
       <tbody>
-        <tr><th>发现 Mac</th><td>设备开机后在局域网广播查找 Mac；更换 Wi-Fi 后自动重新连接</td></tr>
-        <tr><th>配网</th><td>新网络通过设备屏幕上的二维码添加</td></tr>
-        <tr><th>通信范围</th><td>设备只与局域网内的 Mac 通信；Mac 负责访问 Grok</td></tr>
-        <tr><th>数据</th><td>设备不保存录音，音频实时传给 Mac；Mac 保存每次唤醒的片段，用于排查误唤醒；对话记录保存在用户的 Grok 账号中</td></tr>
+        <tr><th>找 Mac</th><td>开机在局域网广播找 Mac，找不到再试 mDNS 和上次记下的地址；换 Wi-Fi 不用改配置</td></tr>
+        <tr><th>配网</th><td>屏幕显示二维码，手机扫码填 Wi-Fi</td></tr>
+        <tr><th>通信范围</th><td>设备只和局域网里的 Mac 通信；访问云端的只有 Mac</td></tr>
+        <tr><th>数据</th><td>设备不存录音；Mac 保留唤醒片段用于排查误唤醒</td></tr>
       </tbody>
     </table>
   </div>
 
-
   <div class="block">
-    <div class="block-head"><h2>AI 能力矩阵</h2><p>后台直连 Codex 命令行，理论上可调度所有提供命令行或 API 的模型：语言、图像、视频、声音一网打尽。能用命令行做的，Ultra&nbsp;Bot 都能做。</p></div>
-    <div class="stats" style="margin:0 0 48px">
-      <div><b>30+</b><span>主流模型随时调用</span></div>
-      <div><b>4</b><span>大类：语言 · 视觉 · 声音 · 生产</span></div>
-      <div><b>∞</b><span>可调度的命令行工具与 API</span></div>
-      <div><b>1</b><span>句话下达完整任务</span></div>
-    </div>
-    <div class="pipe"><span>语音指令</span><i>→</i><span>Seed 实时理解与任务拆解</span><i>→</i><span>codex exec</span><i>→</i><span>任意模型 / Mac / 工具</span><i>→</i><span>结果文字原路返回</span><i>→</i><span>语音回报</span></div>
-    <!--viz:tree--><div class="tree" role="list" aria-label="后台可调度的 AI 能力"><div class="t-root"><img class="lg" src="img/logos/codex.svg" alt="Codex" title="Codex" loading="lazy"></div><div class="t-branches"><div class="t-br"><div class="t-cat"><span class="id">L</span>语言与推理</div><ul class="t-leaves"><li role="listitem" class="ok"><span class="t-cap"><i aria-label="已接入" title="已接入"></i><img class="lg" src="img/logos/openai.svg" alt="" loading="lazy">GPT</span><span class="t-ms"><span class="t-m">GPT-6.2-Sol（默认）</span><span class="t-m">GPT-6.2-Astra</span><span class="t-m">GPT-6.1 Terra</span><span class="t-m">GPT-6-Luna</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i><img class="lg" src="img/logos/claude.svg" alt="" loading="lazy">Claude</span><span class="t-ms"><span class="t-m">Opus 5.5</span><span class="t-m">Sonnet 5.5</span><span class="t-m">Haiku 5.5</span><span class="t-m">Fable 5.2</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i><img class="lg" src="img/logos/gemini.svg" alt="" loading="lazy">Gemini</span><span class="t-ms"><span class="t-m">Gemini 4 Neon</span><span class="t-m">Gemini 4 Carbon</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i><img class="lg" src="img/logos/grok.svg" alt="" loading="lazy">Grok</span><span class="t-ms"><span class="t-m">Grok</span><span class="t-m">Grok Build</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>国产大模型</span><span class="t-ms"><span class="t-m"><img class="lg" src="img/logos/deepseek.svg" alt="" loading="lazy">DeepSeek V4 Pro</span><span class="t-m"><img class="lg" src="img/logos/kimi.svg" alt="" loading="lazy">Kimi K3.1</span><span class="t-m"><img class="lg" src="img/logos/qwen.svg" alt="" loading="lazy">Qwen</span><span class="t-m"><img class="lg" src="img/logos/zhipu.svg" alt="" loading="lazy">GLM</span><span class="t-m"><img class="lg" src="img/logos/minimax.svg" alt="" loading="lazy">MiniMax M3.1</span></span></li></ul></div><div class="t-br"><div class="t-cat"><span class="id">V</span>视觉</div><ul class="t-leaves"><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>图像生成</span><span class="t-ms"><span class="t-m"><img class="lg" src="img/logos/openai.svg" alt="" loading="lazy">GPT Image 2.6</span><span class="t-m"><img class="lg" src="img/logos/bytedance.svg" alt="" loading="lazy">Seedream 5.5</span><span class="t-m"><img class="lg" src="img/logos/midjourney.svg" alt="" loading="lazy">Midjourney V7</span><span class="t-m"><img class="lg" src="img/logos/minimax.svg" alt="" loading="lazy">MiniMax H3 Image</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>视频生成</span><span class="t-ms"><span class="t-m"><img class="lg" src="img/logos/bytedance.svg" alt="" loading="lazy">Seedance 2.5</span><span class="t-m"><img class="lg" src="img/logos/google.svg" alt="" loading="lazy">Veo 3.1</span><span class="t-m"><img class="lg" src="img/logos/kling.svg" alt="" loading="lazy">可灵</span><span class="t-m"><img class="lg" src="img/logos/runway.svg" alt="" loading="lazy">Runway Gen-4</span><span class="t-m"><img class="lg" src="img/logos/minimax.svg" alt="" loading="lazy">MiniMax H3</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>图像后期</span><span class="t-ms"><span class="t-m"><img class="lg" src="img/logos/topaz.svg" alt="" loading="lazy">Topaz</span><span class="t-m">BRIA</span><span class="t-m">Vectorizer.AI</span></span></li></ul></div><div class="t-br"><div class="t-cat"><span class="id">A</span>声音</div><ul class="t-leaves"><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>语音</span><span class="t-ms"><span class="t-m"><img class="lg" src="img/logos/minimax.svg" alt="" loading="lazy">MiniMax Speech 2.8 HD</span><span class="t-m"><img class="lg" src="img/logos/elevenlabs.svg" alt="" loading="lazy">ElevenLabs</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>音乐</span><span class="t-ms"><span class="t-m"><img class="lg" src="img/logos/suno.svg" alt="" loading="lazy">Suno V5.5</span><span class="t-m">Mureka</span></span></li></ul></div><div class="t-br"><div class="t-cat"><span class="id">P</span>生产与执行</div><ul class="t-leaves"><li role="listitem" class="mid"><span class="t-cap"><i aria-label="测试中" title="测试中"></i>Mac 全权操控</span><span class="t-ms"><span class="t-m">Shell</span><span class="t-m">AppleScript</span><span class="t-m">浏览器</span><span class="t-m">文件系统</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>多 Agent 协同</span><span class="t-ms"><span class="t-m"><img class="lg" src="img/logos/claudecode.svg" alt="" loading="lazy">Claude Code</span><span class="t-m"><img class="lg" src="img/logos/gemini.svg" alt="" loading="lazy">Gemini CLI</span><span class="t-m"><img class="lg" src="img/logos/nousresearch.svg" alt="" loading="lazy">Hermes</span><span class="t-m"><img class="lg" src="img/logos/opencode.svg" alt="" loading="lazy">OpenCode</span><span class="t-m"><img class="lg" src="img/logos/cursor.svg" alt="" loading="lazy">Cursor</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>AI 短剧 / 漫剧</span><span class="t-ms"><span class="t-m">LibTV</span><span class="t-m">TapNow</span></span></li><li role="listitem" class="idea"><span class="t-cap"><i aria-label="开放接入" title="开放接入"></i>智能剪辑</span><span class="t-ms"><span class="t-m">FFmpeg</span><span class="t-m"><img class="lg" src="img/logos/capcut.svg" alt="" loading="lazy">剪映草稿</span></span></li></ul></div></div></div><div class="t-legend"><span><i class="ok"></i>已接入</span><span><i class="mid"></i>测试中</span><span><i class="idea"></i>开放接入</span></div><!--/viz:tree-->
-    <details class="t-more"><summary>每项能做什么</summary>
-    <table class="mod">
-      <thead><tr><th>编号</th><th>能力</th><th>可调度</th><th>能做</th><th>状态</th></tr></thead>
-      <tbody>
-        <tr class="grp"><td colspan="5">L · 语言与推理</td></tr>
-        <tr><td class="id">L1</td><th><span class="h-lg"><img class="lg" src="img/logos/openai.svg" alt="" loading="lazy">GPT</span></th><td class="impl">GPT-6.2-Sol（默认）· GPT-6.2-Astra · GPT-6.1 Terra · GPT-6-Luna</td><td class="prm">Codex 原生；按任务难度自动路由 low / medium / high 三档推理：Astra 攻坚复杂工程，Terra 看图与操控电脑，Luna 极速响应</td><td class="st"><span class="tag ok">已接入</span> <span class="tag idea">一键切换</span></td></tr>
-        <tr><td class="id">L2</td><th><span class="h-lg"><img class="lg" src="img/logos/claude.svg" alt="" loading="lazy">Claude</span></th><td class="impl">Claude Opus 5.5 · Sonnet 5.5 · Haiku 5.5 · Fable 5.2</td><td class="prm">长文写作、代码工程、深度分析；经 Claude Code 命令行调度</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">L3</td><th><span class="h-lg"><img class="lg" src="img/logos/gemini.svg" alt="" loading="lazy">Gemini</span></th><td class="impl">Gemini 4 Neon · Gemini 4 Carbon</td><td class="prm">超长上下文、多模态理解、视频与文档解析；经 Gemini CLI 调度</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">L4</td><th><span class="h-lg"><img class="lg" src="img/logos/grok.svg" alt="" loading="lazy">Grok</span></th><td class="impl">Grok · Grok Build</td><td class="prm">实时资讯与社交平台检索；与方案一的首席同源</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">L5</td><th>国产大模型</th><td class="impl"><span class="nw"><img class="lg-i" src="img/logos/deepseek.svg" alt="" loading="lazy">DeepSeek V4 Pro ·</span> <span class="nw"><img class="lg-i" src="img/logos/kimi.svg" alt="" loading="lazy">Kimi K3.1 ·</span> <span class="nw"><img class="lg-i" src="img/logos/qwen.svg" alt="" loading="lazy">Qwen ·</span> <span class="nw"><img class="lg-i" src="img/logos/zhipu.svg" alt="" loading="lazy">GLM ·</span> <span class="nw"><img class="lg-i" src="img/logos/minimax.svg" alt="" loading="lazy">MiniMax M3.1</span></td><td class="prm">中文写作、长文档、低成本批量任务；OpenAI 兼容接口一行接入</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr class="grp"><td colspan="5">V · 视觉</td></tr>
-        <tr><td class="id">V1</td><th>图像生成</th><td class="impl">GPT Image 2.6 · Seedream 5.5 · Midjourney V7 · MiniMax H3 Image</td><td class="prm">海报、角色、分镜、产品图；多参考图保持角色一致</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">V2</td><th>视频生成</th><td class="impl">Seedance 2.5 · Veo 3.1 · 可灵 · Runway Gen-4 · MiniMax H3</td><td class="prm">文生视频、图生视频、首尾帧、多镜头延展</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">V3</td><th>图像后期</th><td class="impl">Topaz · BRIA · Vectorizer.AI</td><td class="prm">超分放大、抠图分层转 PSD、位图转矢量</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr class="grp"><td colspan="5">A · 声音</td></tr>
-        <tr><td class="id">A1</td><th>语音</th><td class="impl">MiniMax Speech 2.8 HD · ElevenLabs</td><td class="prm">配音、多角色对白、声音克隆</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">A2</td><th>音乐</th><td class="impl">Suno V5.5 · Mureka</td><td class="prm">配乐、歌曲、分轨导出</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr class="grp"><td colspan="5">P · 生产与执行</td></tr>
-        <tr><td class="id">P1</td><th>Mac 全权操控</th><td class="impl">Shell · AppleScript · 浏览器 · 文件系统</td><td class="prm">日程、邮件、文件、应用、浏览器，整台 Mac 都能用语音驱动</td><td class="st"><span class="tag mid">测试中</span></td></tr>
-        <tr><td class="id">P2</td><th>多 Agent 协同</th><td class="impl">Claude Code · Gemini CLI · Hermes · OpenCode · Cursor</td><td class="prm">按任务分派给最合适的 Agent 并行执行，结果统一汇总回报</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">P3</td><th>AI 短剧 / 漫剧</th><td class="impl">LibTV · TapNow</td><td class="prm">一句话到成片：剧本 → 分镜 → 角色与场景 → 画面 → 视频 → 配音 → 时间线，全链路自动生产</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-        <tr><td class="id">P4</td><th>智能剪辑</th><td class="impl">FFmpeg · 剪映草稿</td><td class="prm">自动粗剪、字幕、配乐、调速，直出成片或可二次精修的剪映工程</td><td class="st"><span class="tag idea">开放接入</span></td></tr>
-      </tbody>
-    </table>
-    </details>
-    <p class="note">表中为主流代表，不是上限：任何新模型只要提供命令行或 API，即可当天接入。示例：对设备说「把昨天那集漫剧剪成 60 秒竖版，配上新音乐」→ Codex 调用 LibTV 取素材、Suno 生成配乐、FFmpeg 剪辑出片，完成后语音汇报。全程不用碰电脑。</p>
-  </div>
-
-  <div class="block">
-    <div class="block-head"><h2>设备规格</h2><p>两种尺寸跑同一套固件，差别在硬件。</p></div>
+    <div class="block-head"><h2>设备规格</h2><p>两种尺寸跑同一套功能，差别在硬件。</p></div>
     <table class="devspec">
       <thead><tr><th scope="col"></th><th scope="col">Ultra&nbsp;Bot</th><th scope="col">Ultra&nbsp;Bot&nbsp;Max</th></tr></thead>
       <tbody>
         <tr><th>主控</th><td>ESP32-S3，双核 240&nbsp;MHz；<span class="nw">16MB Flash</span> + <span class="nw">8MB PSRAM</span></td><td>ESP32-P4，双核 400&nbsp;MHz；<span class="nw">32MB Flash</span> + <span class="nw">32MB PSRAM</span></td></tr>
         <tr><th>无线</th><td>Wi-Fi，主控内置</td><td>Wi-Fi&nbsp;6，由 ESP32-C6 协处理器负责</td></tr>
         <tr><th>屏幕</th><td>1.75 英寸圆形 AMOLED，466×466，电容触摸</td><td>4 英寸圆形 LCD，720×720，电容触摸</td></tr>
-        <tr><th>收音</th><td>单麦克风（ES8311）</td><td>双麦克风（ES7210）</td></tr>
-        <tr><th>扬声器</th><td>内置 1&nbsp;W 小扬声器</td><td>外接箱体扬声器</td></tr>
-        <tr><th>交互</th><td>双按键、电源键、触摸、振动马达</td><td>双按键、触摸</td></tr>
-        <tr><th>供电</th><td>450&nbsp;mAh 锂电池，底座充电</td><td>USB-C 供电</td></tr>
-        <tr><th>尺寸</th><td>球形，直径 78&nbsp;mm，配底座</td><td>球形，直径 160&nbsp;mm，高 145&nbsp;mm；屏幕上仰 20°</td></tr>
-        <tr><th>外壳</th><td>磨砂球壳 + 底座，3D 打印</td><td>球壳，底部切平直接立在桌上，3D 打印</td></tr>
-        <tr><th>摄像头</th><td>无</td><td>预留摄像头接口</td></tr>
-        <tr><th>固件</th><td colspan="2">同一套，基于开源 xiaozhi-esp32 修改</td></tr>
+        <tr><th>收音</th><td>单麦克风（ES8311）</td><td>板载双麦（ES7210）；可选外接 XVF3800 四麦阵列</td></tr>
+        <tr><th>扬声器</th><td>内置 1&nbsp;W 小扬声器</td><td>随板附带的箱体扬声器</td></tr>
+        <tr><th>交互</th><td>双按键、电源键、触摸、振动马达</td><td>两个外接按键、触摸</td></tr>
+        <tr><th>供电</th><td>450&nbsp;mAh 锂电池，USB-C 充电</td><td>USB-C 供电</td></tr>
+        <tr><th>尺寸</th><td>球形，直径 78&nbsp;mm，配底座</td><td>球形，直径 160&nbsp;mm，底部切平直接立在桌上</td></tr>
+        <tr><th>外壳</th><td colspan="2">3D 打印，PLA</td></tr>
       </tbody>
     </table>
-    </div>
-
-  <div class="block">
-    <div class="block-head"><h2>芯片与零件</h2><p>以下芯片与元件可单独采购。自研电路板时主芯片沿用、固件不变，麦克风与扬声器升级（见进度页「已知问题」）。</p></div>
-    <h3 class="parts-k">Ultra&nbsp;Bot</h3>
-    <div class="parts">
-      <div data-d="pt-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32s3_module.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-S3R8</h4><p>双核 240 MHz，集成 Wi-Fi，内置 8MB PSRAM；本地唤醒词识别、音频处理、屏幕驱动</p></div></div>
-      <div data-d="pt-pcb" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_amoled175_pcb.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主板</span><h4>主板 + 16MB Flash</h4><p>承载主控和以下各芯片；IO 扩展 M5IOE1 接振动马达和按键；图为同类圆形主板</p></div></div>
-      <div data-d="pt-scr" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_amoled175.png" alt="" loading="lazy"></div><div class="txt"><span class="k">屏幕</span><h4><span class="nw">1.75 英寸</span><span class="nw">圆形 AMOLED</span></h4><p>466×466，CO5300 驱动，CST820 电容触摸；图为同款屏幕开发板</p></div></div>
-      <div data-d="pt-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp_lyrat_8311a.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES8311 编解码 + 麦克风 + 扬声器</h4><p>同时采集回放信号，用于回声消除；图为同款芯片音频板</p></div></div>
-      <div data-d="pt-pwr" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/sf_lipo400.png" alt="" loading="lazy"></div><div class="txt"><span class="k">电源</span><h4><span class="nw">锂电池 +</span> <span class="nw">电源管理 M5PM1</span></h4><p>充电、电量、开关机；底座供电；图为同类锂电池</p></div></div>
-      <div data-d="pt-imu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/sf_bmi270.png" alt="" loading="lazy"></div><div class="txt"><span class="k">传感器</span><h4>6 轴姿态 BMI270 + 时钟 RX8130CE</h4><p>已在板上，预留拿起亮屏、断网计时；图为同款模块</p></div></div>
-    </div>
-    <h3 class="parts-k">Ultra&nbsp;Bot&nbsp;Max</h3>
-    <div class="parts">
-      <div data-d="mx-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-P4</h4><p>双核 400&nbsp;MHz，32MB PSRAM；界面与音频</p></div></div>
-      <div data-d="mx-board" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_back.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主板</span><h4>微雪 4 英寸圆屏主板</h4><p>P4、C6 与音频芯片都在板上，背面接按键</p></div></div>
-      <div data-d="mx-c6" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32c6_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">无线</span><h4>乐鑫 ESP32-C6</h4><p>Wi-Fi&nbsp;6 协处理器，经 SDIO 为主控联网</p></div></div>
-      <div data-d="mx-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES7210 + ES8311</h4><p>双麦收音，采集回放信号做回声消除</p></div></div>
-      <div data-d="mx-spk" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_speaker.png" alt="" loading="lazy"></div><div class="txt"><span class="k">扬声器</span><h4>随板配套箱体扬声器</h4><p>双腔箱体，装在球壳后半，背面横槽出声</p></div></div>
-      <div data-d="mx-key" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/key_module.png" alt="" loading="lazy"></div><div class="txt"><span class="k">按键</span><h4>两个外接按键模块</h4><p>装在球壳背面上方；图为模型渲染</p></div></div>
-    </div>
-    <p class="muted sm" style="margin-top:24px">当前样机采用现成主板：Ultra&nbsp;Bot 为 M5Stack StopWatch 整机，Ultra&nbsp;Bot&nbsp;Max 为微雪 ESP32-P4 4 英寸圆屏板，各配 3D 打印外壳；后续可改为自研电路板。</p>
   </div>
 </section>
 
-<!-- ============ 进度 ============ -->
-<section class="page" id="progress">
+<!-- ============ 硬件清单 ============ -->
+<section class="page" id="bom">
   <div class="hero">
-    <p class="eyebrow">02 · 进度</p>
-    <h1>进度</h1>
-    <p class="lead">截至 2026-12-03，10&nbsp;项核心功能已在真机上验证；Ultra&nbsp;Bot 与 Ultra&nbsp;Bot&nbsp;Max 两种尺寸的样机均已完成，转头样机已装好并实测。下方依次是开发中、已知问题与改进、待开发。</p>
+    <p class="eyebrow">02 · 硬件清单</p>
+    <h1>硬件清单</h1>
+    <p class="lead">两台都用现成开发板，不用画电路板、不用焊接；外壳自己 3D 打印。价格是 2026 年 12 月的大致市场价，人民币。</p>
   </div>
 
-  <table>
-    <tbody>
-      <tr><th>唤醒</th><td><span class="tag ok">已验证</span>设备端识别唤醒词；也可按左键。当前版本暂用按键唤醒，见已知问题</td></tr>
-      <tr><th>通话</th><td><span class="tag ok">已验证</span>接通、对话、挂断后回到待机</td></tr>
-      <tr><th>打断</th><td><span class="tag ok">已验证</span>首席说话时可插话，不会被自身播放的声音打断</td></tr>
-      <tr><th>任务执行</th><td><span class="tag ok">已验证</span>通话中交办任务，<span class="nw">后台完成后</span><span class="nw">在通话中回报</span></td></tr>
-      <tr><th>切换 bot</th><td><span class="tag ok">已验证</span>Mac 端选择；设备上环形选择、横划切换、通话中转接</td></tr>
-      <tr><th>表情</th><td><span class="tag ok">已验证</span>30 种状态，随通话状态切换；轻点、拖动有反应</td></tr>
-      <tr><th>异常提示</th><td><span class="tag ok">已验证</span>振动 + 屏幕显示原因 + 回到待机；Grok&nbsp;Bot 未运行时自动启动</td></tr>
-      <tr><th>更换 Wi-Fi</th><td><span class="tag ok">已验证</span>自动发现 Mac，无需修改配置</td></tr>
-      <tr><th>安装引导</th><td><span class="tag ok">已验证</span>Mac 端分步安装流程</td></tr>
-      <tr><th>音频处理</th><td><span class="tag ok">已验证</span>首席语音增益；收音降噪、回声消除</td></tr>
-    </tbody>
-  </table>
-
-  <div class="block">
-    <div class="block-head"><h2>开发中</h2></div>
-    <div data-d="turn" tabindex="0" role="button" class="has-d feat">
-      <div class="feat-img"><picture><source media="(prefers-reduced-motion: no-preference)" srcset="img/render/ballbot_swing.webp"><img src="img/render/ballbot.webp" width="800" height="800" alt="转头样机：头部左右摆动" loading="lazy"></picture></div>
-      <div>
-        <span class="tag ok">样机已实测</span><span class="tag mid">主设备交付后继续</span>
-        <h3>转头</h3>
-        <p>设备装入球形头部，舵机藏在头部内、由底座驱动。唤醒、聆听、思考、说话时，头部随表情左右摆动；说话时摆幅跟随音量。</p>
-        <dl>
-          <dt>已完成</dt><dd>结构设计；整机组装；动作跟随表情状态，真实通话<span class="nw">实测（12-02）</span></dd>
-          <dt>待完成</dt><dd>设备与底座免路由器直连；底座电路盒；走线口</dd>
-          
-        </dl>
-      </div>
+  <div class="block" style="margin-top:0">
+    <div class="block-head"><h2>Ultra&nbsp;Bot</h2><p>一台 M5Stack 整机装进打印的球壳，不用接线。</p></div>
+    <table class="bom">
+      <thead><tr><th>东西</th><th>型号 / 规格</th><th>用途</th><th>数量</th><th>大致价格</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="5">电子件</td></tr>
+        <tr><th>开发板整机</th><td>M5Stack StopWatch（C152）</td><td>主控、屏幕、麦克风、扬声器、电池、振动马达都在里面</td><td>1</td><td class="p">约 ¥330</td></tr>
+        <tr class="grp"><td colspan="5">线材</td></tr>
+        <tr><th>USB-C 弯头线</th><td>扁平上下弯 USB-C</td><td>插整机底部，从底座出线供电；直头线在球里放不下</td><td>1</td><td class="p">约 ¥15</td></tr>
+        <tr><th>USB 充电头</th><td>5V 2A 以上</td><td>供电，手边有的就行</td><td>1</td><td class="p">自备</td></tr>
+        <tr class="grp"><td colspan="5">3D 打印件（哑光 PLA，一盘打完）</td></tr>
+        <tr><th>前壳</th><td>约 22&nbsp;g</td><td>露出屏幕，带左右按键和电源键的通道</td><td>1</td><td class="p"></td></tr>
+        <tr><th>后壳</th><td>约 47&nbsp;g</td><td>旋转卡口和前壳拧紧，背面横槽出声</td><td>1</td><td class="p"></td></tr>
+        <tr><th>底座</th><td>约 40&nbsp;g</td><td>托住球，线从底下出去</td><td>1</td><td class="p"></td></tr>
+        <tr><th>按键柱</th><td>约 3&nbsp;g</td><td>把壳外的按压传到机身按键</td><td>3</td><td class="p"></td></tr>
+        <tr><th>打印件合计</th><td>约 112&nbsp;g，0.08&nbsp;mm 层高</td><td>四个件放一盘</td><td></td><td class="p">材料约 ¥10–15</td></tr>
+        <tr class="total"><th>合计</th><td></td><td></td><td></td><td class="p">约 ¥355–360</td></tr>
+      </tbody>
+    </table>
+    <h3 class="parts-k">整机里已有的芯片（不用另买）</h3>
+    <div class="parts">
+      <div data-d="pt-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32s3_module.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-S3R8</h4><p>双核 240 MHz，集成 Wi-Fi，内置 8MB PSRAM；本地唤醒词识别、音频处理、屏幕驱动</p></div></div>
+      <div data-d="pt-scr" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_amoled175.png" alt="" loading="lazy"></div><div class="txt"><span class="k">屏幕</span><h4><span class="nw">1.75 英寸</span><span class="nw">圆形 AMOLED</span></h4><p>466×466，CO5300 驱动，CST820 电容触摸；图为同款屏幕开发板</p></div></div>
+      <div data-d="pt-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp_lyrat_8311a.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES8311 编解码 + 麦克风 + 扬声器</h4><p>同时采集回放信号，用于回声消除；图为同款芯片音频板</p></div></div>
+      <div data-d="pt-pwr" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/sf_lipo400.png" alt="" loading="lazy"></div><div class="txt"><span class="k">电源</span><h4><span class="nw">锂电池 +</span> <span class="nw">电源管理 M5PM1</span></h4><p>450 mAh，充电、电量、开关机；图为同类锂电池</p></div></div>
+      <div data-d="pt-imu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/sf_bmi270.png" alt="" loading="lazy"></div><div class="txt"><span class="k">传感器</span><h4>6 轴姿态 BMI270 + 时钟 RX8130CE</h4><p>已在板上，固件暂未使用；图为同款模块</p></div></div>
     </div>
-    <table style="margin-top:24px">
-      <tbody>
-        <tr><th>多 AI</th><td><span class="tag mid">真机测试中</span>Seed 前台对话 + Codex 后台办事，设备设置里切换；模拟设备已测通</td></tr>
-      </tbody>
-    </table>
   </div>
 
   <div class="block">
-    <div class="block-head"><h2>已知问题与改进</h2><p>多数来自样机阶段的限制：直接采用现成整机（单麦克风、1&nbsp;W 小扬声器），唤醒词用通用模型。近期为交付前后的软件调整；后期为自研电路板、更换元件、训练模型。</p></div>
-    <table>
-      <thead><tr><th>问题</th><th>现状</th><th>改进</th></tr></thead>
+    <div class="block-head"><h2>Ultra&nbsp;Bot&nbsp;Max</h2><p>微雪 4 英寸圆屏板 + 两个按键；想收音更远，再加一块四麦阵列。</p></div>
+    <table class="bom">
+      <thead><tr><th>东西</th><th>型号 / 规格</th><th>用途</th><th>数量</th><th>大致价格</th></tr></thead>
       <tbody>
-        <tr><th>唤醒词</th><td>日常交谈、背景音乐偶尔误唤醒，约每小时 1–2 次。原因：通用唤醒模型由合成语音训练；当前版本先用<span class="nw">按键唤醒</span></td><td class="fix"><div class="fx"><span class="tag mid">近期</span><span>按实际录音调整门槛后恢复语音唤醒</span></div><div class="fx"><span class="tag idea">后期</span><span>用真人录音定制训练专属唤醒词</span></div></td></tr>
-        <tr><th>打断</th><td>外放音量较大时，插话偶尔不被识别</td><td class="fix"><div class="fx"><span class="tag mid">近期</span><span>装壳后重调回声消除</span></div><div class="fx"><span class="tag idea">后期</span><span>换双麦克风或麦克风阵列</span></div></td></tr>
-        <tr><th>外放音量</th><td>1&nbsp;W 小扬声器，靠软件大幅放大；装入外壳后的实际听感尚未验证</td><td class="fix"><div class="fx"><span class="tag mid">近期</span><span>装壳实测，仍偏小则加大出声孔</span></div><div class="fx"><span class="tag idea">后期</span><span>更大口径扬声器 + 独立功放 + 密闭音腔</span></div></td></tr>
-        <tr><th>收音距离</th><td>单麦克风，离设备一臂以外声音偏小；自动增益会影响打断，暂时关闭</td><td class="fix"><div class="fx"><span class="tag mid">近期</span><span>自动增益改为只在用户说话时生效</span></div><div class="fx"><span class="tag idea">后期</span><span>麦克风阵列 + 神经网络降噪</span></div></td></tr>
-        <tr><th>转头</th><td>角度不能指定，只随表情左右摆动；不能转向说话人；底座需单独供电</td><td class="fix"><div class="fx"><span class="tag idea">后期</span><span>开放角度控制；麦克风阵列或摄像头定位说话人；自研电路板整合舵机驱动，一根线供电</span></div></td></tr>
-        <tr><th>连接 Mac</th><td>部分网络下 Mac 收不到设备广播，开机找 Mac 偏慢；同一 Wi-Fi 有两台 Mac 运行时，首次可能连错</td><td class="fix"><div class="fx"><span class="tag mid">近期</span><span>备用连接方式已加入，待实测；引导中显示所连 Mac</span></div></td></tr>
-        <tr><th>网络卡顿</th><td>Wi-Fi 卡顿时自动挂断并提示，已完成但<span class="nw">尚未真机验证</span></td><td class="fix"><div class="fx"><span class="tag mid">近期</span><span>交付前实测</span></div></td></tr>
-        <tr><th>多 AI</th><td>Seed 模式下，设备上横划换 bot 不可用</td><td class="fix"><div class="fx"><span class="tag mid">近期</span><span>为 Seed 模式加入 bot 名单</span></div></td></tr>
-        <tr><th>时间</th><td>断网时不显示时间</td><td class="fix"><div class="fx"><span class="tag mid">近期</span><span>启用板载时钟芯片</span></div></td></tr>
+        <tr class="grp"><td colspan="5">电子件</td></tr>
+        <tr><th>开发板</th><td>微雪 ESP32-P4-WIFI6-Touch-LCD-4C</td><td>主控 P4 + 无线 C6、4 英寸 720×720 圆屏、声卡、双麦；套装带扬声器和 2 根 4PIN 线</td><td>1</td><td class="p">约 ¥420</td></tr>
+        <tr><th>按键模块</th><td>HS-KEY1L（附 PH2.0-3P 转杜邦母头线）</td><td>左右两个按键</td><td>2</td><td class="p">约 ¥5</td></tr>
+        <tr class="grp"><td colspan="5">线材与转接</td></tr>
+        <tr><th>杜邦线</th><td>公对母，20&nbsp;cm</td><td>按键自带的线是母头，板子的 40 针排座也是母座，中间要用公头转一下</td><td>6 根</td><td class="p">约 ¥5</td></tr>
+        <tr><th>排针（可选）</th><td>2.54&nbsp;mm 单排公对公</td><td>不用公对母线时的另一种转接：插进排座，再接按键的母头线</td><td>1 排</td><td class="p">约 ¥2</td></tr>
+        <tr><th>USB-C 弯头线</th><td>90° 弯头 USB-C</td><td>给开发板供电，在球里绕到背面下方出线</td><td>1</td><td class="p">约 ¥15</td></tr>
+        <tr><th>USB 充电头</th><td>5V 3A</td><td>供电，手边有的就行</td><td>1</td><td class="p">自备</td></tr>
+        <tr class="grp"><td colspan="5">3D 打印件（哑光 PLA）</td></tr>
+        <tr><th>后壳</th><td>约 249&nbsp;g，层高 0.12&nbsp;mm，约 16 小时</td><td>后半球：按键、扬声器、出线孔、两侧进声孔都在上面</td><td>1</td><td class="p"></td></tr>
+        <tr><th>前框</th><td>约 24&nbsp;g，层高 0.08&nbsp;mm，约 2 小时</td><td>压住屏幕，旋转卡口和后壳拧紧</td><td>1</td><td class="p"></td></tr>
+        <tr><th>扬声器托槽</th><td>单独打的小件</td><td>把扬声器托在后壳里，离麦克风远一些</td><td>1</td><td class="p"></td></tr>
+        <tr><th>打印件合计</th><td>约 280&nbsp;g</td><td></td><td></td><td class="p">材料约 ¥25–35</td></tr>
+        <tr class="grp"><td colspan="5">辅料</td></tr>
+        <tr><th>泡棉</th><td>1&nbsp;mm 厚 EVA 泡棉</td><td>剪一圈垫在屏幕背面和后壳之间</td><td>少量</td><td class="p">约 ¥5</td></tr>
+        <tr><th>热熔胶</th><td>胶枪 + 胶棒</td><td>把按键板粘在后壳的定位销上</td><td>少量</td><td class="p">约 ¥5（有就不用买）</td></tr>
+        <tr class="total"><th>合计（基础版）</th><td></td><td></td><td></td><td class="p">约 ¥480–495</td></tr>
+        <tr class="grp"><td colspan="5">可选：四麦阵列（收音更远、打断更灵）</td></tr>
+        <tr><th>四麦阵列</th><td>Seeed reSpeaker XVF3800 USB 4-Mic Array（不带 XIAO）</td><td>插开发板 USB-A 口，收音和放音都走它；扬声器改插它的喇叭口</td><td>1</td><td class="p">约 ¥550</td></tr>
+        <tr><th>USB 线</th><td>USB-A 转 USB-C；装壳用 A 端 90° 弯头 + C 端 FPC 软排弯头</td><td>开发板连四麦阵列；先用普通直头线（约 ¥10）调通也行</td><td>1</td><td class="p">约 ¥35–60</td></tr>
+        <tr class="total"><th>合计（带四麦）</th><td></td><td></td><td></td><td class="p">约 ¥1065–1105</td></tr>
       </tbody>
     </table>
+    <h3 class="parts-k">主要零件</h3>
+    <div class="parts">
+      <div data-d="mx-board" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_back.png" alt="" loading="lazy"></div><div class="txt"><span class="k">开发板</span><h4>微雪 4 英寸圆屏板</h4><p>P4、C6、屏幕与音频芯片都在板上，背面接按键</p></div></div>
+      <div data-d="mx-mcu" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">主控</span><h4>乐鑫 ESP32-P4</h4><p>双核 400&nbsp;MHz，32MB PSRAM；界面与音频</p></div></div>
+      <div data-d="mx-c6" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/esp32c6_chip.png" alt="" loading="lazy"></div><div class="txt"><span class="k">无线</span><h4>乐鑫 ESP32-C6</h4><p>Wi-Fi&nbsp;6 协处理器，经 SDIO 为主控联网</p></div></div>
+      <div data-d="mx-audio" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></div><div class="txt"><span class="k">音频</span><h4>ES7210 + ES8311</h4><p>双麦收音，采集回放信号做回声消除</p></div></div>
+      <div data-d="mx-spk" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/ws_p4_4c_speaker.png" alt="" loading="lazy"></div><div class="txt"><span class="k">扬声器</span><h4>随板附带的箱体扬声器</h4><p>双腔箱体，装在球壳后半，背面横槽出声</p></div></div>
+      <div data-d="mx-key" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/parts/cut/key_module.png" alt="" loading="lazy"></div><div class="txt"><span class="k">按键</span><h4>两个外接按键模块</h4><p>装在球壳背面上方；图为模型渲染</p></div></div>
+      <div data-d="mx-xvf" tabindex="0" role="button" class="has-d part"><div class="pic"><img src="img/bom/XVF3800.jpg" alt="" loading="lazy"></div><div class="txt"><span class="k">可选 · 收音</span><h4>reSpeaker XVF3800 四麦</h4><p>USB 免驱，自带回声消除和降噪；平放在球底</p></div></div>
+    </div>
   </div>
 
   <div class="block">
-    <div class="block-head"><h2>待开发</h2></div>
+    <div class="block-head"><h2>还需要</h2></div>
     <table>
       <tbody>
-        <tr><th>拍照识别</th><td><span class="tag no">未开始</span>用 Ultra&nbsp;Bot&nbsp;Max 的摄像头接口拍照，交给首席</td></tr>
-        <tr><th>多设备接力</th><td><span class="tag no">未开始</span>多台设备连接同一 Mac，由后台转发</td></tr>
-        <tr><th>更多后台 AI</th><td><span class="tag idea">规划中</span>资料包清单中的 Hermes、Claude&nbsp;Code、Kimi、Gemini、DeepSeek 等，以及任意 API、命令行工具</td></tr>
-        <tr><th>静音 / 安静时间</th><td><span class="tag no">未开始</span>设置中暂停唤醒；按时段不响应；物理断开麦克风需改硬件</td></tr>
+        <tr><th>Mac</th><td>一台常开的 Mac，和设备连同一个 Wi-Fi；用来跑本地服务器，也用来刷固件</td></tr>
+        <tr><th>3D 打印机</th><td>普通 FDM 打印机即可，我们用 0.08&nbsp;mm 层高打印；没有打印机可以找打印服务代打</td></tr>
+        <tr><th>AI 账号</th><td>Seed 方案：火山引擎实时语音 API Key + Codex（OpenAI 账号）；Grok 方案：Grok 账号</td></tr>
       </tbody>
     </table>
+    <p class="muted sm" style="margin-top:24px">价格仅供参考，以购买时为准。零件图片来自各厂商官网，版权归原厂。</p>
   </div>
+</section>
+
+<!-- ============ 自己做一台 ============ -->
+<section class="page" id="build">
+  <div class="hero">
+    <p class="eyebrow">03 · 自己做一台</p>
+    <h1>自己做一台</h1>
+    <p class="lead">买料、打印、接线、刷固件、装 Mac 端、配网，六步。所有文件和详细说明都在 <a href="https://github.com/realruian/ultra-bot">GitHub 仓库</a>。</p>
+  </div>
+
+  <ol class="howto">
+    <li>
+      <h3>买料</h3>
+      <p>照 <a href="#bom">硬件清单</a> 买。Ultra&nbsp;Bot 只要一台 StopWatch 和一根弯头线；Max 记得买公对母杜邦线，按键自带的线插不上板子；Ultra&nbsp;Bot&nbsp;Max 先做基础版，收音不够再加四麦阵列。</p>
+    </li>
+    <li>
+      <h3>打印外壳</h3>
+      <p>模型在仓库 <code>shell/</code> 目录，两台各一套。哑光 PLA。Ultra&nbsp;Bot 四个件一盘、0.08&nbsp;mm 层高，约 10 小时以内；Max 的后壳 0.12&nbsp;mm 层高约 16 小时，前框 0.08&nbsp;mm 约 2 小时，再加一个扬声器托槽。</p>
+      <p class="muted sm">切片时注意：卡口槽、外观面和孔里不要长支撑。</p>
+    </li>
+    <li>
+      <h3>接线（只有 Max 要做）</h3>
+      <p>按键模块插座顺序是 S / V / G，用杜邦线接到开发板背面的 40 针排座：</p>
+      <table>
+        <thead><tr><th>按键模块</th><th>开发板</th></tr></thead>
+        <tbody>
+          <tr><th>左键 S</th><td>GPIO20</td></tr>
+          <tr><th>右键 S</th><td>GPIO21</td></tr>
+          <tr><th>V</th><td><b>3V3</b>（别接 5V，会把 5V 灌进芯片引脚）</td></tr>
+          <tr><th>G</th><td>GND</td></tr>
+        </tbody>
+      </table>
+      <p>按键模块自带的线是母头，板子排座也是母座，所以中间用公对母杜邦线转一下（或插一截排针）。</p>
+      <p>用四麦阵列时：阵列插开发板的 USB-A 口，<b>扬声器改插阵列的喇叭口</b>。开机时插着就自动用它收音放音，没插就用板载麦克风和扬声器。</p>
+    </li>
+    <li>
+      <h3>刷固件</h3>
+      <p>装好乐鑫 ESP-IDF，编译后用 USB-C 线连 Mac 刷进去。以 Max 为例：</p>
+      <pre class="cmd">python scripts/build.py superbot --name superbot --language zh-CN --wake-word wn9_alexa</pre>
+      <p class="muted sm">除了程序，还要刷表情数据和中文字体。各分区的地址、Ultra&nbsp;Bot 的编译参数，见仓库 <code>firmware/</code> 里的说明。</p>
+    </li>
+    <li>
+      <h3>装 Mac 端</h3>
+      <p>打开菜单栏 App，跟着引导走：装本地服务器 → 给系统权限 → 选 AI → 连接设备 → 试拨。</p>
+      <table>
+        <tbody>
+          <tr><th>Seed + Codex</th><td>在 App 里填火山引擎实时语音的 API Key；装好 Codex 命令行并登录</td></tr>
+          <tr><th>Grok Bot</th><td>装好 Grok Mac 客户端并登录；装 BlackHole 2ch，把 Grok 的麦克风设成 BlackHole</td></tr>
+        </tbody>
+      </table>
+    </li>
+    <li>
+      <h3>配网</h3>
+      <p>设备第一次开机屏幕上出现二维码，手机扫码填 Wi-Fi。连上后设备自己找到同一网络里的 Mac，轻点屏幕试一通。</p>
+    </li>
+  </ol>
 
   <div class="block">
     <div class="block-head"><h2>运行条件</h2></div>
     <table>
       <tbody>
-        <tr><th>Mac</th><td>保持运行，关闭自动睡眠</td></tr>
-        <tr><th>Grok&nbsp;Bot</th><td>常驻运行，音频输入设为 BlackHole</td></tr>
-        <tr><th>网络</th><td>设备与 Mac 处于同一局域网，路由器关闭访客隔离</td></tr>
-        <tr><th>安装</th><td>首次需本人授权系统权限；安装包未经 Apple 签名，首次打开需手动允许</td></tr>
+        <tr><th>Mac</th><td>保持开机，关闭自动睡眠</td></tr>
+        <tr><th>网络</th><td>设备和 Mac 在同一个局域网；路由器关掉访客隔离</td></tr>
+        <tr><th>App</th><td>未经 Apple 签名，第一次打开要在「系统设置 › 隐私与安全性」里允许</td></tr>
       </tbody>
     </table>
   </div>
 
   <div class="block">
-    <div class="block-head"><h2>交付内容</h2></div>
-    <div class="grid g4">
-      <div class="card"><span class="num">01</span><h4>设备 + 底座</h4></div>
-      <div class="card"><span class="num">02</span><h4>Mac 安装包</h4></div>
-      <div class="card"><span class="num">03</span><h4>使用说明</h4></div>
-      <div class="card"><span class="num">04</span><h4>现场安装</h4></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============ 功能与硬件 ============ -->
-<section class="page" id="compare">
-  <div class="hero">
-    <p class="eyebrow">03 · 功能与硬件</p>
-    <h1>功能与硬件</h1>
-    <p class="lead">按搭建资料包中的需求，与参考方案 B1 逐项对照功能实现与硬件配置。进行中和规划中的功能详见 <a href="#progress">进度</a>。</p>
-  </div>
-
-  <div class="block-head"><h2>实现方式</h2></div>
-  <table>
-    <thead><tr><th>环节</th><th class="col-a">参考方案 B1</th><th class="col-b">Ultra&nbsp;Bot</th></tr></thead>
-    <tbody>
-      <tr><th>Grok&nbsp;Bot 运行位置</th><td>设备内树莓派（Linux 版）</td><td>用户的 Mac（官方 Mac 版）</td></tr>
-      <tr><th>设备主控</th><td>树莓派 5</td><td>ESP32-S3</td></tr>
-      <tr><th>接通首席</th><td>程序点击 Grok&nbsp;Bot 语音按钮</td><td>程序点击 Grok&nbsp;Bot 语音按钮</td></tr>
-    </tbody>
-  </table>
-
-  <div class="block">
-    <div class="block-head"><h2>功能</h2></div>
+    <div class="block-head"><h2>已知限制</h2><p>还在改进中，欢迎提 Issue 和 PR。</p></div>
     <table>
-      <thead><tr><th>功能</th><th class="col-a">需求</th><th class="col-b">实现方式</th></tr></thead>
+      <thead><tr><th>方面</th><th>现状</th></tr></thead>
       <tbody>
-        <tr><th>语音唤醒</th><td><span class="nw">说「首席你好」</span><span class="nw">即唤醒</span></td><td><span class="tag ok">已实现</span>自定唤醒词，设备端识别；当前版本暂用按键，见 <a href="#progress">进度</a></td></tr>
-        <tr><th>接通首席</th><td><span class="nw">唤醒即接通，</span><span class="nw">延续历史对话</span></td><td><span class="tag ok">已实现</span></td></tr>
-        <tr><th>任务执行</th><td><span class="nw">口述任务，</span><span class="nw">完成后语音汇报</span></td><td><span class="tag ok">已实现</span><span class="nw">后台完成后</span><span class="nw">在通话中回报</span></td></tr>
-        <tr><th>打断</th><td><span class="nw">回答中</span><span class="nw">可插话</span></td><td><span class="tag ok">已实现</span></td></tr>
-        <tr><th>多 AI</th><td><span class="nw">多种&nbsp;AI</span><span class="nw">可选</span></td><td><span class="tag ok">已实现</span>Grok&nbsp;Bot 多 bot 切换；另可切到 <span class="nw">Seed&nbsp;+&nbsp;Codex</span></td></tr>
-        <tr><th>表情</th><td><span class="nw">屏幕显示</span><span class="nw">动态眼睛</span></td><td><span class="tag ok">已实现</span>30 种状态，触摸有反应</td></tr>
-        <tr><th>首次配置</th><td>扫码配网</td><td><span class="tag ok">已实现</span>设备扫码配网，Mac 分步引导</td></tr>
-        <tr><th>转头</th><td>左右各 30°，朝向说话人</td><td><span class="tag mid">样机已实测</span>头部随表情左右摆动；朝向说话人规划中</td></tr>
-        <tr><th>拍照识别</th><td>拍照后回答，带遮挡滑盖</td><td><span class="tag idea">规划中</span>用 Ultra&nbsp;Bot&nbsp;Max 的摄像头接口拍照，交给首席</td></tr>
-        <tr><th>多设备接力</th><td>多台设备之间接续对话</td><td><span class="tag idea">规划中</span>多台设备连接同一 Mac，由后台转发</td></tr>
+        <tr><th>安全</th><td>设备和服务器之间没有鉴权，同一 Wi-Fi 里的人可以冒充设备。只在家里或自己信得过的网络里用</td></tr>
+        <tr><th>打断</th><td>外放音量大时，插话偶尔识别不到；用四麦阵列时回声消除还在调</td></tr>
+        <tr><th>唤醒</th><td>日常交谈偶尔误唤醒，靠 Mac 端复核挡掉；离得远时唤醒率下降</td></tr>
+        <tr><th>提醒</th><td>定时提醒存在服务器内存里，服务器重启会丢</td></tr>
+        <tr><th>Grok 方案</th><td>依赖 Grok 客户端界面，客户端改版后可能需要跟着改</td></tr>
+        <tr><th>Max 开机</th><td>偶尔开机重启一次，之后正常；中途拔插四麦阵列要重启才生效</td></tr>
       </tbody>
     </table>
   </div>
-
-  <div class="block">
-    <div class="block-head"><h2>硬件组成</h2></div>
-    <div class="cmp c3">
-      <div class="cmp-head"><div class="col-a">参考方案 B1</div><div class="col-b">Ultra&nbsp;Bot</div><div class="col-b">Ultra&nbsp;Bot&nbsp;Max</div></div>
-      <div class="cmp-dev">
-        <figure><img src="img/parts/cut/b1.png" alt="参考方案 B1" loading="lazy"><figcaption><h3>B1</h3><p>梯形斜屏，245×148×172 mm</p></figcaption></figure>
-        <figure><img class="sm" src="img/render/max/size_ultra.webp" alt="Ultra Bot 设备" loading="lazy"><figcaption><h3>Ultra&nbsp;Bot</h3><p>球形，直径 78 mm，配底座</p></figcaption></figure>
-        <figure><img src="img/render/max/size_max.webp" alt="Ultra Bot Max 设备" loading="lazy"><figcaption><h3><span class="nw">Ultra&nbsp;Bot</span> <span class="nw">Max</span></h3><p>球形，直径 160 mm，立在桌上</p></figcaption></figure>
-      </div>
-      <div class="cmp-row"><span class="k">主控</span>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi5.png" alt="" loading="lazy"></div><div><h4>树莓派 5（8GB）+ 散热器</h4><p>在设备内运行 Linux 版 Grok&nbsp;Bot</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32s3_module.png" alt="" loading="lazy"></div><div><h4>ESP32-S3</h4><p><span class="nw">Grok&nbsp;Bot</span> 在 <span class="nw">Mac&nbsp;上运行</span></p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></div><div><h4>ESP32-P4 + ESP32-C6</h4><p>算力更高；<span class="nw">C6 管 Wi-Fi&nbsp;6</span></p></div></div>
-      </div>
-      <div class="cmp-row"><span class="k">屏幕</span>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi_display2.png" alt="" loading="lazy"></div><div><h4>5 英寸触摸屏</h4><p>Raspberry Pi Touch Display 2</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/ws_amoled175.png" alt="" loading="lazy"></div><div><h4><span class="nw">1.75 英寸</span><span class="nw">圆形 AMOLED</span></h4><p>466×466，电容触摸</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/ws_p4_4c.png" alt="" loading="lazy"></div><div><h4><span class="nw">4 英寸</span><span class="nw">圆形 LCD</span></h4><p>720×720，电容触摸</p></div></div>
-      </div>
-      <div class="cmp-row"><span class="k">音频</span>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/ws_usb_audio.png" alt="" loading="lazy"></div><div><h4>USB 声卡 + 扬声器</h4><p>双麦克风 + 功放，4Ω 3W 扬声器</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp_lyrat_8311a.png" alt="" loading="lazy"></div><div><h4>ES8311 + 麦克风 + 扬声器</h4><p>单麦克风，支持回声消除</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></div><div><h4>ES7210 + ES8311 + 扬声器</h4><p>双麦克风，箱体扬声器，回声消除</p></div></div>
-      </div>
-      <div class="cmp-row"><span class="k">摄像头</span>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi_cam3.png" alt="" loading="lazy"></div><div><h4>树莓派相机模块 3</h4><p>带遮挡滑盖</p></div></div>
-        <div class="cmp-cell"><div class="pic empty">无</div><div><h4>无摄像头</h4><p>拍照由 Ultra&nbsp;Bot&nbsp;Max 承担</p></div></div>
-        <div class="cmp-cell"><div class="pic empty">预留</div><div><h4>摄像头接口（预留）</h4><p>拍照识别规划中</p></div></div>
-      </div>
-      <div class="cmp-row"><span class="k">转动</span>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/esp32s3_devkitc.png" alt="" loading="lazy"></div><div><h4>ESP32-S3 + 舵机 + 转盘</h4><p>另有角度传感器、保护板</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/render/ballbot.webp" alt="" loading="lazy"></div><div><h4>舵机底座（样机）</h4><p>MG90S 舵机 + 驱动板</p></div></div>
-        <div class="cmp-cell"><div class="pic empty">无</div><div><h4>不转动</h4><p>直接立在桌上</p></div></div>
-      </div>
-      <div class="cmp-row"><span class="k">供电</span>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/rpi_psu27.png" alt="" loading="lazy"></div><div><h4>27W USB-C 电源</h4><p>第二批加约 49 Wh 电池</p></div></div>
-        <div class="cmp-cell"><div class="pic"><img src="img/parts/cut/sf_lipo400.png" alt="" loading="lazy"></div><div><h4>内置锂电池</h4><p>底座充电</p></div></div>
-        <div class="cmp-cell"><div class="pic chipname">USB-C</div><div><h4>USB-C 供电</h4><p>线从背面下方引出</p></div></div>
-      </div>
-    </div>
-    <table style="margin-top:28px">
-      <thead><tr><th>部件</th><th class="col-a">参考方案 B1</th><th class="col-b">Ultra&nbsp;Bot</th><th class="col-b">Ultra&nbsp;Bot&nbsp;Max</th></tr></thead>
-      <tbody>
-        <tr><th>按键</th><td>说话键、静音拨档、在桌开关、急停</td><td>双按键、电源键、触摸屏</td><td>双按键、触摸屏</td></tr>
-        <tr><th>灯 / 振动</th><td>彩灯 / 无</td><td>屏幕表情 / 振动马达</td><td>屏幕表情 / 无</td></tr>
-        <tr><th>外壳</th><td>3D 打印，<span class="nw">正式件 14 个</span> + <span class="nw">内部件 4 个</span></td><td>3D 打印球壳 + 底座</td><td>3D 打印球壳，底部切平</td></tr>
-        <tr><th>Mac 端软件</th><td>无</td><td colspan="2"><span class="nw">Grok&nbsp;Bot、</span><span class="nw">Ultra&nbsp;Bot&nbsp;App、</span>BlackHole</td></tr>
-      </tbody>
-    </table>
-  </div>
-
 </section>
 
 <footer>
-  Ultra&nbsp;Bot 桌面 AI 终端 · 2026-12-03 · 需求依据：搭建资料包 2026-11-28 · 进度截至 12-03<br>
-  设备画面：设备程序在电脑上输出 · App 截图：Ultra&nbsp;Bot&nbsp;App 实际界面 · 零件图：各厂商官网，版权归原厂
+  Ultra&nbsp;Bot 开源桌面 AI 终端 · 2026-12 · <a href="https://github.com/realruian/ultra-bot">GitHub</a><br>
+  固件基于 xiaozhi-esp32，服务器基于 xiaozhi-esp32-server · 设备画面由设备程序在电脑上输出 · 零件图来自各厂商官网，版权归原厂
 </footer>
 </main>
+
 <dialog class="dlg" id="dlg" aria-label="详情"><button class="dlg-x" type="button" aria-label="关闭"></button><div class="dlg-body"></div></dialog>
-<template id="d-scr-err"><div class="dlg-in"><div class="dlg-media"><img class="g-main round" src="img/ui/09_出错.png" alt="异常提示" loading="lazy"></div><div class="dlg-txt"><span class="k">设备界面</span><h3>异常提示</h3><p class="dlg-lead">出了问题，设备先振动一下，屏幕直接告诉你原因，几秒后自己回到待机。不用走到电脑前查。</p><dl><dt>会提示的情况</dt><dd>Grok&nbsp;Bot 已退出 · Grok 通话已中断 · Grok 没回应 · Ultra&nbsp;Bot&nbsp;App 已断开 · Mac 已断开 · Wi-Fi 已断开</dd><dt>自动处理</dt><dd>Grok&nbsp;Bot 没在运行时，Mac 端自动把它打开，再接通</dd><dt>反馈</dt><dd>振动 + 文字原因 + 回到待机</dd><dt>检测周期</dt><dd>Mac 端持续监测 Grok&nbsp;Bot 进程与通话状态，异常即时推送到设备</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">每条提示对应的处理</span><table><thead><tr><th>提示</th><th>原因</th><th>设备与 Mac 端动作</th></tr></thead><tbody><tr><th>Grok&nbsp;Bot 已退出</th><td>Mac 上的 Grok&nbsp;Bot 被关掉</td><td>下次接通前自动重新打开</td></tr><tr><th>Grok 通话已中断</th><td>通话被 Grok 一侧挂断</td><td>振动提示，回到待机，按左键可重拨</td></tr><tr><th>Grok 没回应</th><td>说完 15 秒首席未开口</td><td>振动提示，回到待机</td></tr><tr><th>Ultra&nbsp;Bot&nbsp;App 已断开</th><td>Mac 端服务未运行</td><td>开机自启；重启后设备自动重连</td></tr><tr><th>Mac 已断开</th><td>Mac 睡眠或离开局域网</td><td>设备持续寻找 Mac，回来后自动连上</td></tr><tr><th>Wi-Fi 已断开</th><td>路由器掉线或信号弱</td><td>自动重连；60 秒仍连不上进入配网</td></tr></tbody></table></div></div></div></template>
-<template id="d-scr-vol"><div class="dlg-in"><div class="dlg-media"><img class="g-main round" src="img/ui/07_音量圈.png" alt="音量外圈" loading="lazy"><div class="g-ths"><button class="g-th on" data-src="img/ui/07_音量圈.png" aria-label="音量外圈"><img src="img/ui/07_音量圈.png" alt="" loading="lazy"></button><button class="g-th" data-src="img/ui/02_设置_音量.png" aria-label="设置里的音量"><img src="img/ui/02_设置_音量.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">设备界面</span><h3>音量</h3><p class="dlg-lead">在设置里调。屏幕外圈直接显示当前音量，调完 1.5 秒自动收起，不挡表情。</p><dl><dt>范围</dt><dd>10–100%，不会调到静音</dd><dt>显示</dt><dd>外圈弧线，跟着调节实时变化</dd><dt>开机</dt><dd>每次开机回到 100%</dd><dt>外放链路</dt><dd>芯片音量 100 = 0&nbsp;dB 不失真；响度由 Mac 端 +28&nbsp;dB 处理链保证</dd><dt>入口</dt><dd>长按右键进设置 → 音量</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">怎么调</span><ol class="d-steps"><li><b>进入设置</b>长按右键，外圈画满一圈</li><li><b>选到音量</b>上下滑动或按右键</li><li><b>调节</b>左键逐档调整，外圈弧线实时变化</li><li><b>退出</b>长按右键保存；1.5 秒后外圈自动收起</li></ol></div></div></div></template>
-<template id="d-scr-set"><div class="dlg-in"><div class="dlg-media"><img class="g-main round" src="img/ui/01_设置.png" alt="设置" loading="lazy"><div class="g-ths"><button class="g-th on" data-src="img/ui/01_设置.png" aria-label="设置"><img src="img/ui/01_设置.png" alt="" loading="lazy"></button><button class="g-th" data-src="img/ui/04_操作提示.png" aria-label="操作提示"><img src="img/ui/04_操作提示.png" alt="" loading="lazy"></button><button class="g-th" data-src="img/ui/05_关于.png" aria-label="关于"><img src="img/ui/05_关于.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">设备界面</span><h3>设置</h3><p class="dlg-lead">按住右键，外圈顺时针画满一圈就进入设置。上下滑动切换选项，第一次进入会弹出操作提示。</p><dl><dt>操作</dt><dd>左键修改 · 右键下一项 · 按住右键保存并退出 · 上下滑动切换</dd><dt>选项</dt><dd>共 11 项，见下表</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">全部选项</span><table><thead><tr><th>选项</th><th>作用</th></tr></thead><tbody><tr><th>模型</th><td>Grok&nbsp;Bot / Seed + Codex 两套方案切换，下一通生效</td></tr><tr><th>休眠显示</th><td>时间或睡眠表情</td></tr><tr><th>亮度</th><td>调屏幕亮度，外圈显示当前值</td></tr><tr><th>音量</th><td>10–100%</td></tr><tr><th>自动熄屏</th><td>不熄屏 / 5 分钟 / 30 分钟</td></tr><tr><th>振动</th><td>开 / 关</td></tr><tr><th>时间格式</th><td>12 / 24 小时</td></tr><tr><th>Wi-Fi</th><td>当前网络、扫码添加新网络</td></tr><tr><th>操作提示</th><td>重新查看按键说明</td></tr><tr><th>关于</th><td>电量、Wi-Fi、版本号</td></tr><tr><th>还原</th><td>恢复出厂设置：清除 Wi-Fi、名单缓存与所有偏好</td></tr></tbody></table></div></div></div></template>
 <template id="d-scr-wifi"><div class="dlg-in"><div class="dlg-media"><img class="g-main round" src="img/ui/03_设置_WiFi.png" alt="Wi-Fi" loading="lazy"></div><div class="dlg-txt"><span class="k">设备界面</span><h3>Wi-Fi</h3><p class="dlg-lead">显示当前连接的网络。换网络时用手机扫码添加，设备会自己重新找到 Mac，不用改任何配置。</p><dl><dt>添加网络</dt><dd>屏幕显示二维码，手机扫码填写</dd><dt>找 Mac</dt><dd>换网络后自动发现同一局域网里的 Mac</dd><dt>连不上</dt><dd>60 秒后自动进入配网</dd><dt>找 Mac</dt><dd>局域网广播（mDNS）发现 Mac，成功后记下 Mac 的 IP，广播不通时直接用 IP 连</dd><dt>多网络</dt><dd>可保存多个网络，按信号自动选择</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">换一个 Wi-Fi</span><ol class="d-steps"><li><b>打开</b>设置 → Wi-Fi，屏幕显示二维码</li><li><b>扫码</b>手机扫码连上设备，选择网络并输入密码</li><li><b>连网</b>设备连上新网络</li><li><b>找 Mac</b>自动发现同一局域网里的 Mac，无需改任何配置</li></ol></div></div></div></template>
 <template id="d-scr-sleep"><div class="dlg-in"><div class="dlg-media"><img class="g-main round" src="img/ui/06_睡觉时钟.png" alt="休眠时钟" loading="lazy"><div class="g-ths"><button class="g-th on" data-src="img/ui/06_睡觉时钟.png" aria-label="休眠时钟"><img src="img/ui/06_睡觉时钟.png" alt="" loading="lazy"></button><button class="g-th" data-src="img/faces-gb/04_sleeping.png" aria-label="睡眠表情"><img src="img/faces-gb/04_sleeping.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">设备界面</span><h3>休眠</h3><p class="dlg-lead">待机 3 分钟后进入休眠：整屏显示时间，或者一个睡着的表情。喊一声或碰一下就醒。</p><dl><dt>休眠显示</dt><dd>时间 / 睡眠表情，设置里选</dd><dt>自动熄屏</dt><dd>不熄屏 / 5 分钟 / 30 分钟</dd><dt>熄屏时</dt><dd>按键、轻点、唤醒词都只先亮屏，不会误操作</dd><dt>省电</dt><dd>屏幕渐暗后 1.5 秒关闭屏幕面板</dd><dt>唤醒</dt><dd>按键 / 轻点 / 唤醒词，先亮屏再操作</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">从待机到熄屏</span><ol class="d-steps"><li><b>待机</b>表情常驻，随时可接通</li><li><b>3 分钟</b>进入休眠：整屏时间或睡眠表情</li><li><b>5 / 30 分钟</b>屏幕渐暗（可设不熄屏）</li><li><b>再 1.5 秒</b>关闭屏幕面板，进一步省电</li><li><b>一碰就醒</b>先亮屏，不会误接通</li></ol></div></div></div></template>
 <template id="d-pt-mcu"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/esp32s3_module.png" alt="模组" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/esp32s3_module.png" aria-label="模组"><img src="img/parts/cut/esp32s3_module.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/parts/cut/esp32s3_devkitc.png" aria-label="开发板"><img src="img/parts/cut/esp32s3_devkitc.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">主控</span><h3>乐鑫 ESP32-S3R8</h3><p class="dlg-lead">整台设备的大脑。唤醒词在设备上本地识别，不用联网；声音的采集、降噪、回声消除和屏幕绘制也都在这颗芯片上完成。</p><dl><dt>处理器</dt><dd>双核 Xtensa LX7，240 MHz，带 AI 向量指令</dd><dt>内存</dt><dd>芯片内封 8 MB PSRAM</dd><dt>无线</dt><dd>Wi-Fi 2.4 GHz、蓝牙 5</dd><dt>负责</dt><dd>唤醒词识别 · 音频处理 · 表情与界面 · 与 Mac 通信</dd><dt>采购</dt><dd>乐鑫通用芯片，可单独采购</dd><dt>封装</dt><dd>QFN56，7 × 7 mm</dd><dt>本地 AI</dt><dd>ESP-SR：WakeNet 唤醒词 + AFE 回声消除 / 降噪 / 自动增益，全部在芯片上实时运行</dd><dt>系统</dt><dd>ESP-IDF + FreeRTOS 实时系统</dd></dl></div></div></template>
-<template id="d-pt-pcb"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/ws_amoled175_pcb.png" alt="同类圆形主板" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/ws_amoled175_pcb.png" aria-label="同类圆形主板"><img src="img/parts/cut/ws_amoled175_pcb.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/parts/cut/m5_stopwatch.png" aria-label="当前样机整机"><img src="img/parts/cut/m5_stopwatch.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">主板</span><h3>主板 + 16 MB Flash</h3><p class="dlg-lead">把主控和各个芯片连在一起。表情数据、固件和设置都存在板上的 16 MB Flash 里。</p><dl><dt>存储</dt><dd>16 MB Flash：固件、表情数据、设置</dd><dt>IO 扩展</dt><dd>M5IOE1：振动马达、按键</dd><dt>接口</dt><dd>USB-C（充电、烧录）、Grove</dd><dt>自研时</dt><dd>M5Stack 自有芯片换成通用型号，其余芯片沿用</dd><dt>分区</dt><dd>应用 · 表情数据 · 配置三区独立，升级固件不丢设置</dd><dt>当前样机</dt><dd>直接采用现成整机，主板已集成以上全部芯片</dd></dl></div></div></template>
-<template id="d-pt-scr"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/ws_amoled175.png" alt="屏幕开发板" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/ws_amoled175.png" aria-label="屏幕开发板"><img src="img/parts/cut/ws_amoled175.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/render/e_front_t.png" aria-label="装进设备"><img src="img/render/e_front_t.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">屏幕</span><h3><span class="nw">1.75 英寸</span><span class="nw">圆形 AMOLED</span></h3><p class="dlg-lead">AMOLED 的黑是真正不发光的黑，眼睛像浮在球面上。电容触摸支持轻点和拖动，拖动时眼睛跟着手指走。</p><dl><dt>分辨率</dt><dd>466 × 466</dd><dt>驱动</dt><dd>CO5300</dd><dt>触摸</dt><dd>CST820 电容触摸</dd><dt>图片</dt><dd>同款屏幕开发板</dd><dt>像素密度</dt><dd>约 266 PPI</dd><dt>接口</dt><dd>QSPI，等屏幕扫描信号（TE）再写入，画面不撕裂</dd><dt>表情</dt><dd>预渲染动画数据存在 Flash，开机即用，不依赖网络</dd></dl></div></div></template>
-<template id="d-pt-audio"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/esp_lyrat_8311a.png" alt="同款芯片音频板" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/esp_lyrat_8311a.png" aria-label="同款芯片音频板"><img src="img/parts/cut/esp_lyrat_8311a.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">音频</span><h3>ES8311 编解码 + 麦克风 + 扬声器</h3><p class="dlg-lead">一边播放首席的声音，一边把播放出去的声音送回芯片做参考，所以首席说话时你插话，它也听得清。</p><dl><dt>编解码</dt><dd>ES8311，单声道，I²S</dd><dt>麦克风</dt><dd>单麦克风，本地降噪</dd><dt>回声消除</dt><dd>扬声器回放信号同时采集，用作参考</dd><dt>首席语音</dt><dd>Mac 端处理后再发给设备：滤掉小喇叭放不出的低频、提亮人声、放大 28 dB、压缩并柔和削顶，装进外壳也听得清</dd><dt>采样</dt><dd>I²S 24&nbsp;kHz；上行编码为 16&nbsp;kHz Opus</dd><dt>收音处理</dt><dd>麦克风模拟增益 36&nbsp;dB + WebRTC 降噪 + 自动增益（目标 −3&nbsp;dBFS，最多 +9&nbsp;dB）</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">声音在设备里走一遍</span><ol class="d-steps"><li><b>麦克风</b>模拟增益 36 dB</li><li><b>ES8311</b>模数转换，同时回采扬声器信号</li><li><b>AFE</b>回声消除 → 降噪 → 自动增益</li><li><b>Opus</b>16 kHz、60 ms 一帧压缩</li><li><b>Wi-Fi</b>实时送到 Mac</li></ol></div><div class="d-sec"><span class="k">首席的声音怎么处理</span><!--viz:dsp--><div class="viz-pair"><figure class="viz"><div class="viz-sc" style="--mw:280px"><svg viewBox="0 0 320 230" role="img" aria-label="频响：300 Hz 以下按 4 阶高通削掉，2.5 kHz 附近多抬 4 dB，其余整体放大 28 dB"><rect class="band" x="40" y="26" width="83.7" height="160"/><text class="sm" x="81.8" y="42.7" text-anchor="middle">削掉</text><line class="ax" x1="40" x2="306" y1="146" y2="146"/><text class="tk" x="34" y="150" text-anchor="end">0</text><line class="grid" x1="40" x2="306" y1="106" y2="106"/><text class="tk" x="34" y="110" text-anchor="end">+12</text><line class="grid" x1="40" x2="306" y1="66" y2="66"/><text class="tk" x="34" y="70" text-anchor="end">+24</text><line class="grid" x1="40" x2="306" y1="26" y2="26"/><text class="tk" x="34" y="30" text-anchor="end">+36</text><line class="grid v" x1="66.6" x2="66.6" y1="26" y2="186"/><text class="tk" x="66.6" y="202" text-anchor="middle">100</text><line class="grid v" x1="123.7" x2="123.7" y1="26" y2="186"/><text class="tk" x="123.7" y="202" text-anchor="middle">300</text><line class="grid v" x1="186.3" x2="186.3" y1="26" y2="186"/><text class="tk" x="186.3" y="202" text-anchor="middle">1k</text><line class="grid v" x1="233.9" x2="233.9" y1="26" y2="186"/><text class="tk" x="233.9" y="202" text-anchor="middle">2.5k</text><line class="grid v" x1="306" x2="306" y1="26" y2="186"/><text class="tk" x="306" y="202" text-anchor="middle">10k</text><text class="tk" x="306" y="218" text-anchor="end">频率 Hz</text><text class="tk" x="34" y="16" text-anchor="end">dB</text><path class="dl curve" pathLength="1" d="M40 186 L41.7 186 L43.3 186 L45 186 L46.7 186 L48.3 186 L50 186 L51.6 186 L53.3 186 L55 186 L56.6 186 L58.3 186 L60 186 L61.6 186 L63.3 186 L64.9 183.5 L66.6 179.8 L68.3 176.1 L69.9 172.4 L71.6 168.7 L73.3 165 L74.9 161.3 L76.6 157.6 L78.2 153.9 L79.9 150.2 L81.6 146.5 L83.2 142.8 L84.9 139.1 L86.5 135.4 L88.2 131.7 L89.9 128 L91.5 124.3 L93.2 120.6 L94.9 117 L96.5 113.3 L98.2 109.7 L99.9 106 L101.5 102.4 L103.2 98.8 L104.8 95.3 L106.5 91.8 L108.2 88.4 L109.8 85 L111.5 81.7 L113.1 78.6 L114.8 75.5 L116.5 72.6 L118.1 69.9 L119.8 67.4 L121.5 65.1 L123.1 63 L124.8 61.2 L126.5 59.6 L128.1 58.2 L129.8 57.1 L131.4 56.1 L133.1 55.3 L134.8 54.6 L136.4 54.1 L138.1 53.7 L139.8 53.3 L141.4 53 L143.1 52.8 L144.7 52.6 L146.4 52.4 L148.1 52.3 L149.7 52.1 L151.4 52 L153.1 51.9 L154.7 51.8 L156.4 51.7 L158 51.6 L159.7 51.5 L161.4 51.5 L163 51.4 L164.7 51.3 L166.3 51.2 L168 51.1 L169.7 50.9 L171.3 50.8 L173 50.7 L174.7 50.6 L176.3 50.4 L178 50.3 L179.6 50.1 L181.3 49.9 L183 49.8 L184.6 49.6 L186.3 49.3 L188 49.1 L189.6 48.9 L191.3 48.6 L193 48.4 L194.6 48.1 L196.3 47.8 L197.9 47.5 L199.6 47.1 L201.3 46.8 L202.9 46.4 L204.6 46 L206.3 45.6 L207.9 45.1 L209.6 44.7 L211.2 44.2 L212.9 43.8 L214.6 43.3 L216.2 42.8 L217.9 42.3 L219.5 41.8 L221.2 41.4 L222.9 40.9 L224.5 40.5 L226.2 40.2 L227.9 39.9 L229.5 39.6 L231.2 39.4 L232.8 39.4 L234.5 39.3 L236.2 39.4 L237.8 39.6 L239.5 39.8 L241.2 40.1 L242.8 40.5 L244.5 40.9 L246.1 41.4 L247.8 41.9 L249.5 42.4 L251.1 42.9 L252.8 43.5 L254.5 44 L256.1 44.5 L257.8 45.1 L259.5 45.6 L261.1 46.1 L262.8 46.5 L264.4 47 L266.1 47.4 L267.8 47.8 L269.4 48.2 L271.1 48.6 L272.8 48.9 L274.4 49.3 L276.1 49.6 L277.7 49.9 L279.4 50.1 L281.1 50.4 L282.7 50.6 L284.4 50.8 L286.1 51 L287.7 51.2 L289.4 51.4 L291 51.5 L292.7 51.7 L294.4 51.8 L296 52 L297.7 52.1 L299.3 52.2 L301 52.3 L302.7 52.3 L304.3 52.4 L306 52.5"/><circle class="pt" cx="234.5" cy="39.3" r="3.5"/><text class="lb" x="234.5" y="29.3" text-anchor="middle">人声 +4 dB</text><text class="sm" x="167.7" y="70.7" text-anchor="middle">整体 +28 dB</text></svg></div><figcaption><b>频响</b>小喇叭放不出的低音削掉，人声频段多抬一点</figcaption></figure><figure class="viz"><div class="viz-sc" style="--mw:280px"><svg viewBox="0 0 320 230" role="img" aria-label="增益：输入响度低于 −28 dBFS 时放大 28 dB；更响时按 4 比 1 少加，−5 dBFS 时只加约 11 dB"><line class="ax" x1="40" x2="306" y1="186" y2="186"/><text class="tk" x="34" y="190" text-anchor="end">0</text><line class="grid" x1="40" x2="306" y1="146" y2="146"/><text class="tk" x="34" y="150" text-anchor="end">+8</text><line class="grid" x1="40" x2="306" y1="106" y2="106"/><text class="tk" x="34" y="110" text-anchor="end">+16</text><line class="grid" x1="40" x2="306" y1="66" y2="66"/><text class="tk" x="34" y="70" text-anchor="end">+24</text><line class="grid" x1="40" x2="306" y1="26" y2="26"/><text class="tk" x="34" y="30" text-anchor="end">+32</text><line class="grid v" x1="40" x2="40" y1="26" y2="186"/><text class="tk" x="40" y="202" text-anchor="middle">−50</text><line class="grid v" x1="99.1" x2="99.1" y1="26" y2="186"/><text class="tk" x="99.1" y="202" text-anchor="middle">−40</text><line class="grid v" x1="170" x2="170" y1="26" y2="186"/><text class="tk" x="170" y="202" text-anchor="middle">−28</text><line class="grid v" x1="217.3" x2="217.3" y1="26" y2="186"/><text class="tk" x="217.3" y="202" text-anchor="middle">−20</text><line class="grid v" x1="276.4" x2="276.4" y1="26" y2="186"/><text class="tk" x="276.4" y="202" text-anchor="middle">−10</text><text class="tk" x="306" y="218" text-anchor="end">原声响度 dBFS</text><text class="tk" x="34" y="16" text-anchor="end">加 dB</text><path class="dl curve" pathLength="1" d="M40 46 L170 46 L306 132.2"/><circle class="pt" cx="170" cy="46" r="3.5"/><text class="lb" x="178" y="37">从 −28 起按 4:1 少加</text><text class="sm" x="93.2" y="64" text-anchor="middle">小声 +28 dB</text></svg></div><figcaption><b>增益</b>越响加得越少；尖峰再软削顶，圆滑压到 −1&nbsp;dBFS 以内</figcaption></figure></div><p class="viz-src">参数取自 Mac 端下行处理的默认值，曲线按参数计算。</p><!--/viz:dsp--></div></div></div></template>
-<template id="d-pt-pwr"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/sf_lipo400.png" alt="同类锂电池" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/sf_lipo400.png" aria-label="同类锂电池"><img src="img/parts/cut/sf_lipo400.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">电源</span><h3><span class="nw">锂电池 +</span> <span class="nw">电源管理 M5PM1</span></h3><p class="dlg-lead">平时放在底座上供电，拿起来也能用一会儿。电量在设置的「关于」里看。</p><dl><dt>电池</dt><dd>450 mAh 锂电池</dd><dt>电源管理</dt><dd>M5PM1：充电、电量、开关机</dd><dt>供电</dt><dd>底座 USB-C</dd><dt>自研时</dt><dd>M5PM1 换成通用电源管理芯片</dd><dt>拿起来用</dt><dd>离开底座靠内置电池继续工作</dd><dt>电量显示</dt><dd>设置 →「关于」</dd></dl></div></div></template>
+<template id="d-pt-scr"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/ws_amoled175.png" alt="屏幕开发板" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/ws_amoled175.png" aria-label="屏幕开发板"><img src="img/parts/cut/ws_amoled175.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/render/e_front_t.png" aria-label="装进设备"><img src="img/render/e_front_t.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">屏幕</span><h3><span class="nw">1.75 英寸</span><span class="nw">圆形 AMOLED</span></h3><p class="dlg-lead">AMOLED 的黑是真正不发光的黑，眼睛像浮在球面上。电容触摸，轻点开始或挂断，左右滑换 bot。</p><dl><dt>分辨率</dt><dd>466 × 466</dd><dt>驱动</dt><dd>CO5300</dd><dt>触摸</dt><dd>CST820 电容触摸</dd><dt>图片</dt><dd>同款屏幕开发板</dd><dt>像素密度</dt><dd>约 266 PPI</dd><dt>接口</dt><dd>QSPI，等屏幕扫描信号（TE）再写入，画面不撕裂</dd><dt>表情</dt><dd>预渲染动画数据存在 Flash，开机即用，不依赖网络</dd></dl></div></div></template>
+<template id="d-pt-audio"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/esp_lyrat_8311a.png" alt="同款芯片音频板" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/esp_lyrat_8311a.png" aria-label="同款芯片音频板"><img src="img/parts/cut/esp_lyrat_8311a.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">音频</span><h3>ES8311 编解码 + 麦克风 + 扬声器</h3><p class="dlg-lead">一边播放AI的声音，一边把播放出去的声音送回芯片做参考，所以AI说话时你插话，它也听得清。</p><dl><dt>编解码</dt><dd>ES8311，单声道，I²S</dd><dt>麦克风</dt><dd>单麦克风，本地降噪</dd><dt>回声消除</dt><dd>扬声器回放信号同时采集，用作参考</dd><dt>AI语音</dt><dd>Mac 端处理后再发给设备：滤掉小喇叭放不出的低频、提亮人声、放大 28 dB、压缩并柔和削顶，装进外壳也听得清</dd><dt>采样</dt><dd>I²S 24&nbsp;kHz；上行编码为 16&nbsp;kHz Opus</dd><dt>收音处理</dt><dd>麦克风模拟增益 36&nbsp;dB + WebRTC 降噪 + 自动增益（目标 −3&nbsp;dBFS，最多 +9&nbsp;dB）</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">声音在设备里走一遍</span><ol class="d-steps"><li><b>麦克风</b>模拟增益 36 dB</li><li><b>ES8311</b>模数转换，同时回采扬声器信号</li><li><b>AFE</b>回声消除 → 降噪 → 自动增益</li><li><b>Opus</b>16 kHz、60 ms 一帧压缩</li><li><b>Wi-Fi</b>实时送到 Mac</li></ol></div><div class="d-sec"><span class="k">AI的声音怎么处理</span><!--viz:dsp--><div class="viz-pair"><figure class="viz"><div class="viz-sc" style="--mw:280px"><svg viewBox="0 0 320 230" role="img" aria-label="频响：300 Hz 以下按 4 阶高通削掉，2.5 kHz 附近多抬 4 dB，其余整体放大 28 dB"><rect class="band" x="40" y="26" width="83.7" height="160"/><text class="sm" x="81.8" y="42.7" text-anchor="middle">削掉</text><line class="ax" x1="40" x2="306" y1="146" y2="146"/><text class="tk" x="34" y="150" text-anchor="end">0</text><line class="grid" x1="40" x2="306" y1="106" y2="106"/><text class="tk" x="34" y="110" text-anchor="end">+12</text><line class="grid" x1="40" x2="306" y1="66" y2="66"/><text class="tk" x="34" y="70" text-anchor="end">+24</text><line class="grid" x1="40" x2="306" y1="26" y2="26"/><text class="tk" x="34" y="30" text-anchor="end">+36</text><line class="grid v" x1="66.6" x2="66.6" y1="26" y2="186"/><text class="tk" x="66.6" y="202" text-anchor="middle">100</text><line class="grid v" x1="123.7" x2="123.7" y1="26" y2="186"/><text class="tk" x="123.7" y="202" text-anchor="middle">300</text><line class="grid v" x1="186.3" x2="186.3" y1="26" y2="186"/><text class="tk" x="186.3" y="202" text-anchor="middle">1k</text><line class="grid v" x1="233.9" x2="233.9" y1="26" y2="186"/><text class="tk" x="233.9" y="202" text-anchor="middle">2.5k</text><line class="grid v" x1="306" x2="306" y1="26" y2="186"/><text class="tk" x="306" y="202" text-anchor="middle">10k</text><text class="tk" x="306" y="218" text-anchor="end">频率 Hz</text><text class="tk" x="34" y="16" text-anchor="end">dB</text><path class="dl curve" pathLength="1" d="M40 186 L41.7 186 L43.3 186 L45 186 L46.7 186 L48.3 186 L50 186 L51.6 186 L53.3 186 L55 186 L56.6 186 L58.3 186 L60 186 L61.6 186 L63.3 186 L64.9 183.5 L66.6 179.8 L68.3 176.1 L69.9 172.4 L71.6 168.7 L73.3 165 L74.9 161.3 L76.6 157.6 L78.2 153.9 L79.9 150.2 L81.6 146.5 L83.2 142.8 L84.9 139.1 L86.5 135.4 L88.2 131.7 L89.9 128 L91.5 124.3 L93.2 120.6 L94.9 117 L96.5 113.3 L98.2 109.7 L99.9 106 L101.5 102.4 L103.2 98.8 L104.8 95.3 L106.5 91.8 L108.2 88.4 L109.8 85 L111.5 81.7 L113.1 78.6 L114.8 75.5 L116.5 72.6 L118.1 69.9 L119.8 67.4 L121.5 65.1 L123.1 63 L124.8 61.2 L126.5 59.6 L128.1 58.2 L129.8 57.1 L131.4 56.1 L133.1 55.3 L134.8 54.6 L136.4 54.1 L138.1 53.7 L139.8 53.3 L141.4 53 L143.1 52.8 L144.7 52.6 L146.4 52.4 L148.1 52.3 L149.7 52.1 L151.4 52 L153.1 51.9 L154.7 51.8 L156.4 51.7 L158 51.6 L159.7 51.5 L161.4 51.5 L163 51.4 L164.7 51.3 L166.3 51.2 L168 51.1 L169.7 50.9 L171.3 50.8 L173 50.7 L174.7 50.6 L176.3 50.4 L178 50.3 L179.6 50.1 L181.3 49.9 L183 49.8 L184.6 49.6 L186.3 49.3 L188 49.1 L189.6 48.9 L191.3 48.6 L193 48.4 L194.6 48.1 L196.3 47.8 L197.9 47.5 L199.6 47.1 L201.3 46.8 L202.9 46.4 L204.6 46 L206.3 45.6 L207.9 45.1 L209.6 44.7 L211.2 44.2 L212.9 43.8 L214.6 43.3 L216.2 42.8 L217.9 42.3 L219.5 41.8 L221.2 41.4 L222.9 40.9 L224.5 40.5 L226.2 40.2 L227.9 39.9 L229.5 39.6 L231.2 39.4 L232.8 39.4 L234.5 39.3 L236.2 39.4 L237.8 39.6 L239.5 39.8 L241.2 40.1 L242.8 40.5 L244.5 40.9 L246.1 41.4 L247.8 41.9 L249.5 42.4 L251.1 42.9 L252.8 43.5 L254.5 44 L256.1 44.5 L257.8 45.1 L259.5 45.6 L261.1 46.1 L262.8 46.5 L264.4 47 L266.1 47.4 L267.8 47.8 L269.4 48.2 L271.1 48.6 L272.8 48.9 L274.4 49.3 L276.1 49.6 L277.7 49.9 L279.4 50.1 L281.1 50.4 L282.7 50.6 L284.4 50.8 L286.1 51 L287.7 51.2 L289.4 51.4 L291 51.5 L292.7 51.7 L294.4 51.8 L296 52 L297.7 52.1 L299.3 52.2 L301 52.3 L302.7 52.3 L304.3 52.4 L306 52.5"/><circle class="pt" cx="234.5" cy="39.3" r="3.5"/><text class="lb" x="234.5" y="29.3" text-anchor="middle">人声 +4 dB</text><text class="sm" x="167.7" y="70.7" text-anchor="middle">整体 +28 dB</text></svg></div><figcaption><b>频响</b>小喇叭放不出的低音削掉，人声频段多抬一点</figcaption></figure><figure class="viz"><div class="viz-sc" style="--mw:280px"><svg viewBox="0 0 320 230" role="img" aria-label="增益：输入响度低于 −28 dBFS 时放大 28 dB；更响时按 4 比 1 少加，−5 dBFS 时只加约 11 dB"><line class="ax" x1="40" x2="306" y1="186" y2="186"/><text class="tk" x="34" y="190" text-anchor="end">0</text><line class="grid" x1="40" x2="306" y1="146" y2="146"/><text class="tk" x="34" y="150" text-anchor="end">+8</text><line class="grid" x1="40" x2="306" y1="106" y2="106"/><text class="tk" x="34" y="110" text-anchor="end">+16</text><line class="grid" x1="40" x2="306" y1="66" y2="66"/><text class="tk" x="34" y="70" text-anchor="end">+24</text><line class="grid" x1="40" x2="306" y1="26" y2="26"/><text class="tk" x="34" y="30" text-anchor="end">+32</text><line class="grid v" x1="40" x2="40" y1="26" y2="186"/><text class="tk" x="40" y="202" text-anchor="middle">−50</text><line class="grid v" x1="99.1" x2="99.1" y1="26" y2="186"/><text class="tk" x="99.1" y="202" text-anchor="middle">−40</text><line class="grid v" x1="170" x2="170" y1="26" y2="186"/><text class="tk" x="170" y="202" text-anchor="middle">−28</text><line class="grid v" x1="217.3" x2="217.3" y1="26" y2="186"/><text class="tk" x="217.3" y="202" text-anchor="middle">−20</text><line class="grid v" x1="276.4" x2="276.4" y1="26" y2="186"/><text class="tk" x="276.4" y="202" text-anchor="middle">−10</text><text class="tk" x="306" y="218" text-anchor="end">原声响度 dBFS</text><text class="tk" x="34" y="16" text-anchor="end">加 dB</text><path class="dl curve" pathLength="1" d="M40 46 L170 46 L306 132.2"/><circle class="pt" cx="170" cy="46" r="3.5"/><text class="lb" x="178" y="37">从 −28 起按 4:1 少加</text><text class="sm" x="93.2" y="64" text-anchor="middle">小声 +28 dB</text></svg></div><figcaption><b>增益</b>越响加得越少；尖峰再软削顶，圆滑压到 −1&nbsp;dBFS 以内</figcaption></figure></div><p class="viz-src">参数取自 Mac 端下行处理的默认值，曲线按参数计算。</p><!--/viz:dsp--></div></div></div></template>
+<template id="d-pt-pwr"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/sf_lipo400.png" alt="同类锂电池" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/sf_lipo400.png" aria-label="同类锂电池"><img src="img/parts/cut/sf_lipo400.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">电源</span><h3><span class="nw">锂电池 +</span> <span class="nw">电源管理 M5PM1</span></h3><p class="dlg-lead">平时放在底座上供电，拿起来也能用一会儿。电量在设置的「关于」里看。</p><dl><dt>电池</dt><dd>450 mAh 锂电池</dd><dt>电源管理</dt><dd>M5PM1：充电、电量、开关机</dd><dt>供电</dt><dd>底座 USB-C</dd><dt>拿起来用</dt><dd>离开底座靠内置电池继续工作</dd><dt>电量显示</dt><dd>设置 →「关于」</dd></dl></div></div></template>
 <template id="d-pt-imu"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/sf_bmi270.png" alt="同款传感器模块" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/sf_bmi270.png" aria-label="同款传感器模块"><img src="img/parts/cut/sf_bmi270.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">传感器</span><h3>6 轴姿态 BMI270 + 时钟 RX8130CE</h3><p class="dlg-lead">两颗芯片已经在板上，软件还没用上，留给后续功能。</p><dl><dt>BMI270</dt><dd>6 轴加速度 + 陀螺仪：拿起亮屏、扣下静音、摇一摇唤醒</dd><dt>RX8130CE</dt><dd>实时时钟：断网时也能显示时间、计时</dd><dt>BMI270 量程</dt><dd>加速度 ±2–16&nbsp;g，角速度 ±125–2000&nbsp;°/s</dd><dt>RX8130CE</dt><dd>I²C 接口，掉电自动切换备用电源</dd><dt>状态</dt><dd>硬件已就位，固件开放后即可启用</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">规划中的玩法</span><table><thead><tr><th>功能</th><th>用到</th><th>效果</th></tr></thead><tbody><tr><th>拿起亮屏</th><td>BMI270</td><td>拿起设备屏幕自动亮起</td></tr><tr><th>扣下静音</th><td>BMI270</td><td>屏幕朝下即暂停唤醒</td></tr><tr><th>摇一摇</th><td>BMI270</td><td>摇一下直接接通</td></tr><tr><th>断网计时</th><td>RX8130CE</td><td>没网也能显示时间、倒计时</td></tr></tbody></table></div></div></div></template>
 <template id="d-view"><div class="dlg-in"><div class="dlg-media"><div class="v360"><img class="v-img" src="img/render/spin/00.webp" alt="设备 360° 查看" draggable="false" loading="lazy"><input class="v-range" type="range" min="0" max="71" value="0" aria-label="旋转角度"></div></div><div class="dlg-txt"><span class="k">设备</span><h3>360° 查看</h3><p class="dlg-lead">拖动图片或滑块转一圈。磨砂球壳，左右两个按键，背面开孔。</p><dl><dt>尺寸</dt><dd>球形，直径 78 mm</dd><dt>外壳</dt><dd>磨砂球壳 + 底座，样机为 3D 打印</dd><dt>按键</dt><dd>左右两个按键 + 电源键</dd><dt>屏幕</dt><dd>1.75 英寸圆形 AMOLED，触摸</dd><dt>握持</dt><dd>手掌大小，单手可握</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">三视图</span><div class="d-figs"><figure><div class="ph"><img src="img/render/e_front.png" alt="" loading="lazy"></div><figcaption>正面<small>圆形 AMOLED 占满正脸</small></figcaption></figure><figure><div class="ph"><img src="img/render/e_side.png" alt="" loading="lazy"></div><figcaption>侧面<small>左右按键在两侧</small></figcaption></figure><figure><div class="ph"><img src="img/render/e_back.png" alt="" loading="lazy"></div><figcaption>背面<small>开孔散热与出声</small></figcaption></figure></div></div></div></div></template>
-<template id="d-st-wake"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/render/e_front_t.png" alt="设备正面" loading="lazy"></div><div class="dlg-txt"><span class="k">通话流程 · 1</span><h3>唤醒</h3><p class="dlg-lead">设备在本地识别唤醒词，不用联网、不经过 Mac；也可以按左键。</p><dl><dt>识别</dt><dd>设备端唤醒模型，常驻运行</dd><dt>按键</dt><dd>左键短按，任何时候都可用</dd><dt>熄屏时</dt><dd>先亮屏，再说一次或再按一次才接通</dd><dt>当前版本</dt><dd>暂用按键唤醒；唤醒词误唤醒问题解决后恢复</dd><dt>模型</dt><dd>ESP-SR WakeNet，神经网络本地推理</dd><dt>隐私</dt><dd>唤醒前不上传任何声音</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">从开口到接通</span><ol class="d-steps"><li><b>收音</b>麦克风常开，AFE 实时处理</li><li><b>识别</b>WakeNet 在设备上判断是否唤醒词</li><li><b>亮屏</b>表情切到聆听</li><li><b>接通</b>通知 Mac 发起通话</li></ol></div></div></div></template>
-<template id="d-st-connect"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/app/总览.png" alt="Mac 端总览" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/app/总览.png" aria-label="Mac 端总览"><img src="img/app/总览.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/app/设备.png" aria-label="设备页"><img src="img/app/设备.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/app/Bot.png" aria-label="Bot 页"><img src="img/app/Bot.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">通话流程 · 2</span><h3>接通</h3><p class="dlg-lead">Mac 端打开所选 bot 并开始语音通话；设备显示思考表情，接通后转为聆听。</p><dl><dt>自动处理</dt><dd>Grok&nbsp;Bot 未运行时自动启动</dd><dt>声音通路</dt><dd>设备 → Mac → Grok&nbsp;Bot（经 BlackHole）</dd><dt>接不通</dt><dd>振动 + 屏幕显示原因，回到待机</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">接通时 Mac 端做了什么</span><ol class="d-steps"><li><b>收到请求</b>设备经 WebSocket 发起</li><li><b>检查 Grok&nbsp;Bot</b>没运行就自动打开</li><li><b>打开 bot</b>切到设备上选的那个 bot</li><li><b>开始通话</b>点击语音按钮发起实时通话</li><li><b>接上声音</b>BlackHole 虚拟声卡接入设备音频</li><li><b>转为聆听</b>设备表情切换，可以说话</li></ol></div></div></div></template>
-<template id="d-st-talk"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg me">「下午那个会大概要开多久？」</div><div class="msg ai"><b>首席</b>日程上写的一个小时，三点到四点。</div><div class="msg me">「那四点半之前能走吗？」</div><div class="msg ai"><b>首席</b>可以，后面没有别的安排了。</div></div></div><div class="dlg-txt"><span class="k">通话流程 · 3</span><h3>对话</h3><p class="dlg-lead">实时语音，像打电话一样直接说；表情跟着聆听、思考、说话切换。</p><dl><dt>收音</dt><dd>降噪 + 回声消除，在设备上完成</dd><dt>放音</dt><dd>首席语音滤掉低频、提亮人声、放大 28 dB 后外放</dd><dt>没回应</dt><dd>说完 15 秒首席未开口，屏幕提示并振动</dd><dt>断句</dt><dd>停顿 1.2 秒算说完，一句话不会被切成两段</dd><dt>编码</dt><dd>Opus 60&nbsp;ms 一帧，弱网也流畅</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">上行与下行</span><table><thead><tr><th>方向</th><th>路径</th><th>处理</th></tr></thead><tbody><tr><th>上行</th><td>设备 → Mac → Grok&nbsp;Bot</td><td>回声消除、降噪、自动增益，16 kHz Opus</td></tr><tr><th>下行</th><td>Grok&nbsp;Bot → Mac → 设备</td><td>300 Hz 高通 → 2.5 kHz +4 dB → +28 dB → 压缩 4:1 → 软削顶 12 dB</td></tr></tbody></table></div><div class="d-sec"><span class="k">下行声音怎么处理</span><!--viz:dsp--><div class="viz-pair"><figure class="viz"><div class="viz-sc" style="--mw:280px"><svg viewBox="0 0 320 230" role="img" aria-label="频响：300 Hz 以下按 4 阶高通削掉，2.5 kHz 附近多抬 4 dB，其余整体放大 28 dB"><rect class="band" x="40" y="26" width="83.7" height="160"/><text class="sm" x="81.8" y="42.7" text-anchor="middle">削掉</text><line class="ax" x1="40" x2="306" y1="146" y2="146"/><text class="tk" x="34" y="150" text-anchor="end">0</text><line class="grid" x1="40" x2="306" y1="106" y2="106"/><text class="tk" x="34" y="110" text-anchor="end">+12</text><line class="grid" x1="40" x2="306" y1="66" y2="66"/><text class="tk" x="34" y="70" text-anchor="end">+24</text><line class="grid" x1="40" x2="306" y1="26" y2="26"/><text class="tk" x="34" y="30" text-anchor="end">+36</text><line class="grid v" x1="66.6" x2="66.6" y1="26" y2="186"/><text class="tk" x="66.6" y="202" text-anchor="middle">100</text><line class="grid v" x1="123.7" x2="123.7" y1="26" y2="186"/><text class="tk" x="123.7" y="202" text-anchor="middle">300</text><line class="grid v" x1="186.3" x2="186.3" y1="26" y2="186"/><text class="tk" x="186.3" y="202" text-anchor="middle">1k</text><line class="grid v" x1="233.9" x2="233.9" y1="26" y2="186"/><text class="tk" x="233.9" y="202" text-anchor="middle">2.5k</text><line class="grid v" x1="306" x2="306" y1="26" y2="186"/><text class="tk" x="306" y="202" text-anchor="middle">10k</text><text class="tk" x="306" y="218" text-anchor="end">频率 Hz</text><text class="tk" x="34" y="16" text-anchor="end">dB</text><path class="dl curve" pathLength="1" d="M40 186 L41.7 186 L43.3 186 L45 186 L46.7 186 L48.3 186 L50 186 L51.6 186 L53.3 186 L55 186 L56.6 186 L58.3 186 L60 186 L61.6 186 L63.3 186 L64.9 183.5 L66.6 179.8 L68.3 176.1 L69.9 172.4 L71.6 168.7 L73.3 165 L74.9 161.3 L76.6 157.6 L78.2 153.9 L79.9 150.2 L81.6 146.5 L83.2 142.8 L84.9 139.1 L86.5 135.4 L88.2 131.7 L89.9 128 L91.5 124.3 L93.2 120.6 L94.9 117 L96.5 113.3 L98.2 109.7 L99.9 106 L101.5 102.4 L103.2 98.8 L104.8 95.3 L106.5 91.8 L108.2 88.4 L109.8 85 L111.5 81.7 L113.1 78.6 L114.8 75.5 L116.5 72.6 L118.1 69.9 L119.8 67.4 L121.5 65.1 L123.1 63 L124.8 61.2 L126.5 59.6 L128.1 58.2 L129.8 57.1 L131.4 56.1 L133.1 55.3 L134.8 54.6 L136.4 54.1 L138.1 53.7 L139.8 53.3 L141.4 53 L143.1 52.8 L144.7 52.6 L146.4 52.4 L148.1 52.3 L149.7 52.1 L151.4 52 L153.1 51.9 L154.7 51.8 L156.4 51.7 L158 51.6 L159.7 51.5 L161.4 51.5 L163 51.4 L164.7 51.3 L166.3 51.2 L168 51.1 L169.7 50.9 L171.3 50.8 L173 50.7 L174.7 50.6 L176.3 50.4 L178 50.3 L179.6 50.1 L181.3 49.9 L183 49.8 L184.6 49.6 L186.3 49.3 L188 49.1 L189.6 48.9 L191.3 48.6 L193 48.4 L194.6 48.1 L196.3 47.8 L197.9 47.5 L199.6 47.1 L201.3 46.8 L202.9 46.4 L204.6 46 L206.3 45.6 L207.9 45.1 L209.6 44.7 L211.2 44.2 L212.9 43.8 L214.6 43.3 L216.2 42.8 L217.9 42.3 L219.5 41.8 L221.2 41.4 L222.9 40.9 L224.5 40.5 L226.2 40.2 L227.9 39.9 L229.5 39.6 L231.2 39.4 L232.8 39.4 L234.5 39.3 L236.2 39.4 L237.8 39.6 L239.5 39.8 L241.2 40.1 L242.8 40.5 L244.5 40.9 L246.1 41.4 L247.8 41.9 L249.5 42.4 L251.1 42.9 L252.8 43.5 L254.5 44 L256.1 44.5 L257.8 45.1 L259.5 45.6 L261.1 46.1 L262.8 46.5 L264.4 47 L266.1 47.4 L267.8 47.8 L269.4 48.2 L271.1 48.6 L272.8 48.9 L274.4 49.3 L276.1 49.6 L277.7 49.9 L279.4 50.1 L281.1 50.4 L282.7 50.6 L284.4 50.8 L286.1 51 L287.7 51.2 L289.4 51.4 L291 51.5 L292.7 51.7 L294.4 51.8 L296 52 L297.7 52.1 L299.3 52.2 L301 52.3 L302.7 52.3 L304.3 52.4 L306 52.5"/><circle class="pt" cx="234.5" cy="39.3" r="3.5"/><text class="lb" x="234.5" y="29.3" text-anchor="middle">人声 +4 dB</text><text class="sm" x="167.7" y="70.7" text-anchor="middle">整体 +28 dB</text></svg></div><figcaption><b>频响</b>小喇叭放不出的低音削掉，人声频段多抬一点</figcaption></figure><figure class="viz"><div class="viz-sc" style="--mw:280px"><svg viewBox="0 0 320 230" role="img" aria-label="增益：输入响度低于 −28 dBFS 时放大 28 dB；更响时按 4 比 1 少加，−5 dBFS 时只加约 11 dB"><line class="ax" x1="40" x2="306" y1="186" y2="186"/><text class="tk" x="34" y="190" text-anchor="end">0</text><line class="grid" x1="40" x2="306" y1="146" y2="146"/><text class="tk" x="34" y="150" text-anchor="end">+8</text><line class="grid" x1="40" x2="306" y1="106" y2="106"/><text class="tk" x="34" y="110" text-anchor="end">+16</text><line class="grid" x1="40" x2="306" y1="66" y2="66"/><text class="tk" x="34" y="70" text-anchor="end">+24</text><line class="grid" x1="40" x2="306" y1="26" y2="26"/><text class="tk" x="34" y="30" text-anchor="end">+32</text><line class="grid v" x1="40" x2="40" y1="26" y2="186"/><text class="tk" x="40" y="202" text-anchor="middle">−50</text><line class="grid v" x1="99.1" x2="99.1" y1="26" y2="186"/><text class="tk" x="99.1" y="202" text-anchor="middle">−40</text><line class="grid v" x1="170" x2="170" y1="26" y2="186"/><text class="tk" x="170" y="202" text-anchor="middle">−28</text><line class="grid v" x1="217.3" x2="217.3" y1="26" y2="186"/><text class="tk" x="217.3" y="202" text-anchor="middle">−20</text><line class="grid v" x1="276.4" x2="276.4" y1="26" y2="186"/><text class="tk" x="276.4" y="202" text-anchor="middle">−10</text><text class="tk" x="306" y="218" text-anchor="end">原声响度 dBFS</text><text class="tk" x="34" y="16" text-anchor="end">加 dB</text><path class="dl curve" pathLength="1" d="M40 46 L170 46 L306 132.2"/><circle class="pt" cx="170" cy="46" r="3.5"/><text class="lb" x="178" y="37">从 −28 起按 4:1 少加</text><text class="sm" x="93.2" y="64" text-anchor="middle">小声 +28 dB</text></svg></div><figcaption><b>增益</b>越响加得越少；尖峰再软削顶，圆滑压到 −1&nbsp;dBFS 以内</figcaption></figure></div><p class="viz-src">参数取自 Mac 端下行处理的默认值，曲线按参数计算。</p><!--/viz:dsp--></div></div></div></template>
-<template id="d-st-interrupt"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg ai"><b>首席</b>明天有三个安排：上午十点和设计对首页，中午和……</div><div class="msg me">「等一下，上午那个改到十一点了。」</div><div class="msg ai"><b>首席</b>好，上午的改成十一点。中午是和老周吃饭，下午……</div></div></div><div class="dlg-txt"><span class="k">通话流程 · 4</span><h3>打断</h3><p class="dlg-lead">首席说话时直接插话，不用等它说完；设备不会被自己放出的声音打断。</p><dl><dt>原理</dt><dd>设备端回声消除，去掉喇叭的声音后再判断有没有人说话</dd><dt>也可以</dt><dd>轻点屏幕</dd><dt>限制</dt><dd>外放音量较大时偶尔识别不到插话</dd><dt>算法</dt><dd>ESP-SR AFE 回声消除（激进档非线性抑制）+ 语音活动检测</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">为什么能插话</span><ol class="d-steps"><li><b>回采</b>扬声器播放的声音同步送回芯片</li><li><b>相减</b>从麦克风信号里减去自己的声音</li><li><b>抑制残留</b>非线性处理压掉剩余回声</li><li><b>判断</b>剩下的有人声即判定插话</li><li><b>打断</b>首席停下来听你说</li></ol></div></div></div></template>
-<template id="d-st-hangup"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg me">「好，就这样，先挂了。」</div><div class="msg ai"><b>首席</b>好的，有事再叫我。</div><div class="msg sys">通话结束 · 回到待机</div></div></div><div class="dlg-txt"><span class="k">通话流程 · 5</span><h3>挂断</h3><p class="dlg-lead">用语音或按左键结束，设备回到待机表情。</p><dl><dt>自动挂断</dt><dd>网络中断、Wi-Fi 卡顿超过 1 秒时挂断并提示</dd><dt>熄屏</dt><dd>待机一段时间后屏幕渐暗、熄灭</dd><dt>反馈</dt><dd>振动两下 + 屏幕显示「已挂断」</dd><dt>发送卡住</dt><dd>音频发送卡住 1 秒即主动挂断，不会假死</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">结束通话的方式</span><table><thead><tr><th>方式</th><th>触发</th><th>设备反馈</th></tr></thead><tbody><tr><th>语音</th><td>说「先挂了」等</td><td>回到待机</td></tr><tr><th>按键</th><td>左键短按</td><td>振动两下 +「已挂断」</td></tr><tr><th>网络异常</th><td>Wi-Fi 卡顿超过 1 秒</td><td>挂断并提示原因</td></tr><tr><th>对方结束</th><td>Grok 一侧挂断</td><td>振动 + 提示</td></tr></tbody></table></div></div></div></template>
-<template id="d-plan-grok"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">按下左键 · 接通</div><div class="msg me">「今天看板上还有什么没做？」</div><div class="msg ai"><b>首席</b>我看一下……还有三件：首页改版评审、给供应商回邮件、整理上周的用户访谈。要我先起草那封邮件吗？</div><div class="msg me">「好，写完发我看。」</div><div class="msg sys">后台 · 已交办</div></div></div><div class="dlg-txt"><span class="k">方案一</span><h3>Grok&nbsp;Bot</h3><p class="dlg-lead">直接和 Grok&nbsp;Bot 里的首席通话，用的就是平时在 Mac 上聊的那个首席。</p><dl><dt>前台</dt><dd>Grok&nbsp;Bot 实时语音</dd><dt>后台</dt><dd>首席转交，调用看板、<span class="nw">已连接应用与云电脑</span></dd><dt>记忆</dt><dd>与 Mac 上的 Grok&nbsp;Bot 共用同一会话</dd><dt>bot</dt><dd>名单里的 bot 都能切换、通话中转接</dd><dt>状态</dt><dd>已在真机验证</dd><dt>声音通路</dt><dd>设备 → Mac → BlackHole → Grok&nbsp;Bot，原生语音通话</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">一通电话</span><ol class="d-steps"><li><b>按键 / 唤醒</b>设备发起</li><li><b>Mac 接通</b>打开 Grok&nbsp;Bot，接入首席</li><li><b>对话</b>实时语音，可随时插话</li><li><b>交办</b>首席转给后台执行</li><li><b>回报</b>做完在同一通电话里说结果</li></ol></div></div></div></template>
-<template id="d-plan-seed"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">按下左键 · 接通</div><div class="msg me">「帮我看看明天下午有没有空，顺便查下合同那封邮件回了没。」</div><div class="msg ai"><b>AI</b>我让后台去查，你接着说。</div><div class="msg me">「行，那我们先聊下周出差的事……」</div><div class="msg sys">后台 · Codex 查询日历与邮件</div><div class="msg ai"><b>AI</b>查到了：明天下午两点以后都空着；合同邮件对方昨晚回了，说条款没问题。</div></div></div><div class="dlg-txt"><span class="k">方案二</span><h3>Seed + Codex</h3><p class="dlg-lead">前台对话和后台办事分开：Seed 负责聊，Codex 负责做，期间对话不中断。</p><dl><dt>前台</dt><dd>Seed 实时语音，响应快</dd><dt>后台</dt><dd>Codex：日程、邮件、文件、操作电脑</dd><dt>回报</dt><dd>查好后由同一个声音说出结果；挂断后才查好的，下次接通先说</dd><dt>切换</dt><dd>设备设置「模型」一项，点一下即可</dd><dt>限制</dt><dd>此模式下设备上横划换 bot 不可用</dd><dt>状态</dt><dd>模拟设备已测通，真机测试中</dd><dt>执行</dt><dd><code>codex exec</code>，按任务难易自动选推理档位，单次最多 90 秒</dd><dt>续接</dt><dd>10 分钟内的下一条指令接着上次的会话做</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">一句话怎么变成结果</span><ol class="d-steps"><li><b>Seed 理解</b>判断需要动手，整理成一条文字指令</li><li><b>交给 Codex</b>Mac 上执行 codex exec</li><li><b>Codex 执行</b>调用模型、操作 Mac、运行工具</li><li><b>文字返回</b>结果原路回到 Seed</li><li><b>同声回报</b>用同一个声音说出来</li></ol></div></div></div></template>
-<template id="d-dc-mem"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">周五 09:12</div><div class="msg me">「昨天说的那个报价单，后来定了哪一版？」</div><div class="msg ai"><b>首席</b>定的是第二版，去掉了安装费那一项，总价十二万八。你当时说今天发给对方。</div></div></div><div class="dlg-txt"><span class="k">直连首席</span><h3>记忆</h3><p class="dlg-lead">设备上的通话和 Mac 上的 Grok&nbsp;Bot 是同一个首席、同一段会话，前面聊过的都记得。</p><dl><dt>来源</dt><dd>Grok&nbsp;Bot 的历史对话与长期记忆</dd><dt>同步</dt><dd>设备上的通话也记入同一会话</dd><dt>本机</dt><dd>设备不存聊天内容</dd><dt>在 Mac 上看</dt><dd>Grok&nbsp;Bot 里能看到设备上的每一通对话</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">记忆怎么接上</span><ol class="d-steps"><li><b>接通</b>进入首席已有的会话</li><li><b>对话</b>首席读取历史对话与长期记忆</li><li><b>挂断</b>这通对话留在同一会话里</li><li><b>下次</b>设备或 Mac 上接着聊</li></ol></div></div></div></template>
-<template id="d-dc-bg"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg me">「把上周的访谈记录整理成一页，放到共享文件夹里。」</div><div class="msg ai"><b>首席</b>好，我交给后台做，好了告诉你。</div><div class="msg sys">后台 · 读取访谈记录 → 生成摘要 → 存入共享文件夹</div></div></div><div class="dlg-txt"><span class="k">直连首席</span><h3>后台执行</h3><p class="dlg-lead">通话里交办的事，首席转给后台处理，通话照常继续。</p><dl><dt>可调用</dt><dd>看板、已连接的应用、云电脑</dd><dt>交办方式</dt><dd>直接说要做什么，不用指定工具</dd><dt>并行</dt><dd>后台做事时通话不受影响，可以继续交办下一件</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">一件事的路径</span><ol class="d-steps"><li><b>说需求</b>「整理访谈记录放到共享文件夹」</li><li><b>首席拆解</b>判断要用哪些工具</li><li><b>后台执行</b>读取、生成、存档</li><li><b>完成</b>结果在通话中回报</li></ol></div></div></div></template>
-<template id="d-dc-report"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg me">「看一下看板上今天还有什么没做。」</div><div class="msg ai"><b>首席</b>我去看，稍等。</div><div class="msg me">「顺便说下，明天的会改到几点了？」</div><div class="msg ai"><b>首席</b>改到下午三点。</div><div class="msg sys">约 1 分钟后</div><div class="msg ai"><b>首席</b>看板查好了：今天还剩两件，都是下午的。</div></div></div><div class="dlg-txt"><span class="k">直连首席</span><h3>通话中回报</h3><p class="dlg-lead">后台做完，首席在同一通电话里说出结果；等的时候可以聊别的。</p><dl><dt>实测</dt><dd>查询看板任务，约 1 分钟后回报（11-29）</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">实测时间线（11-29）</span><ol class="d-steps"><li><b>0 秒</b>交办「看看板」</li><li><b>期间</b>照常问别的问题</li><li><b>约 1 分钟</b>首席主动插入回报</li><li><b>继续</b>通话不中断</li></ol></div></div></div></template>
-<template id="d-dc-transfer"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg me">「转给生活管家。」</div><div class="msg ai"><b>首席</b>好，帮你转过去。</div><div class="msg sys">转接 · 生活管家</div><div class="msg me">「周末带孩子去哪玩比较好？」</div></div></div><div class="dlg-txt"><span class="k">直连首席</span><h3>转接</h3><p class="dlg-lead">说「转给 ××」，通话转到 Grok&nbsp;Bot 里对应的 bot，不用挂断重拨。</p><dl><dt>实现</dt><dd>Grok&nbsp;Bot 内置转接能力</dd><dt>范围</dt><dd>设备名单中的 bot</dd><dt>另一种方式</dt><dd>主页横划或长按左键选 bot，下一通生效</dd><dt>名单同步</dt><dd>Mac 端 Bot 页管理名单，设备每分钟自动同步</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">Mac 端管理名单</span><div class="d-figs"><figure><div class="ph"><img src="img/app/Bot.png" alt="" loading="lazy"></div><figcaption>Bot 页<small>选择哪些 bot 同步到设备、排序</small></figcaption></figure></div></div></div></div></template>
 <template id="d-mx-mcu"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/esp32p4_chip.png" alt="芯片" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/esp32p4_chip.png" aria-label="芯片"><img src="img/parts/cut/esp32p4_chip.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/parts/cut/ws_p4_4c_back.png" aria-label="主板"><img src="img/parts/cut/ws_p4_4c_back.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">主控 · Ultra&nbsp;Bot&nbsp;Max</span><h3>乐鑫 ESP32-P4</h3><p class="dlg-lead">Ultra&nbsp;Bot&nbsp;Max 的大脑。和 Ultra&nbsp;Bot 跑同一套固件，算力和内存更大，带得动 720×720 大屏的表情与界面。</p><dl><dt>处理器</dt><dd>双核 RISC-V，400&nbsp;MHz</dd><dt>内存</dt><dd>32MB PSRAM，32MB Flash</dd><dt>无线</dt><dd>芯片本身不带，由 ESP32-C6 负责</dd><dt>图形</dt><dd>PPA 2D 加速，界面合成用</dd><dt>负责</dt><dd>唤醒词识别 · 双麦音频处理 · 表情与界面 · 与 Mac 通信</dd><dt>本地 AI</dt><dd>ESP-SR：唤醒词 + 回声消除 / 降噪，在芯片上实时运行</dd></dl></div></div></template>
 <template id="d-mx-board"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/ws_p4_4c_back.png" alt="背面" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/ws_p4_4c_back.png" aria-label="背面"><img src="img/parts/cut/ws_p4_4c_back.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/parts/cut/ws_p4_4c.png" aria-label="正面"><img src="img/parts/cut/ws_p4_4c.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/parts/cut/ws_p4_4c_withspk.png" aria-label="装上扬声器"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">主板 · Ultra&nbsp;Bot&nbsp;Max</span><h3>微雪 ESP32-P4 4 英寸圆屏板</h3><p class="dlg-lead">屏幕、主控、无线、音频集成在一块圆形板上，不用改板、不用焊接。</p><dl><dt>型号</dt><dd>Waveshare ESP32-P4-WIFI6-Touch-LCD-4C</dd><dt>外径</dt><dd>126&nbsp;mm，显示区 101.5&nbsp;mm</dd><dt>接口</dt><dd>USB-C、40 针排座、MIPI 摄像头座、TF 卡槽</dd><dt>按键</dt><dd>两个外接按键接 40 针排座</dd><dt>采购</dt><dd>微雪现货，可单独采购</dd></dl></div></div></template>
 <template id="d-mx-c6"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/esp32c6_chip.png" alt="芯片" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/esp32c6_chip.png" aria-label="芯片"><img src="img/parts/cut/esp32c6_chip.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">无线 · Ultra&nbsp;Bot&nbsp;Max</span><h3>乐鑫 ESP32-C6</h3><p class="dlg-lead">专门负责联网的协处理器。主控通过它连上 Wi-Fi，再和 Mac 通信。</p><dl><dt>无线</dt><dd>Wi-Fi&nbsp;6（2.4&nbsp;GHz）、蓝牙 5</dd><dt>连接主控</dt><dd>SDIO，esp_hosted 协议</dd><dt>采购</dt><dd>乐鑫通用芯片，可单独采购</dd></dl></div></div></template>
-<template id="d-mx-audio"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/ws_p4_4c_withspk.png" alt="整体" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/ws_p4_4c_withspk.png" aria-label="整体"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/parts/cut/ws_p4_4c_audio.jpg" aria-label="双麦位置"><img src="img/parts/cut/ws_p4_4c_audio.jpg" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">音频 · Ultra&nbsp;Bot&nbsp;Max</span><h3>ES7210 双麦 + ES8311</h3><p class="dlg-lead">比 Ultra&nbsp;Bot 多一个麦克风，收音更稳；扬声器回放信号单独采回来做回声消除，首席说话时也能直接打断。</p><dl><dt>收音</dt><dd>ES7210，两个麦克风 + 一路回采</dd><dt>播放</dt><dd>ES8311 编解码 + 功放</dd><dt>处理</dt><dd>回声消除、降噪在设备上完成</dd><dt>进声</dt><dd>球壳两侧各一组进声槽</dd></dl></div></div></template>
+<template id="d-mx-audio"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/ws_p4_4c_withspk.png" alt="整体" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/ws_p4_4c_withspk.png" aria-label="整体"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/parts/cut/ws_p4_4c_audio.jpg" aria-label="双麦位置"><img src="img/parts/cut/ws_p4_4c_audio.jpg" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">音频 · Ultra&nbsp;Bot&nbsp;Max</span><h3>ES7210 双麦 + ES8311</h3><p class="dlg-lead">比 Ultra&nbsp;Bot 多一个麦克风，收音更稳；扬声器回放信号单独采回来做回声消除，AI说话时也能直接打断。</p><dl><dt>收音</dt><dd>ES7210，两个麦克风 + 一路回采</dd><dt>播放</dt><dd>ES8311 编解码 + 功放</dd><dt>处理</dt><dd>回声消除、降噪在设备上完成</dd><dt>进声</dt><dd>球壳两侧各一组进声槽</dd></dl></div></div></template>
 <template id="d-mx-spk"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/ws_p4_4c_speaker.png" alt="扬声器" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/ws_p4_4c_speaker.png" aria-label="扬声器"><img src="img/parts/cut/ws_p4_4c_speaker.png" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/parts/cut/ws_p4_4c_withspk.png" aria-label="装在主板上"><img src="img/parts/cut/ws_p4_4c_withspk.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">扬声器 · Ultra&nbsp;Bot&nbsp;Max</span><h3>随板配套箱体扬声器</h3><p class="dlg-lead">比 Ultra&nbsp;Bot 的 1&nbsp;W 小喇叭大得多，带被动盆，低音更足。</p><dl><dt>尺寸</dt><dd>99 × 44 × 21&nbsp;mm</dd><dt>结构</dt><dd>主喇叭 + 被动盆，双腔箱体</dd><dt>安装</dt><dd>球壳后半里单独的托槽，离麦克风远</dd><dt>出声</dt><dd>球壳背面横槽</dd></dl></div></div></template>
 <template id="d-mx-key"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/parts/cut/key_module.png" alt="按键模块" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/parts/cut/key_module.png" aria-label="按键模块"><img src="img/parts/cut/key_module.png" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">按键 · Ultra&nbsp;Bot&nbsp;Max</span><h3>两个外接按键模块</h3><p class="dlg-lead">主板只有一个 BOOT 键，所以外接两个按键，功能和 Ultra&nbsp;Bot 的左右键一样。</p><dl><dt>型号</dt><dd>HS-KEY1L，33.6 × 23&nbsp;mm</dd><dt>接线</dt><dd>左键 GPIO20、右键 GPIO21，3.3&nbsp;V</dd><dt>位置</dt><dd>球壳背面上方并排</dd><dt>图片</dt><dd>我们的模型渲染，非厂商图</dd></dl></div></div></template>
 <template id="d-max"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/render/max/front.webp" alt="正面" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/render/max/front.webp" aria-label="正面"><img src="img/render/max/front.webp" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/render/max/side.webp" aria-label="侧面"><img src="img/render/max/side.webp" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/render/max/back.webp" aria-label="背面"><img src="img/render/max/back.webp" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">大尺寸</span><h3>Ultra&nbsp;Bot&nbsp;Max</h3><p class="dlg-lead">同一套软件装进 4 英寸大屏。屏幕上仰 20°，球底切平，直接立在桌上，不用底座。</p><dl><dt>尺寸</dt><dd>球形，直径 160&nbsp;mm，高 145&nbsp;mm</dd><dt>屏幕</dt><dd>4 英寸圆形 LCD，720×720，电容触摸；表情与界面按 720×720 重绘</dd><dt>收音</dt><dd>双麦克风，球壳两侧进声槽</dd><dt>扬声器</dt><dd>外接箱体扬声器，背面横槽出声</dd><dt>按键</dt><dd>背面上方两个</dd><dt>外壳</dt><dd>前后两半，旋转卡口，拧 20° 锁紧、反拧打开；3D 打印</dd><dt>供电</dt><dd>USB-C，线从背面下方引出</dd></dl></div></div></template>
-<template id="d-turn"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/render/ballbot.webp" alt="整机" loading="lazy"><div class="g-ths"><button class="g-th sq on" data-src="img/render/ballbot.webp" aria-label="整机"><img src="img/render/ballbot.webp" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/render/ballbot/side.webp" aria-label="侧面"><img src="img/render/ballbot/side.webp" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/render/ballbot/back.webp" aria-label="背面"><img src="img/render/ballbot/back.webp" alt="" loading="lazy"></button><button class="g-th sq" data-src="img/render/ballbot/explode.webp" aria-label="爆炸图"><img src="img/render/ballbot/explode.webp" alt="" loading="lazy"></button></div></div><div class="dlg-txt"><span class="k">开发中</span><h3>转头</h3><p class="dlg-lead">设备装进球形头部，舵机藏在头里，由底座驱动。唤醒、聆听、思考时头部各有动作；说话时随音量左右摆动，说完回正。</p><dl><dt>摆动</dt><dd>说话时跟音量最大 ±18°；机械上限 ±20°</dd><dt>驱动</dt><dd>MG90S 舵机 + 舵机驱动板，6V 供电</dd><dt>联动</dt><dd>设备通过 Wi-Fi 把动作发给底座，不用接线</dd><dt>已完成</dt><dd>结构设计；整机组装；真实通话<span class="nw">实测（12-02）</span></dd><dt>待完成</dt><dd>设备与底座免路由器直连；底座电路盒；走线口</dd><dt>控制</dt><dd>每 20&nbsp;ms 平滑一次，限速 180&nbsp;°/s，不甩不响</dd><dt>通信</dt><dd>Wi-Fi + ESP-NOW 双通道，没有路由器也能直连</dd><dt>校准</dt><dd>正中角度存在底座里，断电不丢</dd><dt>静音</dt><dd>停住半秒自动断开舵机信号，不嗡嗡响</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">动作跟着状态走（真机实测）</span><!--viz:turn--><figure class="viz viz-turn"><div class="viz-sc" style="--mw:520px"><svg viewBox="0 0 640 250" role="img" aria-label="一通电话里头部角度随时间变化：叫醒甩到 +16°，聆听停在 −12°，思考转到 +15°，说话时在 ±18° 内摆动，最后回正"><rect class="band" x="63.4" y="12" width="35.2" height="202"/><text class="lb" x="81" y="28" text-anchor="middle">叫醒</text><text class="sm" x="81" y="42" text-anchor="middle">+16°</text><text class="lb" x="157.2" y="28" text-anchor="middle">聆听</text><text class="sm" x="157.2" y="42" text-anchor="middle">−12°</text><rect class="band" x="215.8" y="12" width="128.9" height="202"/><text class="lb" x="280.3" y="28" text-anchor="middle">思考</text><text class="sm" x="280.3" y="42" text-anchor="middle">→ +15°</text><text class="lb" x="461.9" y="28" text-anchor="middle">说话</text><text class="sm" x="461.9" y="42" text-anchor="middle">≤ ±18°</text><rect class="band" x="579.1" y="12" width="46.9" height="202"/><text class="lb" x="602.6" y="28" text-anchor="middle">待机</text><text class="sm" x="602.6" y="42" text-anchor="middle">0°</text><line class="lim" x1="40" x2="626" y1="200" y2="200"/><text class="tk" x="34" y="204" text-anchor="end">−20°</text><line class="grid" x1="40" x2="626" y1="165" y2="165"/><text class="tk" x="34" y="169" text-anchor="end">−10°</text><line class="ax" x1="40" x2="626" y1="130" y2="130"/><text class="tk" x="34" y="134" text-anchor="end">0°</text><line class="grid" x1="40" x2="626" y1="95" y2="95"/><text class="tk" x="34" y="99" text-anchor="end">+10°</text><line class="lim" x1="40" x2="626" y1="60" y2="60"/><text class="tk" x="34" y="64" text-anchor="end">+20°</text><text class="lim-t" x="44" y="55">机械上限 ±20°</text><text class="tk" x="40" y="232" text-anchor="middle">0 秒</text><text class="tk" x="157.2" y="232" text-anchor="middle">2 秒</text><text class="tk" x="274.4" y="232" text-anchor="middle">4 秒</text><text class="tk" x="391.6" y="232" text-anchor="middle">6 秒</text><text class="tk" x="508.8" y="232" text-anchor="middle">8 秒</text><text class="tk" x="626" y="232" text-anchor="middle">10 秒</text><path class="dl curve" pathLength="1" d="M40 130 L41.2 130 L42.3 130 L43.5 130 L44.7 130 L45.9 130 L47 130 L48.2 130 L49.4 130 L50.5 130 L51.7 130 L52.9 130 L54.1 130 L55.2 130 L56.4 130 L57.6 130 L58.8 130 L59.9 130 L61.1 130 L62.3 130 L63.4 117.4 L64.6 104.8 L65.8 92.2 L67 79.6 L68.1 74 L69.3 74 L70.5 74 L71.6 74 L72.8 74 L74 74 L75.2 74 L76.3 74 L77.5 74 L78.7 86.6 L79.8 99.2 L81 111.8 L82.2 124.4 L83.4 130 L84.5 130 L85.7 130 L86.9 130 L88.1 130 L89.2 130 L90.4 130 L91.6 130 L92.7 130 L93.9 130 L95.1 130 L96.3 130 L97.4 130 L98.6 142.6 L99.8 155.2 L100.9 167.8 L102.1 172 L103.3 172 L104.5 172 L105.6 172 L106.8 172 L108 172 L109.1 172 L110.3 172 L111.5 172 L112.7 172 L113.8 172 L115 172 L116.2 172 L117.4 172 L118.5 172 L119.7 172 L120.9 172 L122 172 L123.2 172 L124.4 172 L125.6 172 L126.7 172 L127.9 172 L129.1 172 L130.2 172 L131.4 172 L132.6 172 L133.8 172 L134.9 172 L136.1 172 L137.3 172 L138.4 172 L139.6 172 L140.8 172 L142 172 L143.1 172 L144.3 172 L145.5 172 L146.7 172 L147.8 172 L149 172 L150.2 172 L151.3 172 L152.5 172 L153.7 172 L154.9 172 L156 172 L157.2 172 L158.4 172 L159.5 172 L160.7 172 L161.9 172 L163.1 172 L164.2 172 L165.4 172 L166.6 172 L167.7 172 L168.9 172 L170.1 172 L171.3 172 L172.4 172 L173.6 172 L174.8 172 L176 172 L177.1 172 L178.3 172 L179.5 172 L180.6 172 L181.8 172 L183 172 L184.2 172 L185.3 172 L186.5 172 L187.7 172 L188.8 172 L190 172 L191.2 172 L192.4 172 L193.5 172 L194.7 172 L195.9 172 L197 172 L198.2 172 L199.4 172 L200.6 172 L201.7 172 L202.9 172 L204.1 172 L205.3 172 L206.4 172 L207.6 172 L208.8 172 L209.9 172 L211.1 172 L212.3 172 L213.5 172 L214.6 172 L215.8 172 L217 172 L218.1 171.8 L219.3 171.6 L220.5 171.3 L221.7 171 L222.8 170.5 L224 170 L225.2 169.4 L226.3 168.7 L227.5 167.9 L228.7 167.1 L229.9 166.2 L231 165.2 L232.2 164.1 L233.4 163 L234.6 161.8 L235.7 160.5 L236.9 159.2 L238.1 157.8 L239.2 156.4 L240.4 154.9 L241.6 153.3 L242.8 151.7 L243.9 150.1 L245.1 148.4 L246.3 146.6 L247.4 144.9 L248.6 143.1 L249.8 141.2 L251 139.4 L252.1 137.5 L253.3 135.5 L254.5 133.6 L255.6 131.7 L256.8 129.7 L258 127.7 L259.2 125.7 L260.3 123.8 L261.5 121.8 L262.7 119.8 L263.9 117.8 L265 115.9 L266.2 114 L267.4 112 L268.5 110.1 L269.7 108.3 L270.9 106.4 L272.1 104.6 L273.2 102.9 L274.4 101.1 L275.6 99.4 L276.7 97.8 L277.9 96.2 L279.1 94.6 L280.3 93.1 L281.4 91.7 L282.6 90.3 L283.8 89 L284.9 87.7 L286.1 86.5 L287.3 85.4 L288.5 84.3 L289.6 83.3 L290.8 82.4 L292 81.6 L293.2 80.8 L294.3 80.1 L295.5 79.5 L296.7 79 L297.8 78.5 L299 78.2 L300.2 77.9 L301.4 77.7 L302.5 77.5 L303.7 77.5 L304.9 77.5 L306 77.5 L307.2 77.5 L308.4 77.5 L309.6 77.5 L310.7 77.5 L311.9 77.5 L313.1 77.5 L314.2 77.5 L315.4 77.5 L316.6 77.5 L317.8 77.5 L318.9 77.5 L320.1 77.5 L321.3 77.5 L322.5 77.5 L323.6 77.5 L324.8 77.5 L326 77.5 L327.1 77.5 L328.3 77.5 L329.5 77.5 L330.7 77.5 L331.8 77.5 L333 77.5 L334.2 77.5 L335.3 77.5 L336.5 77.5 L337.7 77.5 L338.9 77.5 L340 77.5 L341.2 77.5 L342.4 77.5 L343.5 77.5 L344.7 77.5 L345.9 77.3 L347.1 77.7 L348.2 78.6 L349.4 80.2 L350.6 82.3 L351.8 85.1 L352.9 88.5 L354.1 92.4 L355.3 96.8 L356.4 101.8 L357.6 107.1 L358.8 112.9 L360 119 L361.1 125.4 L362.3 131.9 L363.5 138.6 L364.6 145.2 L365.8 151.7 L367 158.1 L368.2 164.1 L369.3 169.8 L370.5 175 L371.7 179.7 L372.8 183.8 L374 187.1 L375.2 189.8 L376.4 191.7 L377.5 192.7 L378.7 193 L379.9 192.4 L381.1 191.7 L382.2 190.1 L383.4 187.8 L384.6 184.8 L385.7 181.1 L386.9 176.8 L388.1 172 L389.3 166.7 L390.4 161.1 L391.6 155.2 L392.8 149.1 L393.9 142.9 L395.1 136.8 L396.3 130.7 L397.5 124.8 L398.6 119.2 L399.8 114 L401 109.1 L402.1 104.6 L403.3 100.7 L404.5 97.3 L405.7 94.4 L406.8 92.1 L408 90.4 L409.2 89.2 L410.4 88.5 L411.5 88.4 L412.7 88.8 L413.9 89.7 L415 91 L416.2 92.7 L417.4 94.7 L418.6 97.1 L419.7 99.8 L420.9 102.6 L422.1 104.4 L423.2 106.6 L424.4 109.3 L425.6 112.3 L426.8 115.7 L427.9 119.4 L429.1 123.4 L430.3 127.7 L431.4 132.1 L432.6 136.7 L433.8 141.3 L435 145.9 L436.1 150.5 L437.3 155 L438.5 159.3 L439.7 163.4 L440.8 167.3 L442 170.7 L443.2 173.8 L444.3 176.4 L445.5 178.6 L446.7 180.2 L447.9 181.2 L449 181.7 L450.2 181.5 L451.4 180.7 L452.5 179.3 L453.7 177.2 L454.9 174.5 L456.1 171.3 L457.2 167.4 L458.4 163.1 L459.6 158.3 L460.7 153.1 L461.9 147.5 L463.1 141.7 L464.3 135.7 L465.4 129.6 L466.6 123.6 L467.8 117.6 L469 111.7 L470.1 106.2 L471.3 101 L472.5 96.2 L473.6 91.9 L474.8 88.1 L476 85 L477.2 82.5 L478.3 80.7 L479.5 79.6 L480.7 79.1 L481.8 79.4 L483 80.3 L484.2 81.8 L485.4 83.9 L486.5 86.5 L487.7 89.6 L488.9 93 L490 96.7 L491.2 100.7 L492.4 104.8 L493.6 109 L494.7 113.2 L495.9 117.4 L497.1 121.4 L498.3 124.8 L499.4 128.6 L500.6 132.7 L501.8 137 L502.9 141.5 L504.1 146.1 L505.3 150.8 L506.5 155.4 L507.6 159.9 L508.8 164.2 L510 168.3 L511.1 171.9 L512.3 175.1 L513.5 177.9 L514.7 180 L515.8 181.6 L517 182.5 L518.2 182.8 L519.3 182.4 L520.5 181.3 L521.7 179.5 L522.9 177.1 L524 174 L525.2 170.4 L526.4 166.3 L527.6 161.7 L528.7 156.7 L529.9 151.4 L531.1 145.9 L532.2 140.2 L533.4 134.4 L534.6 128.6 L535.8 122.9 L536.9 117.4 L538.1 112 L539.3 106.9 L540.4 102.2 L541.6 97.9 L542.8 94 L544 90.6 L545.1 87.8 L546.3 85.4 L547.5 83.7 L548.6 82.5 L549.8 81.9 L551 81.9 L552.2 82.4 L553.3 83.5 L554.5 85.1 L555.7 87.2 L556.9 89.8 L558 92.8 L559.2 96.2 L560.4 99.8 L561.5 103.7 L562.7 109.3 L563.9 114.5 L565.1 119.2 L566.2 123.3 L567.4 126.7 L568.6 129.6 L569.7 131.8 L570.9 133.3 L572.1 134.2 L573.3 134.6 L574.4 134.7 L575.6 134.3 L576.8 133.3 L577.9 131.9 L579.1 130 L580.3 130 L581.5 130 L582.6 130 L583.8 130 L585 130 L586.2 130 L587.3 130 L588.5 130 L589.7 130 L590.8 130 L592 130 L593.2 130 L594.4 130 L595.5 130 L596.7 130 L597.9 130 L599 130 L600.2 130 L601.4 130 L602.6 130 L603.7 130 L604.9 130 L606.1 130 L607.2 130 L608.4 130 L609.6 130 L610.8 130 L611.9 130 L613.1 130 L614.3 130 L615.5 130 L616.6 130 L617.8 130 L619 130 L620.1 130 L621.3 130 L622.5 130 L623.7 130 L624.8 130 L626 130"/></svg></div><figcaption>按固件控制参数模拟：每 20&nbsp;ms 一步、限速 180&nbsp;°/s；说话段的摆幅实际跟随播放音量，此处为示意。</figcaption></figure><!--/viz:turn--></div><div class="d-sec"><span class="k">结构</span><div class="d-figs"><figure><div class="ph"><img src="img/render/ballbot/principle.webp" alt="" loading="lazy"></div><figcaption>原理<small>舵机在底座，转盘带着球转</small></figcaption></figure><figure><div class="ph"><img src="img/render/ballbot/swing_top.webp" alt="" loading="lazy"></div><figcaption>摆角<small>俯视：机械上限 ±20°</small></figcaption></figure></div></div></div></div></template>
-<template id="d-say-remind"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">周四 17:42</div><div class="msg sys">按下左键 · 接通</div><div class="msg me">「明天上午十点提醒我开会，跟设计那边对一下首页改版。」</div><div class="msg ai"><b>首席</b>好，明天上午十点，和设计对首页改版。要不要提前十分钟再叫你一次？</div><div class="msg me">「要。」</div><div class="msg sys">后台 · 提醒事项新建 2 条：9:50、10:00</div><div class="msg ai"><b>首席</b>设好了，九点五十和十点各提醒一次。</div></div></div><div class="dlg-txt"><span class="k">任务 · 提醒</span><h3>「明天上午十点提醒我开会」</h3><p class="dlg-lead"></p><dl><dt>用到</dt><dd>后台 → Mac「提醒事项」</dd><dt>用时</dt><dd>说完到设好约 6 秒</dd><dt>到点</dt><dd>Mac 和 iPhone 同时提醒（iCloud 同步）</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">这一句话背后</span><ol class="d-steps"><li><b>听懂</b>时间：明天 10:00；事项：对首页改版</li><li><b>追问</b>要不要提前提醒</li><li><b>执行</b>后台新建 2 条提醒</li><li><b>确认</b>念一遍设好的时间</li></ol></div></div></div></template>
-<template id="d-say-search"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">周五 21:05</div><div class="msg me">「下周要去深圳出差，查一下那边的天气。」</div><div class="msg ai"><b>首席</b>我查一下，好了告诉你。</div><div class="msg me">「顺便问下，深圳机场到南山大概多久？」</div><div class="msg ai"><b>首席</b>不堵车四十分钟左右，晚高峰要一个小时以上。</div><div class="msg sys">后台 · 查询深圳 12-08 至 12-14 天气</div><div class="msg ai"><b>首席</b>天气查到了：下周深圳以多云为主，周二、周三有雷阵雨，最高 27 度，最低 19 度。周二周三出门记得带伞。</div></div></div><div class="dlg-txt"><span class="k">任务 · 查资料</span><h3>「查一下下周深圳的天气」</h3><p class="dlg-lead"></p><dl><dt>用到</dt><dd>后台 → 联网查询</dd><dt>用时</dt><dd>约 20 秒回报</dd><dt>等的时候</dt><dd>照常聊别的，查好了首席直接插进来说</dd><dt>来源</dt><dd>联网检索，按出差日期取 7 天预报</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">这一句话背后</span><ol class="d-steps"><li><b>听懂</b>地点：深圳；时间：下周</li><li><b>交办</b>后台联网查询</li><li><b>并行</b>你接着问别的</li><li><b>回报</b>查好主动插进来说</li></ol></div></div></div></template>
-<template id="d-say-open"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">周三 09:16</div><div class="msg me">「把昨天那份方案打开。」</div><div class="msg ai"><b>首席</b>昨天你改过两份：《Q1 推广方案》和《首页改版方案》，打开哪一份？</div><div class="msg me">「首页那份。」</div><div class="msg sys">后台 · 在 Mac 上用 Keynote 打开《首页改版方案》</div><div class="msg ai"><b>首席</b>已经在 Mac 上打开了，《首页改版方案》，共 18 页。</div></div></div><div class="dlg-txt"><span class="k">任务 · 打开应用</span><h3>「打开昨天写的那份方案」</h3><p class="dlg-lead"></p><dl><dt>用到</dt><dd>后台 → 操作 Mac：找文件、打开应用</dd><dt>用时</dt><dd>约 8 秒</dd><dt>拿不准时</dt><dd>先问清楚是哪一份，不乱开</dd><dt>定位</dt><dd>按「昨天改过」在最近文件里筛选</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">这一句话背后</span><ol class="d-steps"><li><b>听懂</b>「昨天那份方案」</li><li><b>查找</b>最近修改的文件里有两份</li><li><b>确认</b>问清是哪一份</li><li><b>打开</b>用对应应用打开并报页数</li></ol></div></div></div></template>
-<template id="d-say-msg"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">周一 11:30</div><div class="msg me">「跟团队说一下，下午的会改到三点。」</div><div class="msg ai"><b>首席</b>发到哪个群？「产品组」还是「设计对接」？</div><div class="msg me">「产品组。」</div><div class="msg ai"><b>首席</b>我会在产品组发：「今天下午的会改到三点，会议室不变。」确认发送吗？</div><div class="msg me">「发吧。」</div><div class="msg sys">后台 · 产品组 · 消息已发送</div><div class="msg ai"><b>首席</b>发好了。</div></div></div><div class="dlg-txt"><span class="k">任务 · 发消息</span><h3>「跟团队说会议改到三点」</h3><p class="dlg-lead"></p><dl><dt>用到</dt><dd>后台 → 已连接的聊天应用</dd><dt>对外发送</dt><dd>先把原话念给你听，你说「发」才发</dd><dt>用时</dt><dd>确认后约 5 秒</dd><dt>原话确认</dt><dd>发送前逐字念出，改一个字也可以</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">这一句话背后</span><ol class="d-steps"><li><b>听懂</b>内容：会议改到三点</li><li><b>确认对象</b>问清发哪个群</li><li><b>确认原话</b>念出要发的内容</li><li><b>发送</b>你说「发」才发出</li></ol></div></div></div></template>
-<template id="d-say-progress"><div class="dlg-in wide"><div class="dlg-media"><div class="chat"><div class="msg sys">周二 15:48</div><div class="msg me">「上午交代的事做到哪了？」</div><div class="msg ai"><b>首席</b>一共三件。竞品资料整理好了，在桌面「竞品」文件夹；周报草稿写了一半，还差数据部分；给客户的报价单在等你确认价格。</div><div class="msg me">「周报的数据你先补上。」</div><div class="msg ai"><b>首席</b>好，补好了告诉你。</div><div class="msg sys">后台 · 读取看板数据，补全周报第 3 节</div><div class="msg ai"><b>首席</b>周报补好了，本周新增用户和转化率都填进去了，放在同一个文件里。</div></div></div><div class="dlg-txt"><span class="k">任务 · 查进度</span><h3>「上次交代的事做到哪了」</h3><p class="dlg-lead"></p><dl><dt>用到</dt><dd>后台 → 看板 + 文档</dd><dt>记得住</dt><dd>上午交代过什么，下午问也知道</dd><dt>挂断了也不丢</dt><dd>没说完就挂断的结果，下次接通先告诉你</dd><dt>数据来源</dt><dd>看板任务状态 + 文件实际内容</dd></dl></div><div class="dlg-more"><div class="d-sec"><span class="k">这一句话背后</span><ol class="d-steps"><li><b>汇总</b>读取上午交办的 3 件事</li><li><b>逐件报告</b>完成 / 进行中 / 等你确认</li><li><b>追加</b>「把数据补上」</li><li><b>回报</b>补好后主动告诉你</li></ol></div></div></div></template>
+<template id="d-mx-xvf"><div class="dlg-in"><div class="dlg-media"><img class="g-main" src="img/bom/XVF3800.jpg" alt="reSpeaker XVF3800" loading="lazy"></div><div class="dlg-txt"><span class="k">可选 · Ultra&nbsp;Bot&nbsp;Max</span><h3>reSpeaker XVF3800 四麦阵列</h3><p class="dlg-lead">四个麦克风加 XMOS XVF3800 语音芯片，自带回声消除和降噪。插上就是一块 USB 声卡，不用焊接。</p><dl><dt>型号</dt><dd>Seeed reSpeaker XVF3800 USB 4-Mic Array（不带 XIAO 的版本）</dd><dt>接法</dt><dd>USB 线插开发板的 USB-A 口；扬声器插它的喇叭口</dd><dt>固件</dt><dd>用出厂 USB 固件，不用改</dd><dt>安装</dt><dd>Ø100 圆板，平放在球底，麦克风孔朝下</dd><dt>好处</dt><dd>收音距离更远，AI 说话时插话更容易被听到</dd></dl></div></div></template>
 <script>
 const tabs=[...document.querySelectorAll('#tabs button')];
 function show(id){
@@ -1448,7 +1327,7 @@ show(location.hash.slice(1));
   }).observe(win);
   function stopSwap(){clearInterval(timer);cancelAnimationFrame(raf);raf=0;onDone=null;win.classList.remove('keep')}
   // 设置里「模型」这一行循环换（示意）
-  const mv=sw.querySelector('.mv'), MODELS=['Grok','Seed','GPT','DeepSeek','Kimi'];
+  const mv=sw.querySelector('.mv'), MODELS=['Seed','Grok'];
   let mi=0, mtimer=0;
   function startModel(){
     clearInterval(mtimer); mi=0; mv.textContent=MODELS[0]; mv.classList.remove('out');
@@ -1560,7 +1439,7 @@ show(location.hash.slice(1));
   new ResizeObserver(()=>measure()).observe(document.body);
   measure();
 })();
-// 两种尺寸：往下滑时两台从侧面转向正面（70°，36 帧，渲染脚本 my-stopwatch/shell/v2-卡口/render/turn.sh）；减少动效时停在最后一帧
+// 两种尺寸：往下滑时两台从侧面转向正面（70°，36 帧）；减少动效时停在最后一帧
 (function(){
   const box=document.querySelector('.sizes'); if(!box) return;
   const ims=[...box.querySelectorAll('img[data-turn]')], F=36;
