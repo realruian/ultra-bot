@@ -47,7 +47,8 @@
 
 - 固件基于 [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32)（MIT）
 - 服务器基于 [xinnan-tech/xiaozhi-esp32-server](https://github.com/xinnan-tech/xiaozhi-esp32-server)（MIT）
-- 表情动画移植自 [jeremy-prt/bloub](https://github.com/jeremy-prt/bloub)（MIT）
+- Grok Bot 表情数据由 [RongleCat/grok-bot-avatar-engine](https://github.com/RongleCat/grok-bot-avatar-engine)（MIT，提取自 Grok Bot 客户端）导出，造型归原作者
+- 备用表情移植自 [jeremy-prt/bloub](https://github.com/jeremy-prt/bloub)（MIT）
 - 字体：Sora、Space Grotesk、Space Mono（SIL OFL），Material Symbols（Apache 2.0）
 
 本仓库以 [MIT](LICENSE) 发布。零件图片来自各厂商官网，版权归原厂。

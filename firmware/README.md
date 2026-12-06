@@ -62,7 +62,23 @@ python -m esptool --chip esp32p4 -p /dev/cu.usbmodemXXXX write-flash 0x1400000 f
 
 ## 5. 表情
 
-固件自带一套表情动画（`bloub_*`，移植自 [jeremy-prt/bloub](https://github.com/jeremy-prt/bloub)，MIT），不用另外烧数据。
+固件里有两套表情，开机自动选：
+
+| 表情 | 来源 | 怎么用 |
+|---|---|---|
+| Grok Bot 表情（默认） | 数据 `gbface.bin` 由 [RongleCat/grok-bot-avatar-engine](https://github.com/RongleCat/grok-bot-avatar-engine)（MIT）导出，那个项目是从 Grok Bot 客户端提取的头像引擎；表情造型归原作者 | 把 `gbface.bin` 烧到表情分区（见下） |
+| bloub（备用） | 移植自 [jeremy-prt/bloub](https://github.com/jeremy-prt/bloub)（MIT），编译进固件 | 没烧 `gbface.bin` 时自动用它 |
+
+```bash
+# Ultra Bot Max
+python -m esptool --chip esp32p4 -p /dev/cu.usbmodemXXXX write-flash 0x1000000 gbface.bin
+# Ultra Bot
+python -m esptool --chip esp32s3 -p /dev/cu.usbmodemXXXX write-flash 0x410000 gbface.bin
+```
+
+Mac App 编译时如果 `firmware/gbface.bin` 在，也会带上它，在 App 里画同样的表情。
+
+自己重新导出：克隆 grok-bot-avatar-engine，然后 `node gbface-export/export.mjs <克隆目录> gbface.bin`。脚本开头补了上游缺的 5 个函数，30 个状态都能导出。
 
 ## 找 Mac
 
