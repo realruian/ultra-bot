@@ -749,6 +749,7 @@ th .h-lg .lg{display:inline-block;vertical-align:-.18em;margin-right:8px}
 }
 .cmd{font:13px/1.6 var(--mono);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;overflow-x:auto;white-space:pre;margin:12px 0}
 code{font-family:var(--mono);font-size:.9em}
+figure.wiring{margin:20px 0 24px;overflow-x:auto}figure.wiring img{display:block;width:100%;min-width:640px;height:auto;border:1px solid var(--line);border-radius:var(--r)}
 ol.howto{list-style:none;counter-reset:hw;margin:0;padding:0}
 ol.howto>li{counter-increment:hw;position:relative;padding:32px 0 32px 64px;border-top:1px solid var(--line)}
 ol.howto>li::before{content:counter(hw);position:absolute;left:0;top:30px;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#f7f7f4;display:grid;place-items:center;font-size:16px}
@@ -1184,6 +1185,7 @@ ol.howto table{margin-top:12px}
     <li>
       <h3>接线（只有 Max 要做）</h3>
       <p>按键模块插座顺序是 S / V / G，用杜邦线接到开发板背面的 40 针排座：</p>
+      <figure class="wiring"><a href="img/wiring-max.svg" target="_blank"><img src="img/wiring-max.svg" alt="Ultra Bot Max 接线图：两个按键接 40 针排座，四麦阵列、扬声器和电源的连接" loading="lazy"></a></figure>
       <table>
         <thead><tr><th>按键模块</th><th>开发板</th></tr></thead>
         <tbody>

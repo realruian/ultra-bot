@@ -86,6 +86,8 @@ Mac App 编译时如果 `firmware/gbface.bin` 在，也会带上它，在 App �
 
 ## Max 接线
 
+![Ultra Bot Max 接线图](../img/wiring-max.svg)
+
 | 按键模块 | 开发板 40 针排座 |
 |---|---|
 | 左键 S | GPIO20 |
