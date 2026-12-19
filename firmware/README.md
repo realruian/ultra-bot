@@ -7,6 +7,12 @@
 | `ultra-bot-max.patch` | Ultra Bot Max（微雪 ESP32-P4-WIFI6-Touch-LCD-4C） | `main/boards/superbot/` |
 | `ultra-bot.patch` | Ultra Bot（M5Stack StopWatch） | `main/boards/m5stack/stopwatch/` |
 
+> **唤醒方式 / Voice wake**
+>
+> Ultra Bot 的补丁将 `kWakeWordOn` 固定为 `false`。编译参数只选择模型，无法打开语音唤醒。请轻点屏幕或短按左键。Max 支持 Alexa 唤醒。
+>
+> The Ultra Bot patch sets `kWakeWordOn` to `false`. Selecting a model at build time leaves voice wake disabled. Tap the screen or press the left button. Max supports Alexa wake-up.
+
 ## 1. 准备
 
 - 装 [ESP-IDF](https://docs.espressif.com/projects/esp-idf/)（我们用 v6.1）。
