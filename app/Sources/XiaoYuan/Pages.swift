@@ -83,6 +83,12 @@ struct OverviewPage: View {
             Color.clear.frame(maxWidth: .infinity).frame(height: 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { store.overviewWidth = $0 }
             hello(wide: wide, today: t).padding(.bottom, Space.xl + Space.s).enterIn(1)   // 问候从工具栏下面开始（66），和侧栏字标、其他页标题同一条线
+            if Onboarding.paused || !Onboarding.done || store.devices.isEmpty {
+                ResumeSetup().padding(.bottom, Lay.gap)
+            }
+            if !store.snap.pending.isEmpty {
+                DeviceRequests(setup: true).padding(.bottom, Lay.gap)
+            }
             Group {
                 let k = Self.kpiViews(t, y, bars: bars)
                 if wide {
@@ -617,6 +623,26 @@ struct SettingsPage: View {
                 secRow("Grok Bot", "保存后设备随即更新") { EmptyView() }
                 BotsList()
             }
+            if let audio = store.snap.recordAudio {
+                secRow("使用与隐私", "") { EmptyView() }
+                GroupCard {
+                    SettingRow(title: "允许语音操作电脑", desc: "控制 Mac 和发起 Codex 任务。关闭后，已开始的任务会继续执行。") {
+                        OpStatus(key: "toggle_codex")
+                        BlackSwitch(isOn: store.snap.controlEnabled, label: "允许语音操作电脑") {
+                            store.toggleOption("toggle_codex", on: $0)
+                        }.disabled(Ops.shared.busy("toggle_codex") || store.serverOk != true)
+                    }
+                    if store.snap.provider == "seed", let voiceprint = store.snap.voiceprint {
+                        VoiceprintRow(voiceprint: voiceprint)
+                    }
+                    SettingRow(title: "保存调试录音", desc: "将唤醒片段和 Grok 通话保存到本机。从下一通生效，关闭后保留已有文件。") {
+                        OpStatus(key: "toggle_audio")
+                        BlackSwitch(isOn: audio, label: "保存调试录音") {
+                            store.toggleOption("toggle_audio", on: $0)
+                        }.disabled(Ops.shared.busy("toggle_audio") || store.serverOk != true)
+                    }
+                }
+            }
             secRow("自动修复", "") { EmptyView() }
             let g = mon.fixDaily(src: "grok", days: bars), s = mon.fixDaily(src: "server", days: bars)
             let a = KpiCard(label: "Grok Bot 退出时自动重新打开", value: "\(g.reduce(0, +))", unit: "次", bars: bars,
@@ -716,9 +742,13 @@ private struct ModelCard: View {
         let busy = Ops.shared.busy("provider")
         let hover = store.hover == "model-\(key)"
         let m = Self.info[key] ?? Self.info["grokcall"]!
-        Button { if !on && !busy { store.setProvider(key) } } label: {
-            Tray(title: on ? "使用中" : "实时语音", 
-                 foot: (m.note, on ? (Text(Image(systemName: "checkmark")) + Text(" 当前模型")).foregroundColor(C.fg) : Text(busy ? "" : "改用"))) {
+        Button {
+            guard !on && !busy else { return }
+            if key == "grokcall" { Onboarding.prepareGrok() }
+            else { store.setProvider(key) }
+        } label: {
+            Tray(title: on ? "使用中" : "实时语音",
+                 foot: (m.note, on ? (Text(Image(systemName: "checkmark")) + Text(" 当前模型")).foregroundColor(C.fg) : Text(busy ? "" : key == "grokcall" ? "设置并切换" : "改用"))) {
                 VStack(alignment: .leading, spacing: 0) {
                     // 头像 = 设备主页上会看到的那个球：Seed 是蓝球（服务器 botList.SEED_COLOR），Grok Bot 是主 bot 的黑球
                     HStack(spacing: Space.s) {
@@ -1291,7 +1321,7 @@ struct EventsPage: View {
             }
             ForEach(days, id: \.key) { day, evs in
                 let bad = evs.filter(\.bad).count
-                Tray(title: dayTitle(day), 
+                Tray(title: dayTitle(day),
                      foot: ("\(evs.count) 条", bad == 0 ? Text("没有问题") : Text("\(bad)").foregroundColor(C.danger) + Text(" 个问题"))) {
                     EventList(events: evs.sorted { $0.ts > $1.ts }, compact: false, bare: true)
                 }
@@ -1430,6 +1460,10 @@ struct DevicePage: View {
             Color.clear.frame(maxWidth: .infinity).frame(height: 0)
                 .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { store.overviewWidth = $0 }
             PageHead(title: "设备", sub: "")
+            if !store.snap.pending.isEmpty || !store.snap.trusted.isEmpty {
+                SecHead(title: "设备授权")
+                DeviceRequests()
+            }
             if let d {
                 DeviceHero(dev: d, wide: wide).padding(.top, Space.xl + Space.s)
                 kpis(d, wide: wide).padding(.top, Lay.gap)
@@ -1447,7 +1481,7 @@ struct DevicePage: View {
                 FaceGallery(current: Face.state(of: d)).padding(.top, Lay.gap)
             } else {
                 // 一台设备都没有：只写一句，不画一整页「—」
-                EmptyNote(text: store.serverOk == true ? "无设备" : store.serverOk == false ? "服务器未运行" : "正在连接…").padding(.top, Space.xl + Space.s)
+                ResumeSetup().padding(.top, Space.xl + Space.s)
             }
         }
     }

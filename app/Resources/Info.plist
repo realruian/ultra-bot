@@ -2,44 +2,44 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- 沿用 GVB 的标识：系统权限按"标识 + 签名证书"认，这样之前给 GVB 的三个权限直接继承 -->
-	<key>CFBundleIdentifier</key>
-	<string>local.roundbot.gvb</string>
-	<key>CFBundleName</key>
-	<string>Jarvis</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
 	<string>Jarvis</string>
 	<key>CFBundleExecutable</key>
 	<string>XiaoYuan</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.roundbot.gvb</string>
+	<key>CFBundleName</key>
+	<string>Jarvis</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>1.2.1</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
-	<key>CFBundleDevelopmentRegion</key>
-	<string>zh-Hans</string>
-	<key>LSMinimumSystemVersion</key>
-	<string>26.0</string>
+	<string>4</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
-	<key>NSHighResolutionCapable</key>
-	<true/>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Jarvis 要截取 Grok Bot 通话的声音，转给 Jarvis 播放。</string>
+	<string>Jarvis 需要采集 Grok Bot 通话音频，让 Ultra Bot 播放对方的回复。</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Jarvis 读取日历，用来回答日程相关的问题。</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Jarvis 读取日历，用来回答日程相关的问题。</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Jarvis 需要在局域网中发现设备并传送通话音频。</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Jarvis 要往虚拟声卡 BlackHole 里放声音，系统把它算作麦克风。</string>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<!-- 窗口里打开本机网页后台 http://127.0.0.1:8003 -->
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-	</dict>
+	<string>使用 Grok Bot 通话时，Jarvis 通过虚拟麦克风 BlackHole 传送 Ultra Bot 收到的声音。</string>
 </dict>
 </plist>

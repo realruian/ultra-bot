@@ -30,7 +30,8 @@ struct Dev: Identifiable, Equatable {
 
     init(_ d: [String: Any]) {
         id = d["id"] as? String ?? ""
-        name = d["name"] as? String ?? "设备"
+        let label = d["name"] as? String ?? "设备"
+        name = label.lowercased() == "superbot" ? "Ultra Bot Max" : label
         kind = d["kind"] as? String ?? "round"
         faces = d["faces"] as? String ?? ""
         online = d["online"] as? Bool ?? false
@@ -48,6 +49,11 @@ struct Dev: Identifiable, Equatable {
 
 /// 服务器推来的一份状态（只取 App 用得上的）
 struct Snapshot {
+    var pending: [DevicePermission] = []
+    var trusted: [DevicePermission] = []
+    var controlEnabled = false
+    var recordAudio: Bool?
+    var voiceprint: SeedVoiceprint?
     var serverTime = ""
     var now: Double = Date().timeIntervalSince1970
     var devices: [Dev] = []
@@ -55,7 +61,6 @@ struct Snapshot {
     var speaker = ""                                  // Seed 现在用的音色 id（服务器 realtime.speaker）
     var speakers: [(id: String, name: String, desc: String)] = []   // 可选音色，按服务器 SPEAKERS 顺序（"vv（活泼女声）" 拆成名字和说明）
     var sessionsToday = 0
-    var lastUserChat: Double = 0                      // 最近一句「我说的」的时间（Seed 引导试通话：服务器听写到了 = 听到了）
     var chatMark = ""                                 // 服务器内存里最新一句对话的 id + 条数：变了 = 有新对话，对话记录页去重取
     var mem = Mem()
 
@@ -79,6 +84,12 @@ struct Snapshot {
 
     init() {}
     init(_ s: [String: Any]) {
+        let access = s["access"] as? [String: Any]
+        pending = (access?["pending"] as? [[String: Any]] ?? []).compactMap(DevicePermission.init)
+        trusted = (access?["trusted"] as? [[String: Any]] ?? []).compactMap(DevicePermission.init)
+        controlEnabled = s["codex_enabled"] as? Bool ?? true
+        recordAudio = s["record_audio"] as? Bool
+        voiceprint = SeedVoiceprint(s["voiceprint"] as? [String: Any])
         serverTime = s["server_time"] as? String ?? ""
         now = (s["now_ts"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970
         devices = ((s["devices"] as? [[String: Any]]) ?? []).map(Dev.init).filter { !$0.isTestDevice }
@@ -99,7 +110,6 @@ struct Snapshot {
         sessionsToday = (today["sessions"] as? NSNumber)?.intValue ?? 0
         let chats = (s["chat_logs"] as? [[String: Any]]) ?? []
         chatMark = "\(chats.last?["id"] ?? "")/\(chats.count)"
-        lastUserChat = chats.filter { $0["role"] as? String == "user" }.compactMap { ($0["ts"] as? NSNumber)?.doubleValue }.max() ?? 0
         if let m = s["memory"] as? [String: Any] {
             mem.loaded = true
             mem.botName = (m["bot_name"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "豆豆"
@@ -260,22 +270,23 @@ final class PanelStore {
     var botMainError: String? = nil
     var onboarding = false                // 主窗口现在显示引导页
     var onboardDecided = false            // 这次启动已经决定过要不要显示
-    var obSawCall = false                 // 引导页打开后接通过一次
-    var obMicOk: Bool? = nil              // 那一通 Grok Bot 用的麦克风是不是 BlackHole（nil = 还没读到）
-    var obAudioCapture = 2                // 系统录音权限：0 允许 / 1 拒绝 / 2 没问过（读不到也算 2）
-    // 向导（12-03 改成一步一屏）：第几步、清单步骤里走到第几行、停住没有，各步的完成动画
     var obStep = 0
-    var obActive = 0                      // 清单步骤（检查 Mac、权限）正在看第几行
-    var obRevealed = 0                    // 已经打勾的行数
-    var obStalled = false                 // 正在看的那行不满足，停在那等用户修
-    var obWatchFound = false
-    var obCallDone = false
-    var obTask: Task<Void, Never>? = nil
+    var obTarget: String?
+    var obTrial: TrialProgress = .ready
+    var obSawCall = false
+    var obGrokActive = false
+    var obMicOk: Bool?
+    var obAudioCapture = 2
+    var obFirewall: SetupCheck.Firewall = .unknown
+    var obLAN = false
+    var obGrokItems: [ObItem] = []
+    var obFromExtras = false
+    var obSwitching = false
+    var obHelp = false
+    var obPreview = false
     var obCallError: String? = nil        // 试通话没接通的原因（接线桥 error 事件）
     var obStepAt = Date()                 // 进当前这一步的时间（Seed 试通话只认这之后说的话）
-    var obCallAt: Date? = nil             // 什么时候接通的（读不到麦克风时 15 秒后放行）
-    var obWatchSlow = false               // 等手表超过 60 秒：显示排查提示
-    var obFirewallOk = true               // 防火墙没挡服务器（后台查，见 Onboarding.checkFirewall）
+
 
     // 日志
     var logLevel = "all"
@@ -503,6 +514,14 @@ final class PanelStore {
 
     private func apply(_ obj: [String: Any]) {
         snap = Snapshot(obj)
+        if onboarding, obStep == Onboarding.Step.call.rawValue, snap.provider == "grokcall",
+           let id = obTarget, snap.devices.contains(where: { $0.id == id && $0.online }) {
+            obGrokActive = true
+        }
+        if onboarding, obStep == Onboarding.Step.call.rawValue, snap.provider == "seed",
+           let id = obTarget, let lines = obj["chat_logs"] as? [[String: Any]] {
+            obTrial = max(obTrial, .seed(lines, device: id, since: obStepAt.timeIntervalSince1970))
+        }
         if let f = snapshotProvider { snap.provider = f }   // 只给 snapshot 命令用：画另一种模型下的对话设置
         syncPersona(snap.mem)
         serverOk = true
@@ -789,5 +808,25 @@ enum Fmt {
     static func when(_ ts: Double?, now: Double) -> String {
         guard let ts, ts > 0 else { return "—" }
         return "\(clock(ts))（\(ago(now - ts))）"
+    }
+}
+
+extension PanelStore {
+    /// 离屏截图只使用虚拟设备；不连接真实服务器、不写用户的设置进度。
+    func previewSetup(_ code: String) {
+        obPreview = true
+        obStep = Int(code.prefix(1)) ?? 0
+        serverOk = !code.contains("offline")
+        obLAN = serverOk == true
+        obHelp = code.hasSuffix("x")
+        if code == "2" { obGrokItems = Onboarding.grokItems }
+        if code == "1blocked" { obFirewall = .blocked }
+        let id = "02:00:00:00:00:07"
+        if code == "8pending", let p = DevicePermission(["id": "example", "device": id]) { snap.pending = [p] }
+        if obStep == 5 || code == "8ok" {
+            snap.devices = [Dev(["id": id, "name": "Ultra Bot Max", "checkin": Date().timeIntervalSince1970])]
+            obTarget = id
+        }
+        if code == "5ok" { obTrial = .replied }
     }
 }

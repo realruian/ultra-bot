@@ -23,16 +23,62 @@ enum ServerHost {
     /// 旧版 launchd 服务有没有装着（不管在不在跑）
     static var legacyLoaded: Bool { launchctl(["print", "gui/\(getuid())/\(legacyLabel)"]) == 0 }
 
+    static let legacyPlist = home.appending(path: "Library/LaunchAgents/\(legacyLabel).plist")
+    static var legacyInstalled: Bool {
+        guard let data = try? Data(contentsOf: legacyPlist),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              plist["Label"] as? String == legacyLabel,
+              let args = plist["ProgramArguments"] as? [String],
+              args == ["/bin/zsh", home.appending(path: "Library/Application Support/xiaozhi/run-server.sh").path]
+        else { return false }
+        return FileManager.default.isExecutableFile(atPath: args[1])
+    }
+
+    static var useLegacy: Bool { legacyLoaded || (legacyInstalled && !bundledInstalled) }
+
+    /// 未加载的本机服务与缺少安装文件是两回事。拒绝批准时交还系统设置处理。
+    static func diagnosis(conflict: Bool, warmingUp: Bool) -> ServiceRecovery {
+        if installError != nil && needsInstall { return .install }
+        let loaded = legacyLoaded
+        let legacy: ServiceRecovery.Job
+        if loaded || (legacyInstalled && !bundledInstalled) {
+            legacy = SMAppService.statusForLegacyPlist(at: legacyPlist) == .requiresApproval
+                ? .approval : (loaded ? .loaded : .inactive)
+        } else { legacy = .absent }
+        let bundled: ServiceRecovery.Job
+        if !bundledInstalled { bundled = .absent }
+        else {
+            switch agent.status {
+            case .enabled: bundled = .loaded
+            case .requiresApproval: bundled = .approval
+            default: bundled = .inactive
+            }
+        }
+        return .decide(moved: notInApplications, installing: installing, hasInstaller: embeddedServer != nil,
+                       legacy: legacy, bundled: bundled, disabled: UserDefaults.standard.bool(forKey: "server.userDisabled"),
+                       conflict: conflict, warmingUp: warmingUp)
+    }
+
+    static func startLegacy() throws {
+        guard legacyInstalled else { throw OpFailure(msg: "未找到本机服务器的启动文件。") }
+        guard SMAppService.statusForLegacyPlist(at: legacyPlist) != .requiresApproval else {
+            throw OpFailure(msg: "请在“登录项与扩展”中允许后台活动。")
+        }
+        if legacyLoaded { return }
+        let code = launchctl(["bootstrap", "gui/\(getuid())", legacyPlist.path])
+        if code != 0 && !legacyLoaded { throw OpFailure(msg: "无法启动后台服务（\(code)）。请检查后台活动权限。") }
+    }
+
     enum Mode: String { case legacy = "旧版 launchd 服务", bundled = "安装包（Jarvis 后台项）", none = "无" }
     static var mode: Mode {
-        if legacyLoaded { return .legacy }
+        if useLegacy { return .legacy }
         if agent.status == .enabled || agent.status == .requiresApproval { return .bundled }
         return .none
     }
 
     /// 服务器的数据目录（跟着当前在用的那个走）。App 自己的事件记录也放这
     static var dataDir: URL {
-        let d = mode == .bundled || (!legacyLoaded && bundledInstalled)
+        let d = !useLegacy && (bundledInstalled || embeddedServer != nil)
             ? home.appending(path: "Library/Application Support/Jarvis/data")
             : home.appending(path: "Library/Application Support/xiaozhi")
         try? FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
@@ -52,7 +98,7 @@ enum ServerHost {
         return launchctl(["kickstart", "-k", "gui/\(getuid())/\(label)"])
     }
 
-    // MARK: 从 App 里装服务器（12-06 交付：DMG 里的 App 自带 server，第一次打开自动装，不用人手放文件夹）
+    // MARK: 从 App 里装服务器（可选：App 自带 server，第一次打开自动装，不用人手放文件夹）
 
     /// App 里带的服务器（make-dmg.sh 打包时放进 Contents/Resources/server；平时 build.sh 不带）
     static var embeddedServer: URL? {
@@ -71,16 +117,17 @@ enum ServerHost {
     static var notInApplications: Bool {
         let p = Bundle.main.bundlePath
         return p.hasPrefix("/Volumes/") || p.contains("/AppTranslocation/")
+            || (embeddedServer != nil && !SetupCheck.inApplications(p, home: home.path))
     }
 
     /// 需要装：App 带了服务器、不是我们自己的 Mac（有旧版服务）、没装过或版本不同
     static var needsInstall: Bool {
-        guard let src = embeddedServer, !legacyLoaded, !notInApplications else { return false }
+        guard let src = embeddedServer, !useLegacy, !notInApplications else { return false }
         return !bundledInstalled || version(src) != version(bundledServer)
     }
 
     /// 后台拷到 ~/Library/Application Support/Jarvis/server：先拷到 server.new，再换名（换的时候旧服务器还在跑也没关系），
-    /// 去掉隔离属性（从网上下载的 DMG 里拷出来的 python 带 com.apple.quarantine，launchd 起它会被系统拦），装完注册 / 重启后台项
+    /// 成功后注册或启动后台项。保留系统检疫属性，出错时不删除原有服务。
     static func installIfNeeded(done: @escaping (String) -> Void) {
         guard needsInstall, !installing, let src = embeddedServer else { return }
         installing = true; installError = nil
@@ -92,9 +139,12 @@ enum ServerHost {
             var err: String?
             try? fm.createDirectory(at: parent, withIntermediateDirectories: true)
             try? fm.removeItem(at: tmp); try? fm.removeItem(at: old)
-            if run("/usr/bin/ditto", [src.path, tmp.path]) != 0 { err = "无法拷贝服务器文件。请确认磁盘至少有 3 GB 可用空间。"; try? fm.removeItem(at: tmp) }
+            if let bytes = try? parent.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage,
+               bytes < 3_000_000_000 {
+                err = "空间不足。请在 Mac 上留出至少 3 GB，再点“重新安装”。"
+            } else if run("/usr/bin/ditto", [src.path, tmp.path]) != 0 { err = "无法拷贝服务器文件。请确认磁盘至少有 3 GB 可用空间。"; try? fm.removeItem(at: tmp) }
             else {
-                _ = run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", tmp.path])
+                try? fm.setAttributes([.posixPermissions: 0o700], ofItemAtPath: tmp.path)
                 if fm.fileExists(atPath: bundledServer.path) { try? fm.moveItem(at: bundledServer, to: old) }
                 do {
                     try fm.moveItem(at: tmp, to: bundledServer)
@@ -109,7 +159,10 @@ enum ServerHost {
             DispatchQueue.main.async {
                 installing = false; installError = err
                 if let err { done(err); return }
-                if wasEnabled { restart(); done("已更新 Jarvis 服务器（\(version(bundledServer) ?? "?")），已重启") }
+                if wasEnabled {
+                    if restart() == 0 { done("已更新并启动 Jarvis 服务器") }
+                    else { done("后台文件已更新，请检查“登录项与扩展”并重新启动服务。") }
+                }
                 else { done("已安装 Jarvis 服务器（\(version(bundledServer) ?? "?")）；" + (ensureRegistered() ?? "")) }
             }
         }
@@ -119,7 +172,7 @@ enum ServerHost {
     @discardableResult
     static func ensureRegistered() -> String? {
         guard bundledInstalled else { return nil }
-        if legacyLoaded { return nil }                       // 我们自己的 Mac：照旧
+        if useLegacy || notInApplications { return nil }                       // 保留已有服务
         let key = "server.userDisabled"
         if UserDefaults.standard.bool(forKey: key) { return nil }
         switch agent.status {
@@ -137,8 +190,9 @@ enum ServerHost {
     }
 
     static func register() throws {
+        guard agent.status != .requiresApproval else { throw OpFailure(msg: "请在系统设置中允许后台活动。") }
+        if agent.status != .enabled { try agent.register() }
         UserDefaults.standard.set(false, forKey: "server.userDisabled")
-        try agent.register()
     }
 
     static func statusName(_ s: SMAppService.Status) -> String {

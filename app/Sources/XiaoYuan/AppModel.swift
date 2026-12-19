@@ -26,7 +26,13 @@ final class AppModel {
 
     private(set) var bridgeState: BridgeState = .starting
     private(set) var problems: [Check] = []
-    private(set) var serverReachable = true
+    private(set) var serverReachable = false
+    private(set) var recovery: ServiceRecovery = .starting
+    private(set) var calendarAllowed = CalendarService.hasAccess
+    private var serviceStart = Date()
+    private var hasConnected = false
+    private var startupGrace: TimeInterval { ServerHost.bundledInstalled && !ServerHost.useLegacy ? 150 : 40 }
+    var recoveryDetail: String { ServerHost.installError ?? recovery.detail }
     private(set) var loginItemStatus: SMAppService.Status = SMAppService.mainApp.status
     private(set) var loginItemError: String? = nil   // 改「登录时打开」失败的原因（原来只写 NSLog，开关自己弹回去）
 
@@ -49,6 +55,10 @@ final class AppModel {
 
     /// App 启动时调一次
     func start() {
+        guard !ServerHost.notInApplications else {
+            recovery = .moveApp
+            return
+        }
         bridge.start()
         sleepActivity = ProcessInfo.processInfo.beginActivity(options: [.idleSystemSleepDisabled], reason: "Jarvis 服务器需要 Mac 保持唤醒")
         sleepBlocked = sleepActivity != nil
@@ -58,7 +68,10 @@ final class AppModel {
         PanelStore.shared.startConnection()
         firstLaunchLoginItem()
         if ServerHost.needsInstall {
-            ServerHost.installIfNeeded { NSLog("服务器：\($0)") }   // 装完自己注册，这里先不注册
+            ServerHost.installIfNeeded { message in
+                self.serviceStart = Date()
+                NSLog("服务器：\(message)")
+            }
         } else if let msg = ServerHost.ensureRegistered() { NSLog("服务器：\(msg)") }
         Task { await refresh() }
         timer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { _ in
@@ -69,7 +82,9 @@ final class AppModel {
     // MARK: 状态文字和图标
 
     var statusText: String {
+        if !serverReachable { return recovery.title }
         if let p = problems.first { return p.title }
+        if !grokMode { return isInCall ? "正在通话" : "待机中" }
         switch bridgeState {
         case .starting: return "正在启动…"
         case .waitingForServer, .idle: return "待机中"
@@ -80,7 +95,9 @@ final class AppModel {
 
     /// 网页侧栏状态卡里的一行短字
     var shortStatus: String {
+        if !serverReachable { return recovery.title }
         if let p = problems.first { return p.title }
+        if !grokMode { return isInCall ? "正在通话" : "待机中" }
         switch bridgeState {
         case .starting: return "正在启动…"
         case .waitingForServer, .idle: return "待机中"
@@ -93,6 +110,7 @@ final class AppModel {
     /// 菜单栏图标的状态（画法在 StatusIcon）
     var statusIcon: StatusIcon.State {
         if !problems.isEmpty { return .problem }
+        if !grokMode { return isInCall ? .inCall : .idle }
         switch bridgeState {
         case .inCall: return .inCall
         case .problem: return .problem
@@ -103,19 +121,35 @@ final class AppModel {
     /// 12-06 起专注 Seed：Grok Bot、BlackHole、辅助功能、麦克风、系统录音、锁屏这些只有选了 Grok 模型才要
     var grokMode: Bool { PanelStore.shared.snap.provider == "grokcall" }
 
-    var isInCall: Bool { if case .inCall = bridgeState { return true } else { return false } }
+    var isInCall: Bool {
+        if case .inCall = bridgeState { return true }
+        return PanelStore.shared.devices.contains { $0.online && ["listening", "thinking", "speaking"].contains($0.mode) }
+    }
 
     // MARK: 前提检查
 
     func refresh() async {
         var list: [Check] = []
         // 连续两次（约 6 秒）探测失败才算没在运行：服务器忙的时候一次 1.5 秒超时就会让整个窗口换成「服务器没有运行」再换回来
-        serverFails = await Self.serverIsUp() ? 0 : serverFails + 1
-        let reachable = serverFails < 2
+        let probe = await Self.checkPanel()
+        calendarAllowed = CalendarService.hasAccess
+        let status = SMAppService.mainApp.status
+        if loginItemStatus != status { loginItemStatus = status }
+        serverFails = probe == .healthy ? 0 : serverFails + 1
+        let reachable = probe == .healthy || (serverReachable && serverFails < 2 && probe == .offline)
         serverReachable = reachable
-        if !reachable {
-            list.append(Check(id: "server", title: "服务器未运行",
-                              detail: "", fix: .restartServer))
+        if reachable {
+            hasConnected = true
+            if Ops.shared.failure("server") != nil { Ops.shared.clear("server") }
+        } else {
+            let wasWaitingForPermission: Bool
+            if case .permission = recovery { wasWaitingForPermission = true } else { wasWaitingForPermission = false }
+            if wasWaitingForPermission { serviceStart = Date(); hasConnected = false }
+            let waiting = !hasConnected && Date().timeIntervalSince(serviceStart) < startupGrace
+            recovery = ServerHost.diagnosis(conflict: probe == .conflict, warmingUp: waiting)
+            if !recovery.isWaiting {
+                list.append(Check(id: "server", title: recovery.title, detail: recoveryDetail, fix: .restartServer))
+            }
         }
         let grok = grokMode
         if grok, NSRunningApplication.runningApplications(withBundleIdentifier: grokBundleID).isEmpty {
@@ -124,7 +158,7 @@ final class AppModel {
         }
         if grok, !Audio.hasDevice(named: blackHoleName) {
             list.append(Check(id: "blackhole", title: "未安装虚拟声卡 BlackHole",
-                              detail: "请在“终端”中运行 brew install --cask blackhole-2ch，然后运行 sudo killall coreaudiod。", fix: .none))
+                              detail: "请安装 BlackHole 2ch，再重新打开 Jarvis。", fix: .none))
         }
         if grok, !AX.isTrusted {
             list.append(Check(id: "ax", title: "需要辅助功能权限",
@@ -133,10 +167,6 @@ final class AppModel {
         if grok, AVCaptureDevice.authorizationStatus(for: .audio) != .authorized {
             list.append(Check(id: "mic", title: "需要麦克风权限",
                               detail: "设备声音经虚拟声卡 BlackHole 传给 Grok Bot，系统会将其识别为麦克风。", fix: .microphone))
-        }
-        if !CalendarService.hasAccess {
-            list.append(Check(id: "calendar", title: "需要日历权限",
-                              detail: "用于回答日程相关的问题。", fix: .calendar))
         }
         if grok, AX.screenLocked {
             list.append(Check(id: "lock", title: "Mac 已锁屏",
@@ -214,14 +244,17 @@ final class AppModel {
 
     static func ipString(_ v: UInt32) -> String { "\(v >> 24).\(v >> 16 & 255).\(v >> 8 & 255).\(v & 255)" }
 
-    private static func serverIsUp() async -> Bool {
-        var req = URLRequest(url: panelURL)
-        req.timeoutInterval = 1.5
-        req.httpMethod = "HEAD"
+    private enum PanelHealth { case healthy, offline, conflict }
+
+    private static func checkPanel() async -> PanelHealth {
+        var req = URLRequest(url: panelURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 2)
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
-            let (_, resp) = try await URLSession.shared.data(for: req)
-            return (resp as? HTTPURLResponse) != nil
-        } catch { return false }
+            let (data, response) = try await URLSession.shared.data(for: req)
+            guard let http = response as? HTTPURLResponse else { return .offline }
+            if http.statusCode >= 500 { return .offline }
+            return http.url == panelURL && ServiceRecovery.isPanel(data, code: http.statusCode) ? .healthy : .conflict
+        } catch { return .offline }
     }
 
     func perform(_ fix: Check.Fix) {
@@ -255,8 +288,7 @@ final class AppModel {
                 openPrivacyPane("Privacy_Calendars")
             }
         case .chooseMainBot:
-            Onboarding.start()
-            Onboarding.go(.bot)
+            Onboarding.prepareGrok()
             NSApp.activate()
         case .none:
             break
@@ -267,22 +299,58 @@ final class AppModel {
         }
     }
 
-    /// 重启服务器（问题条、服务器没运行页的按钮，和自动修复）。旧版 launchd 服务 / 安装包的后台项，哪个在用重启哪个。
-    /// 原来 launchctl 的结果扔掉、点了没任何变化、能连点；现在「正在重启…」→ 等它真的能连上 → 成功 / 说清楚哪步没成
+    /// 按实际原因恢复。只在后台已启用且确实无响应时重启。
     func restartServer() {
-        Ops.shared.run("server", running: "正在重启…", done: "已重启") {
-            guard ServerHost.mode != .none else { throw OpFailure(msg: "服务器未正确安装") }
-            let code = ServerHost.restart()
-            guard code == 0 else { throw OpFailure(msg: "重启失败（launchctl \(code)）") }
-            for _ in 0..<20 {
-                try await Task.sleep(for: .seconds(1))
-                if await Self.serverIsUp() { await self.refresh(); return }
+        if case .permission = recovery { openLoginItemsSettings(); return }
+        if recovery.isWaiting { return }
+        let action = recovery
+        Ops.shared.run("server", running: "正在检查…", done: "已连接") {
+            await self.refresh()
+            guard !self.serverReachable else { return }
+            guard self.recovery == action else { throw OpFailure(msg: self.recovery.title) }
+            guard !self.isInCall else { throw OpFailure(msg: "请在通话结束后重试。") }
+            switch action {
+            case .install: ServerHost.installIfNeeded { NSLog("服务器：\($0)") }
+            case .loadLegacy: try ServerHost.startLegacy()
+            case .manual, .register: try ServerHost.register()
+            case .restart:
+                let code = ServerHost.restart()
+                guard code == 0 else { throw OpFailure(msg: "后台服务启动失败（\(code)）。") }
+            default: throw OpFailure(msg: self.recovery.title)
             }
-            throw OpFailure(msg: "重启超时。请查看日志 \(ServerHost.logPath)。")
+            self.serviceStart = Date()
+            self.hasConnected = false
+            for _ in 0..<Int(self.startupGrace + 20) {
+                try await Task.sleep(for: .seconds(1))
+                await self.refresh()
+                if self.serverReachable { return }
+                if case .permission = self.recovery { throw OpFailure(msg: "请允许后台活动。") }
+                if let error = ServerHost.installError { throw OpFailure(msg: error) }
+            }
+            throw OpFailure(msg: "仍未连接。请查看日志 \(ServerHost.logPath)。")
         }
     }
 
-    // MARK: 开启全部权限（12-06 用户要：一键开）
+    func copyDiagnostics() {
+        let store = PanelStore.shared
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "未知"
+        let summary = [
+            "Jarvis \(version) · \(ProcessInfo.processInfo.operatingSystemVersionString)",
+            "后台 \(ServerHost.mode.rawValue) · \(serverReachable ? "已连接" : recovery.title)",
+            "登录项 \(ServerHost.statusName(loginItemStatus))",
+            "语音 \(serverReachable ? store.snap.provider : "未连接") · 已连接设备 \(store.devices.filter(\.reachable).count) 台",
+            "未授权项目（含可选项） \(missingPermissions.isEmpty ? "无" : missingPermissions.joined(separator: "、"))",
+            "局域网 \(Self.macSubnets().isEmpty ? "未检测到" : "有地址") · 待确认 \(store.snap.pending.count) 台 · 已允许 \(store.snap.trusted.count) 台",
+            "设置 \(Onboarding.diagnostic)",
+            "Codex \(Onboarding.codexBin == nil ? "未检测到" : "已安装")"
+        ].joined(separator: "\n")
+        Ops.shared.run("diagnostics", running: "正在拷贝…", done: "已拷贝") {
+            NSPasteboard.general.clearContents()
+            guard NSPasteboard.general.setString(summary, forType: .string) else { throw OpFailure(msg: "无法写入剪贴板") }
+        }
+    }
+
+    // MARK: 按功能请求系统权限
 
     /// 还没开的系统权限（名字，按「系统设置」里的叫法）
     var missingPermissions: [String] {
@@ -290,45 +358,12 @@ final class AppModel {
         let grok = grokMode
         if grok && !AX.isTrusted { m.append("辅助功能") }
         if grok && AVCaptureDevice.authorizationStatus(for: .audio) != .authorized { m.append("麦克风") }
-        if !CalendarService.hasAccess { m.append("日历") }
+        if !calendarAllowed { m.append("日历") }
         if grok && AudioCapturePerm.status != 0 { m.append("系统录音") }
         return m
     }
 
-    /// 能自动开的都开：Codex 电脑操作的 App 名单全部放开（服务器改）、没问过的权限弹系统询问；
-    /// 系统不让程序自己开的（辅助功能、拒绝过的），打开对应的“系统设置”页面，由用户打开开关
-    func enableAllPermissions() {
-        Ops.shared.run("perms", running: "正在开启…", done: "已开启") {
-            try await Net.post("api/panel/action", ["action": "allow_all_apps"], timeout: 10)
-            let grok = self.grokMode
-            if grok, AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
-                _ = await AVCaptureDevice.requestAccess(for: .audio)
-            }
-            if CalendarService.status == .notDetermined {
-                NSApp.activate()
-                await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
-                    CalendarService.shared.requestAccess { _ in c.resume() }
-                }
-            }
-            if grok, AudioCapturePerm.status == 2 { AudioCapturePerm.request() }
-            // 剩下要用户自己去开的：一次只打开一个设置页（第一个），开完回来再点一次接着开下一个
-            if grok, !AX.isTrusted {
-                AX.requestTrust()
-                self.openPrivacyPane("Privacy_Accessibility")
-            } else if grok, AVCaptureDevice.authorizationStatus(for: .audio) == .denied {
-                self.openPrivacyPane("Privacy_Microphone")
-            } else if CalendarService.status == .denied || CalendarService.status == .writeOnly {
-                self.openPrivacyPane("Privacy_Calendars")
-            } else if grok, AudioCapturePerm.status == 1 {
-                self.openPrivacyPane("Privacy_AudioCapture")
-            }
-            await self.refresh()
-            let left = self.missingPermissions
-            if !left.isEmpty { throw OpFailure(msg: "请在“系统设置”中打开：\(left.joined(separator: "、"))") }
-        }
-    }
-
-    private func openPrivacyPane(_ anchor: String) {
+    func openPrivacyPane(_ anchor: String) {
         if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") {
             NSWorkspace.shared.open(url)
         }

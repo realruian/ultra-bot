@@ -21,6 +21,11 @@ enum SnapshotCmd {
         let store = PanelStore.shared
         // 页面可以写成 device@<设备 id>，看某一台的设备页；<页>@down：不连服务器，看「服务器未运行」时的样子
         let parts = page.split(separator: "@", maxSplits: 1).map(String.init)
+        if parts[0] == "onboarding" {
+            let code = parts.count > 1 ? parts[1] : "0"
+            store.previewSetup(code)
+            render(OnboardingView().frame(width: width, height: width <= 900 ? 600 : 760), out: out, theme: theme)
+        }
         if parts.count > 1 && parts[1] == "down" { store.serverOk = false } else { store.start() }
         let page = parts[0]
         if parts.count > 1 && ["seed", "grokcall"].contains(parts[1]) { store.snapshotProvider = parts[1] }
@@ -34,17 +39,6 @@ enum SnapshotCmd {
         store.introShown = true
         store.overviewWidth = min(1240, width - 240) - 64   // 离屏渲染时 onGeometryChange 来不及触发，先按窗口宽算好
         RunLoop.main.run(until: Date().addingTimeInterval(5))   // 等状态推过来
-        if page == "onboarding" {   // onboarding@<第几步 0-6>：真的走进那一步，等它的动画跑一会再画
-            Onboarding.start()
-            RunLoop.main.run(until: Date().addingTimeInterval(2))
-            if parts.count > 1, let n = Int(parts[1].prefix(1)), let st = Onboarding.Step(rawValue: n) { Onboarding.go(st) }
-            RunLoop.main.run(until: Date().addingTimeInterval(4))
-            if parts.count > 1, parts[1].hasSuffix("x") {   // onboarding@4x / @5x：看异常画面（等手表超时、没接通）
-                store.obWatchSlow = true
-                store.obCallError = "Grok Bot 未打开"
-            }
-            render(OnboardingView().frame(width: width, height: 760), out: out, theme: theme)
-        }
         let view = HStack(spacing: 0) {
             Sidebar().frame(width: 240)
             Group { if ["device", "settings", "events", "logs"].contains(page) { pageView(page).pageFrame(scroll: false, maxWidth: 1240) } else if page == "overview" { pageView(page).pageFrame(scroll: false, maxWidth: 1240).overlay(alignment: .top) { OverviewTopBar.pinned } } else { pageView(page).pageFrame(scroll: false) } }.frame(maxWidth: .infinity, maxHeight: .infinity).background(C.bg).overlay { if store.dialog != nil { ConvDialog() } }   // ImageRenderer 画不出 ScrollView，直接画页面

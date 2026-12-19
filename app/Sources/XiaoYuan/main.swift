@@ -148,31 +148,5 @@ case "facestrip" where args.count >= 4:   // facestrip <out.png> <状态,状态,
 case "snapshot" where args.count >= 3:
     MainActor.assumeIsolated { SnapshotCmd.run(out: args[2], page: args.count >= 4 ? args[3] : "overview", theme: args.count >= 5 ? args[4] : "light", width: args.count >= 6 ? CGFloat(Double(args[5]) ?? 1180) : 1180) }
 default:
-    relaunchFromOriginalIfTranslocated()
     XiaoYuanApp.main()
-}
-
-/// 12-06 交付验收：从网上下载的 App 带隔离属性，就算已经拖进「应用程序」、用户也在「隐私与安全性」里点过「仍要打开」，
-/// 系统仍可能把它复制到临时位置（AppTranslocation）运行 → 后台项注册不了、引导以为没拖进来。
-/// 这时找到原件：在「应用程序」里就去掉原件的隔离属性，从原件重新打开自己；还在 DMG 里就照旧提示拖进去
-func relaunchFromOriginalIfTranslocated() {
-    let me = Bundle.main.bundleURL
-    // 12-06 审查：只重开一次（去不掉隔离属性时原件打开还会被挪走，不加这个会无限重开）
-    guard me.path.contains("/AppTranslocation/"), ProcessInfo.processInfo.environment["JARVIS_RELAUNCHED"] == nil,
-          let h = dlopen("/System/Library/Frameworks/Security.framework/Security", RTLD_NOW),
-          let sym = dlsym(h, "SecTranslocateCreateOriginalPathForURL") else { return }
-    typealias Fn = @convention(c) (CFURL, UnsafeMutablePointer<Unmanaged<CFError>?>?) -> Unmanaged<CFURL>?
-    guard let orig = unsafeBitCast(sym, to: Fn.self)(me as CFURL, nil)?.takeRetainedValue() as URL?,
-          !orig.path.hasPrefix("/Volumes/") else { return }
-    let x = Process()
-    x.executableURL = URL(fileURLWithPath: "/usr/bin/xattr")
-    x.arguments = ["-dr", "com.apple.quarantine", orig.path]
-    do { try x.run() } catch { return }
-    x.waitUntilExit()
-    guard x.terminationStatus == 0 else { return }   // 去不掉就在临时位置照常跑，引导会提示
-    let o = Process()
-    o.executableURL = URL(fileURLWithPath: "/usr/bin/open")
-    o.arguments = ["-n", "--env", "JARVIS_RELAUNCHED=1", orig.path]
-    try? o.run(); o.waitUntilExit()
-    exit(0)
 }

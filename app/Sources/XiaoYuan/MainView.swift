@@ -7,23 +7,49 @@ struct MainView: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     private var model: AppModel { AppModel.shared }
 
+    private var visibleProblems: [Check] {
+        guard model.serverReachable else { return [] }
+        let ids = ["grok", "blackhole", "ax", "mic", "mainbot"]
+        let hasGrokIssue = model.grokMode && model.problems.contains { ids.contains($0.id) }
+        guard hasGrokIssue else { return model.problems }
+        return [Check(id: "setupGrok", title: "Grok Bot 还未就绪",
+                      detail: "检查应用、虚拟声卡和权限，也可以先用 Seed 通话。",
+                      fix: .chooseMainBot)] + model.problems.filter { !ids.contains($0.id) }
+    }
+
     var body: some View {
         Group {
-            if PanelStore.shared.onboarding {
+            if ServerHost.notInApplications {
+                ContentUnavailableView {
+                    Label("先把 Jarvis 拖到“应用程序”", systemImage: "externaldrive")
+                } description: {
+                    Text("退出这里的 Jarvis，等复制完成后，\n从“应用程序”打开刚安装的 Jarvis。")
+                } actions: {
+                    Button("显示 Jarvis 的位置") {
+                        NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                    }
+                    Button("退出 Jarvis") { NSApp.terminate(nil) }.keyboardShortcut(.defaultAction)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity).background(C.bg)
+            } else if PanelStore.shared.onboarding {
                 OnboardingView()
             } else if !PanelStore.shared.onboardDecided {
-                C.bg   // 启动后一两秒：还在看要不要显示首次引导
+                C.bg.overlay { ProgressView().controlSize(.small) }
             } else if model.serverReachable {
                 RootView()
             } else {
                 ContentUnavailableView {
-                    Label("服务器未运行", systemImage: "bolt.horizontal.circle")
+                    Label(model.recovery.title, systemImage: "bolt.horizontal.circle")
+                } description: {
+                    Text(model.recoveryDetail).textSelection(.enabled)
                 } actions: {
-                    let busy = Ops.shared.busy("server")
-                    Button(busy ? "正在重启…" : "重启服务器") { model.perform(.restartServer) }
-                        .buttonStyle(.borderedProminent)
-                        .tint(C.fg)
-                        .disabled(busy)
+                    if let label = model.recovery.action {
+                        let busy = Ops.shared.busy("server")
+                        Button(busy ? "正在检查…" : label) { model.perform(.restartServer) }
+                            .buttonStyle(.borderedProminent)
+                            .tint(C.fg)
+                            .disabled(busy)
+                    } else { ProgressView().controlSize(.small) }
                     if let why = Ops.shared.failure("server") {
                         Text(why).font(.system(size: 12)).foregroundStyle(C.danger).textSelection(.enabled)
                     }
@@ -36,11 +62,8 @@ struct MainView: View {
         .ignoresSafeArea()
         .onAppear { Appearance.apply() }
         .task {
-            // 首次引导：走完过就直接进后台；没走完过等服务器数据（设备、主 bot）到了再决定，最多等 4 秒
-            if Onboarding.done { PanelStore.shared.onboardDecided = true; return }
-            PanelStore.shared.start()
-            await PanelStore.shared.loadBots()
-            for _ in 0..<8 where !PanelStore.shared.devices.contains(where: { $0.reachable }) { try? await Task.sleep(for: .milliseconds(500)) }
+            guard !ServerHost.notInApplications else { return }
+            if !Onboarding.done { PanelStore.shared.start() }
             Onboarding.decide()
         }
         .background(WindowChromeHook())
@@ -52,7 +75,7 @@ struct MainView: View {
                 .ignoresSafeArea()
         }
         .overlay(alignment: .bottom) {
-            let shown = model.problems.filter { $0.id != "server" || model.serverReachable }
+            let shown = visibleProblems
             if !shown.isEmpty && !PanelStore.shared.onboarding && PanelStore.shared.onboardDecided {
                 ProblemList(problems: shown)
                     .padding(.leading, model.serverReachable ? 240 + Space.page : Space.page)   // 有侧栏时让开它（240 宽）；服务器没运行那页没有侧栏
@@ -90,6 +113,12 @@ private struct ProblemList: View {
                         }
                     }
                     Spacer(minLength: 12)
+                    if p.id == "setupGrok" {
+                        PillButton(title: "改用 Seed", disabled: AppModel.shared.isInCall || Ops.shared.busy("provider")) {
+                            PanelStore.shared.setProvider("seed")
+                        }
+                        OpStatus(key: "provider")
+                    }
                     if let label = fixLabel(p.fix) {
                         let busy = p.fix == .restartServer && Ops.shared.busy("server")
                         Button(busy ? "正在重启…" : label) { AppModel.shared.perform(p.fix) }
@@ -119,7 +148,7 @@ private struct ProblemList: View {
         case .accessibility: return "打开“系统设置”"
         case .microphone: return "允许访问"
         case .calendar: return "允许访问"
-        case .chooseMainBot: return "选择主 bot"
+        case .chooseMainBot: return "设置 Grok Bot"
         case .none: return nil
         }
     }

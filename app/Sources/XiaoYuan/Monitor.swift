@@ -37,7 +37,7 @@ final class Monitor {
     var autoGrok: Bool { get { flag("monitor.autoGrok", true) } set { UserDefaults.standard.set(newValue, forKey: "monitor.autoGrok"); prefTick += 1 } }
     var autoServer: Bool { get { flag("monitor.autoServer", true) } set { UserDefaults.standard.set(newValue, forKey: "monitor.autoServer"); prefTick += 1 } }
     var notify: Bool {
-        get { flag("monitor.notify", true) }
+        get { flag("monitor.notify", notifyGranted) }
         set { UserDefaults.standard.set(newValue, forKey: "monitor.notify"); prefTick += 1; if newValue { askNotifyPermission() } }
     }
     /// 设备多少小时没连上就提醒；0 = 不提醒
@@ -222,10 +222,7 @@ final class Monitor {
         // 前提问题：新出现的记一条；能自动修的先修；修不好的通知
         // 锁屏、不在同一网络不算问题：只在底部提示，不记事件、不发通知（原来每次离开电脑都弹「Mac 已锁屏」，今日问题数也被灌水）。
         // 接线桥出错由它自己的 error 事件记、发通知，这里不再重复一条
-        var current = app.problems.filter { $0.id != "lock" && $0.id != "bridge" && !$0.id.hasPrefix("net-") }.map { ($0.id, $0) }   // 不在同一网络：只提示，不记事件（12-06：反复出现 / 恢复灌满事件页）
-        if !app.serverReachable && !current.contains(where: { $0.0 == "server" }) {
-            current.append(("server", Check(id: "server", title: "服务器未运行", detail: "", fix: .restartServer)))
-        }
+        let current = app.problems.filter { $0.id != "lock" && $0.id != "bridge" && !$0.id.hasPrefix("net-") }.map { ($0.id, $0) }   // 不在同一网络：只提示，不记事件（12-06：反复出现 / 恢复灌满事件页）
         let ids = Set(current.map(\.0))
         // 防误报：App 刚启动时第一次检查常常还没连上服务器；问题要连续存在 6 秒以上才算
         for id in seenSince.keys where !ids.contains(id) { seenSince[id] = nil }
@@ -238,7 +235,7 @@ final class Monitor {
         }
         for (id, c) in current {
             guard var o = open[id] else { continue }
-            let canFix = (id == "grok" && autoGrok) || (id == "server" && autoServer)
+            let canFix = (id == "grok" && autoGrok) || (id == "server" && autoServer && app.recovery.automatic && !app.isInCall)
             if canFix && o.tried == nil && t - o.since >= (id == "server" ? 30 : 5) {
                 if id == "server" && t - lastServerRestart < 120 { continue }
                 o.tried = t
@@ -422,11 +419,12 @@ final class Monitor {
 
     func start() {
         UNUserNotificationCenter.current().delegate = NotifyDelegate.shared
-        if notify { askNotifyPermission() }
+        checkNotifyPermission()
     }
 
     /// 系统设置里不让 Jarvis 发通知（设置页照这个提示）
     private(set) var notifyDenied = false
+    private(set) var notifyGranted = false
 
     private func askNotifyPermission() {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
@@ -438,6 +436,7 @@ final class Monitor {
         Task { @MainActor in
             let s = await UNUserNotificationCenter.current().notificationSettings()
             notifyDenied = s.authorizationStatus == .denied
+            notifyGranted = [.authorized, .provisional].contains(s.authorizationStatus)
         }
     }
 
@@ -447,7 +446,7 @@ final class Monitor {
     }
 
     private func post(_ title: String, _ body: String) {
-        guard notify else { return }
+        guard notify, notifyGranted else { return }
         let c = UNMutableNotificationContent()
         c.title = title
         c.body = body

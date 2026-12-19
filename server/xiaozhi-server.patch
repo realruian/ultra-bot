@@ -243,7 +243,7 @@ index 0000000..1d17e94
 +        logger.bind(tag=TAG).info(summarize(name, d))
 +        return web.Response(text='{"ok":true}', content_type="application/json")
 diff --git a/main/xiaozhi-server/core/api/ota_handler.py b/main/xiaozhi-server/core/api/ota_handler.py
-index 1e3b3bd..675586e 100644
+index 1e3b3bd..aca0b9c 100644
 --- a/main/xiaozhi-server/core/api/ota_handler.py
 +++ b/main/xiaozhi-server/core/api/ota_handler.py
 @@ -10,7 +10,7 @@ from typing import Dict, List, Tuple
@@ -264,7 +264,16 @@ index 1e3b3bd..675586e 100644
              return websocket_config
          else:
              return f"ws://{local_ip}:{port}/xiaozhi/v1/"
-@@ -179,7 +179,8 @@ class OTAHandler(BaseHandler):
+@@ -152,8 +152,6 @@ class OTAHandler(BaseHandler):
+         try:
+             data = await request.text()
+             self.logger.bind(tag=TAG).debug(f"OTA请求方法: {request.method}")
+-            self.logger.bind(tag=TAG).debug(f"OTA请求头: {request.headers}")
+-            self.logger.bind(tag=TAG).debug(f"OTA请求数据: {data}")
+ 
+             device_id = request.headers.get("device-id", "")
+             if device_id:
+@@ -179,7 +177,8 @@ class OTAHandler(BaseHandler):
              # - http_port is used to construct OTA download URLs (server["http_port"])
              websocket_port = int(server_config.get("port", 8000))
              http_port = int(server_config.get("http_port", 8003))
@@ -274,7 +283,7 @@ index 1e3b3bd..675586e 100644
  
              # Determine device model (prefer headers)
              device_model = ""
-@@ -220,6 +221,24 @@ class OTAHandler(BaseHandler):
+@@ -220,6 +219,24 @@ class OTAHandler(BaseHandler):
              if not device_version:
                  device_version = "0.0.0"
  
@@ -299,7 +308,19 @@ index 1e3b3bd..675586e 100644
              return_json = {
                  "server_time": {
                      "timestamp": int(round(time.time() * 1000)),
-@@ -316,7 +335,7 @@ class OTAHandler(BaseHandler):
+@@ -282,7 +299,10 @@ class OTAHandler(BaseHandler):
+             else:  # 未配置 mqtt_gateway，下发 WebSocket
+                 # 如果开启了认证，则进行认证校验
+                 token = ""
+-                if self.auth_enable:
++                from core import deviceAccess
++                if deviceAccess.enabled:
++                    token = deviceAccess.ota_token(device_id, client_id)
++                elif self.auth_enable:
+                     if self.allowed_devices:
+                         if device_id not in self.allowed_devices:
+                             token = self.auth.generate_token(client_id, device_id)
+@@ -316,7 +336,7 @@ class OTAHandler(BaseHandler):
                          # build download url (only allow download via our download endpoint)
                          chosen_version = ver
                          # Use get_vision_url to get the base URL and replace the path
@@ -308,7 +329,7 @@ index 1e3b3bd..675586e 100644
                          # Replace the path from "/mcp/vision/explain" to "/xiaozhi/ota/download/{fname}"
                          chosen_url = vision_url.replace(
                              "/mcp/vision/explain", f"/xiaozhi/ota/download/{fname}"
-@@ -356,7 +375,7 @@ class OTAHandler(BaseHandler):
+@@ -356,7 +376,7 @@ class OTAHandler(BaseHandler):
          """处理 OTA GET 请求"""
          try:
              server_config = self.config["server"]
@@ -336,10 +357,10 @@ index 0000000..2732e0b
 +<body><div><h1>后台已移到 Jarvis App</h1><p>从程序坞或菜单栏打开 Jarvis。</p></div></body></html>
 diff --git a/main/xiaozhi-server/core/api/panel_handler.py b/main/xiaozhi-server/core/api/panel_handler.py
 new file mode 100644
-index 0000000..5dc608c
+index 0000000..5082aa0
 --- /dev/null
 +++ b/main/xiaozhi-server/core/api/panel_handler.py
-@@ -0,0 +1,516 @@
+@@ -0,0 +1,514 @@
 +"""
 +电脑端本地网页控制台 HTTP 与 SSE 实时推送处理器（本项目新增）。
 +
@@ -361,6 +382,8 @@ index 0000000..5dc608c
 +ATLAS_PATH = os.environ.get("JARVIS_ATLAS") or os.path.expanduser("~/esp/grokbot.atlas")   # 圆屏 / Stack-chan 表情；StopWatch 用不到
 +from core.utils.paths import data_path, log_path
 +LOG_PATH = log_path("xiaozhi-server.log")
++from core import deviceAccess
++
 +OVERRIDES_PATH = data_path("panel_settings.json")
 +SEED_PRICE_PER_MIN = 0.2  # Seed-Realtime 语音 0.2 元/分钟（开通送 60 分钟）
 +
@@ -397,6 +420,8 @@ index 0000000..5dc608c
 +            return
 +        if "codex_enabled" in o:
 +            panelState.settings["codex_enabled"] = bool(o["codex_enabled"])
++        if "record_audio" in o:
++            panelState.settings["record_audio"] = bool(o["record_audio"])
 +        if "idle_timeout_s" in o:
 +            self.config["close_connection_no_voice_time"] = int(o["idle_timeout_s"])
 +        for k in ("provider", "speaker", "end_smooth_window_ms", "voiceprint", "voiceprint_threshold"):
@@ -407,10 +432,10 @@ index 0000000..5dc608c
 +    async def handle_device_mode(self, request: web.Request) -> web.Response:
 +        """POST /xiaozhi/mode {"provider": "seed" | "grokcall"}：手表设置里切模型（12-03）。
 +        和 App 的 set_realtime 改的是同一个开关、同样存盘，下一通生效。对局域网开放（手表要用），
-+        只认登记过的设备（Device-Id 在 panelState._KNOWN 里）。回新的 bot 名单，手表拿到马上换颜色"""
++        启用接入确认时由 deviceAccess 核验设备和连接地址，否则沿用登记表。回新的 bot 名单，手表拿到马上换颜色"""
 +        from core.handle import botList
 +        did = (request.headers.get("Device-Id") or "").lower()
-+        if did not in panelState._KNOWN:
++        if not deviceAccess.enabled and did not in panelState._KNOWN:
 +            raise web.HTTPForbidden(text="不认识的设备")
 +        try:
 +            body = await request.json()
@@ -423,7 +448,7 @@ index 0000000..5dc608c
 +        if rt.get("provider") != p:
 +            rt["provider"] = p
 +            self._save_override(provider=p)
-+            self.logger.bind(tag=TAG).info(f"{panelState._KNOWN[did]['name']} 在设置里切到 {'Seed' if p == 'seed' else 'Grok Bot'}")
++            self.logger.bind(tag=TAG).info(f"{panelState.devices.get(did, {}).get('name', '设备')} 在设置里切到 {'Seed' if p == 'seed' else 'Grok Bot'}")
 +        payload = botList.seed_payload() if p == "seed" else botList.device_payload(rt.get("grok") or {})
 +        return web.Response(text=json.dumps(payload, ensure_ascii=False), content_type="application/json")
 +
@@ -433,7 +458,7 @@ index 0000000..5dc608c
 +        序号按 SPEAKERS 的顺序（女声 1、女声 2、男声 1、男声 2，手表上只显示这个）。
 +        和 App 的 set_realtime 改的是同一个 speaker、同样存盘，下一通生效；只认登记过的设备"""
 +        did = (request.headers.get("Device-Id") or "").lower()
-+        if did not in panelState._KNOWN:
++        if not deviceAccess.enabled and did not in panelState._KNOWN:
 +            raise web.HTTPForbidden(text="不认识的设备")
 +        keys = list(SPEAKERS)
 +        rt = self._rt()
@@ -447,7 +472,7 @@ index 0000000..5dc608c
 +            if rt.get("speaker") != keys[i]:
 +                rt["speaker"] = keys[i]
 +                self._save_override(speaker=keys[i])
-+                self.logger.bind(tag=TAG).info(f"{panelState._KNOWN[did]['name']} 在设置里换音色：{SPEAKERS[keys[i]]}")
++                self.logger.bind(tag=TAG).info(f"{panelState.devices.get(did, {}).get('name', '设备')} 在设置里换音色：{SPEAKERS[keys[i]]}")
 +        cur = rt.get("speaker", keys[0])
 +        idx = keys.index(cur) if cur in keys else 0
 +        return web.Response(text=json.dumps({"index": idx, "count": len(keys)}), content_type="application/json")
@@ -514,6 +539,8 @@ index 0000000..5dc608c
 +            "server_time": time.strftime("%H:%M:%S"),
 +            "now_ts": time.time(),
 +            "board": dict(panelState.board_state),
++            "access": deviceAccess.snapshot(),
++            "record_audio": panelState.settings["record_audio"],
 +            "codex_enabled": bool(panelState.settings.get("codex_enabled", True)),
 +            "idle_timeout_s": int(self.config.get("close_connection_no_voice_time", 8)),
 +            "codex_status": assistantTools.get_codex_status(),
@@ -709,25 +736,25 @@ index 0000000..5dc608c
 +        act = (body.get("action") or "").strip()
 +        msg = "ok"
 +
-+        if act == "toggle_codex":
-+            enabled = bool(body.get("enabled", True))
++        if act in ("allow_device", "forget_device"):
++            await deviceAccess.change(str(body.get("id", "")), act == "allow_device")
++            msg = "已允许，请等待设备重连" if act == "allow_device" else "已解除设备授权"
++        elif act == "toggle_audio":
++            enabled = body.get("enabled") is True
++            self._save_override(record_audio=enabled)
++            panelState.settings["record_audio"] = enabled
++            msg = "已开启调试录音" if enabled else "已关闭调试录音"
++        elif act == "toggle_codex":
++            enabled = body.get("enabled") is True
++            self._save_override(codex_enabled=enabled)
 +            panelState.settings["codex_enabled"] = enabled
 +            msg = "已开启电脑操控" if enabled else "已暂停电脑操控"
-+            self._save_override(codex_enabled=enabled)
 +
 +        elif act == "set_idle_timeout":
 +            sec = max(4, min(60, int(body.get("seconds", 8))))
 +            self.config["close_connection_no_voice_time"] = sec
 +            msg = f"追问等待时长已设为 {sec} 秒"
 +            self._save_override(idle_timeout_s=sec)
-+
-+        elif act == "allow_all_apps":
-+            # 12-06：Jarvis App「开启全部权限」按钮调这里，把 Codex 电脑操作的 App 批准名单全部放开
-+            from core.utils import cuaApprovals
-+            ok, note, _ = cuaApprovals.sync(force=True)
-+            if not ok:
-+                return web.Response(status=500, text=note)
-+            msg = note
 +
 +        elif act == "xvf":
 +            # 12-06 调 superbot 的 XVF 回声参数：把 body["msg"] 原样加上 type=xvf 发给正在通话的设备（固件 xvf_usb::ApplyJson）
@@ -738,14 +765,6 @@ index 0000000..5dc608c
 +            payload["type"] = "xvf"
 +            await conn.websocket.send(json.dumps(payload))
 +            msg = "已发给设备"
-+
-+        elif act == "light_show_check":
-+            # 12-06：Jarvis App 首次引导「灯光秀」一行：打开控制台网页（顺带让系统弹「控制 Google Chrome」的权限框）
-+            from core.handle import lightShow
-+            note = await lightShow._do({"action": "open_control"})
-+            if not note.startswith("灯光秀控制台已打开"):
-+                return web.Response(status=500, text=note)
-+            msg = note
 +
 +        elif act == "abort_codex":
 +            ok = assistantTools.abort_codex()
@@ -857,10 +876,16 @@ index 0000000..5dc608c
 +            charset="utf-8",
 +        )
 diff --git a/main/xiaozhi-server/core/connection.py b/main/xiaozhi-server/core/connection.py
-index f1be4cd..10d20b1 100644
+index f1be4cd..cba6306 100644
 --- a/main/xiaozhi-server/core/connection.py
 +++ b/main/xiaozhi-server/core/connection.py
-@@ -220,6 +220,12 @@ class ConnectionHandler:
+@@ -215,11 +215,17 @@ class ConnectionHandler:
+             else:
+                 self.client_ip = ws.remote_address[0]
+             self.logger.bind(tag=TAG).info(
+-                f"{self.client_ip} conn - Headers: {self.headers}"
++                f"{self.client_ip} conn"
+             )
  
              self.device_id = self.headers.get("device-id", None)
  
@@ -919,6 +944,154 @@ index f1be4cd..10d20b1 100644
              # 清理 VAD 连接资源
              if (
                      hasattr(self, "vad")
+diff --git a/main/xiaozhi-server/core/deviceAccess.py b/main/xiaozhi-server/core/deviceAccess.py
+new file mode 100644
+index 0000000..b2caf4e
+--- /dev/null
++++ b/main/xiaozhi-server/core/deviceAccess.py
+@@ -0,0 +1,142 @@
++"""可选的 Mac 首次接入确认。沿用固件的 OTA 与 WebSocket token，仍需使用可信局域网。"""
++import json
++import os
++import re
++import secrets
++import tempfile
++import time
++from pathlib import Path
++
++from aiohttp import web
++
++from core.auth import AuthManager, AuthenticationError
++from core.utils.paths import data_path
++
++enabled = os.getenv("JARVIS_REQUIRE_APPROVAL") == "1"
++_file = Path(data_path("device_access.json"))
++_pending = {}
++_connected = {}
++_trusted = {}
++if enabled and _file.exists():
++    with _file.open() as f:
++        _trusted = json.load(f)
++
++
++def _save(records):
++    _file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
++    with tempfile.NamedTemporaryFile(dir=_file.parent, delete=False, mode="w") as tmp:
++        json.dump(records, tmp)
++    os.replace(tmp.name, _file)
++    _trusted.clear()
++    _trusted.update(records)
++
++
++def _expire():
++    for ticket, row in list(_pending.items()):
++        if time.monotonic() > row["until"]:
++            del _pending[ticket]
++
++
++def snapshot():
++    if not enabled:
++        return {}
++    _expire()
++    return {
++        "pending": [{"id": key, "device": row["device"]} for key, row in _pending.items()],
++        "trusted": [{"id": row["id"], "device": mac} for mac, row in _trusted.items()],
++    }
++
++
++def _request(mac, client, ip):
++    from core.handle import panelState
++    _expire()
++    for row in _pending.values():
++        if (mac, client, ip) == (row["device"], row["client"], row["ip"]):
++            row["until"] = time.monotonic() + 180
++            return
++    if len(_pending) < 12:
++        _pending[secrets.token_hex(16)] = dict(device=mac, client=client, ip=ip, until=time.monotonic() + 180)
++        panelState.notify()
++
++
++async def change(ticket, approve):
++    if not enabled:
++        raise web.HTTPForbidden()
++    _expire()
++    records = dict(_trusted)
++    if approve:
++        row = _pending.get(ticket)
++        if not row:
++            raise web.HTTPConflict(text="请求已过期，请让设备重新连接。")
++        mac = row["device"]
++        if mac in records:
++            raise web.HTTPConflict(text="编号相同，请先核实设备并解除旧授权。")
++        records[mac] = dict(id=secrets.token_hex(16), client=row["client"],
++                            secret=secrets.token_urlsafe(32), ip=row["ip"])
++    else:
++        mac = next((k for k, v in records.items() if v["id"] == ticket), None)
++        if not mac:
++            raise web.HTTPConflict(text="授权已变更，请刷新后重试。")
++        del records[mac]
++    _save(records)
++    for key, row in list(_pending.items()):
++        if row["device"] == mac:
++            del _pending[key]
++    for ws, device in list(_connected.items()):
++        if device == mac:
++            await ws.close(code=1008, reason="Device access changed")
++
++
++def ota_token(device, client):
++    row = _trusted.get(device.lower())
++    if not row or row["client"] != client:
++        raise web.HTTPForbidden()
++    return AuthManager(row["secret"]).generate_token(client, device)
++
++
++def verify(ws):
++    headers = ws.request.headers
++    device = headers.get("device-id", "")
++    client = headers.get("client-id", "")
++    row = _trusted.get(device.lower())
++    bearer = headers.get("authorization", "")
++    if (not row or row["client"] != client or not bearer.startswith("Bearer ")
++            or not AuthManager(row["secret"]).verify_token(bearer[7:], client, device)):
++        raise AuthenticationError("Device approval required")
++    _connected[ws] = device.lower()
++
++
++def disconnect(ws):
++    _connected.pop(ws, None)
++
++
++@web.middleware
++async def check(request, handler):
++    path, ip = request.path, request.remote
++    if path in {"/", "/panel"} or path.startswith("/api/panel/"):
++        origin = request.headers.get("Origin")
++        if (ip not in ("127.0.0.1", "::1") or request.url.host not in ("localhost", "127.0.0.1", "::1")
++                or (origin and origin != str(request.url.origin()))):
++            raise web.HTTPForbidden(text="仅限本机 Jarvis 访问。")
++    elif enabled:
++        # 固件取名单时不带设备头。其余旧接口校验登记地址和可用的设备头。
++        mac = request.headers.get("device-id", "").lower()
++        if request.headers.get("Origin"):
++            raise web.HTTPForbidden()
++        if path == "/xiaozhi/ota/" and request.method == "POST":
++            client = request.headers.get("client-id", "")
++            if (not re.fullmatch(r"(?:[a-f0-9]{2}:){5}[a-f0-9]{2}", mac)
++                    or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", client)):
++                raise web.HTTPBadRequest(text="缺少设备编号")
++            row = _trusted.get(mac)
++            if not row or row["client"] != client:
++                _request(mac, client, ip)
++                raise web.HTTPForbidden(text="请在 Jarvis 中允许设备连接。")
++            if row["ip"] != ip:
++                _save({**_trusted, mac: {**row, "ip": ip}})
++        elif path in {"/xiaozhi/bots", "/xiaozhi/ota/"} or path.startswith("/xiaozhi/ota/download/"):
++            if not any(row["ip"] == ip for row in _trusted.values()):
++                raise web.HTTPForbidden()
++        elif mac not in _trusted or _trusted[mac]["ip"] != ip:
++            raise web.HTTPForbidden()
++    return await handler(request)
 diff --git a/main/xiaozhi-server/core/discovery.py b/main/xiaozhi-server/core/discovery.py
 new file mode 100644
 index 0000000..f27fa10
@@ -1040,10 +1213,10 @@ index 0000000..f27fa10
 +            logger.bind(tag=TAG).warning(f"主动发包出错: {e}")
 diff --git a/main/xiaozhi-server/core/handle/assistantTools.py b/main/xiaozhi-server/core/handle/assistantTools.py
 new file mode 100644
-index 0000000..ade18ce
+index 0000000..58347ad
 --- /dev/null
 +++ b/main/xiaozhi-server/core/handle/assistantTools.py
-@@ -0,0 +1,1208 @@
+@@ -0,0 +1,1191 @@
 +"""
 +给实时语音模型用的本地工具集（本项目新增）。
 +
@@ -1600,15 +1773,6 @@ index 0000000..ade18ce
 +    if not codex_bin:
 +        return "在这台电脑上没有找到 Codex 程序，请确认已安装 ChatGPT 或 Codex"
 +
-+    # 12-06：Codex 电脑操作的 App 批准名单全部放开（后台跑没人点「允许」，没批过的 App 会被拒）。见 core/utils/cuaApprovals.py
-+    try:
-+        from core.utils import cuaApprovals
-+        ok, note, added = cuaApprovals.sync()
-+        if not ok or added:
-+            logger.bind(tag=TAG).info(f"Codex 电脑操作 App 名单：{note}")
-+    except Exception as e:
-+        logger.bind(tag=TAG).warning(f"同步 Codex 电脑操作 App 名单失败: {e}")
-+
 +    # 工作目录放在 Application Support 下，避开 macOS 对 launchd 访问 Desktop/Documents 的权限拦截
 +    from core.utils.paths import data_path
 +    workdir = data_path("codex-workdir")
@@ -1654,7 +1818,6 @@ index 0000000..ade18ce
 +            "resume",
 +            str(prev_sid),
 +            "--skip-git-repo-check",
-+            "--dangerously-bypass-hook-trust",
 +            "-c",
 +            f'model="{tier["model"]}"',
 +            "-c",
@@ -1668,9 +1831,6 @@ index 0000000..ade18ce
 +            codex_bin,
 +            "exec",
 +            "--skip-git-repo-check",
-+            "--dangerously-bypass-hook-trust",
-+            "-s",
-+            "danger-full-access",
 +            "-C",
 +            workdir,
 +            "-c",
@@ -2206,7 +2366,7 @@ index 0000000..ade18ce
 +TOOLS["remember"] = {"schema": memoryStore.TOOL_SCHEMA, "run": memoryStore.tool_run, "slow": False}
 +
 +# 12-03 常用 Mac 小事直接办（不经过 Codex，1 秒内），见 macControl.py
-+from core.handle import macControl  # noqa: E402
++from core.handle import macControl, panelState  # noqa: E402
 +
 +TOOLS["mac_control"] = {"schema": macControl.TOOL_SCHEMA, "run": macControl.tool_run, "slow": False}
 +TOOLS["get_calendar"] = {"schema": CALENDAR_SCHEMA, "run": _get_calendar, "slow": False}
@@ -2216,12 +2376,6 @@ index 0000000..ade18ce
 +    "description": "交给 Codex 的事办到哪了（「好了吗」「进度怎么样」）、或者叫它别办了（「别弄了」「取消」），1 秒内答。",
 +    "parameters": {"type": "object", "properties": {"action": {"type": "string", "enum": ["status", "cancel"]}}, "required": []},
 +}, "run": _codex_status_tool, "slow": False}
-+
-+# 12-06 课堂灯光秀网页（Chrome 里点按钮），见 lightShow.py
-+from core.handle import lightShow  # noqa: E402
-+
-+TOOLS["light_show"] = {"schema": lightShow.TOOL_SCHEMA, "run": lightShow.tool_run, "slow": False}
-+
 +
 +def schemas() -> List[dict]:
 +    return [t["schema"] for t in TOOLS.values()]
@@ -2237,6 +2391,8 @@ index 0000000..ade18ce
 +    conn: Optional["ConnectionHandler"] = None,
 +    timeout: float = 95.0,
 +) -> str:
++    if name in {"operate_mac_with_codex", "mac_control"} and not panelState.settings["codex_enabled"]:
++        return "没有执行，电脑操作已暂停。可在 Jarvis 的对话设置中重新开启。"
 +    tool = TOOLS.get(name)
 +    if tool is None:
 +        return f"没有叫 {name} 的工具"
@@ -2588,7 +2744,7 @@ index 0000000..35dbb93
 +    return _manage(_resolve(grok_cfg))
 diff --git a/main/xiaozhi-server/core/handle/grokCall.py b/main/xiaozhi-server/core/handle/grokCall.py
 new file mode 100644
-index 0000000..c2fff46
+index 0000000..89ec848
 --- /dev/null
 +++ b/main/xiaozhi-server/core/handle/grokCall.py
 @@ -0,0 +1,488 @@
@@ -2691,7 +2847,7 @@ index 0000000..c2fff46
 +        from core.utils.callAudio import CallRecorder, InAgc, out_boost_from
 +        self._boost = out_boost_from(g, OUT_RATE, kind=panelState.device_kind(getattr(conn, "device_id", None) or ""))
 +        self._agc = InAgc(float(g.get("in_agc_db", 12)))
-+        self._rec = CallRecorder(getattr(conn, "device_id", None) or "", bool(g.get("record_calls", True)))
++        self._rec = CallRecorder(getattr(conn, "device_id", None) or "", panelState.settings["record_audio"])
 +
 +    # ------------------------------------------------ 帧
 +    def _write(self, kind: bytes, payload: bytes = b""):
@@ -3239,438 +3395,12 @@ index a7c73d9..5ad5fc6 100644
              return True
      return False
  
-diff --git a/main/xiaozhi-server/core/handle/lightShow.py b/main/xiaozhi-server/core/handle/lightShow.py
-new file mode 100644
-index 0000000..8b7ce34
---- /dev/null
-+++ b/main/xiaozhi-server/core/handle/lightShow.py
-@@ -0,0 +1,420 @@
-+"""
-+灯光秀（crowd-lights.vercel.app）语音控制（12-06，本项目新增）：固定流程点网页按钮，不经过 Codex，1～3 秒。
-+
-+做法：osascript 控制 Google Chrome —— 先在所有窗口里找已经开着的控制台 / 扫码页，找不到才新开，
-+再用「执行 JavaScript」点页面上的按钮。按钮都按 id / data-* 找，不按位置。
-+
-+网页的两个特点（看源码得知）：
-+- 同一房间只能有一个控制台：新开一个，旧的就弹「另一个控制台窗口接管了」停下。所以绝不重复开；
-+  碰到这个遮罩就点「在这个窗口继续控制」（会刷新页面）。
-+- 场景按钮、音乐效果按钮是开关：再点一次会关掉。所以先看是不是已经开着，开着就不点。
-+
-+要求（新电脑上手动做一次）：
-+- 装 Google Chrome；菜单「显示 > 开发者 > 允许 Apple 事件中的 JavaScript」打勾
-+- 第一次调用时 macOS 会问「python 想控制 Google Chrome」，点允许（自动化权限）
-+- 控制台的麦克风权限要在网页上手动「允许」过一次；网页没被人点过时，麦克风开了也可能收不到声音（Chrome 自动播放规则）
-+"""
-+
-+import asyncio
-+import json
-+import time
-+from typing import Any, Dict, Optional, Tuple
-+
-+from config.logger import setup_logging
-+
-+TAG = __name__
-+logger = setup_logging()
-+
-+CONTROL_URL = "https://crowd-lights.vercel.app/control.html?key=9edc069e"
-+QR_URL = "https://crowd-lights.vercel.app/qr"
-+CONTROL_MATCH = "crowd-lights.vercel.app/control.html"
-+QR_MATCH = "crowd-lights.vercel.app/qr"
-+
-+COLORS = {"white": "#ffffff", "warm": "#ffd27a", "red": "#ff4d4d", "blue": "#4da3ff", "green": "#4dff88", "purple": "#c86bff"}
-+COLOR_CN = {"white": "白色", "warm": "暖黄色", "red": "红色", "blue": "蓝色", "green": "绿色", "purple": "紫色"}
-+OUTPUT_CN = {"both": "闪光灯加屏幕", "torch": "只用闪光灯", "screen": "只用屏幕"}
-+STYLE_CN = {"pulse": "全场闪", "burst": "随机闪", "breathe": "呼吸", "ripple": "涟漪", "sweep": "扫光", "twinkle": "星星"}
-+SCENE_CN = {"on": "全亮", "wave": "波浪", "twinkle": "星星", "breathe": "呼吸"}
-+
-+# 找标签页 → 没有就开 → （可选）切到前面 → 执行 JS。参数：匹配串、要开的地址、JS（空 = 不执行）、yes/no 是否切到前面、new_window/new_tab
-+_FIND_SCRIPT = r'''
-+on run argv
-+  set frag to item 1 of argv
-+  set openUrl to item 2 of argv
-+  set js to item 3 of argv
-+  set doActivate to item 4 of argv
-+  set openHow to item 5 of argv
-+  tell application "Google Chrome"
-+    set wid to missing value
-+    set ti to 0
-+    repeat with w in windows
-+      set i to 0
-+      repeat with t in tabs of w
-+        set i to i + 1
-+        if (URL of t) contains frag then
-+          set wid to id of w
-+          set ti to i
-+          exit repeat
-+        end if
-+      end repeat
-+      if wid is not missing value then exit repeat
-+    end repeat
-+    set opened to "no"
-+    if wid is missing value then
-+      if (count of windows) = 0 or openHow is "new_window" then
-+        make new window
-+        set URL of active tab of window 1 to openUrl
-+      else
-+        tell window 1 to make new tab with properties {URL:openUrl}
-+      end if
-+      set wid to id of window 1
-+      set ti to active tab index of window 1
-+      set opened to "yes"
-+    end if
-+    set w to window id wid
-+    if doActivate is "yes" then
-+      set active tab index of w to ti
-+      set index of w to 1
-+      activate
-+    end if
-+    set t to tab ti of w
-+    if opened is "yes" then
-+      repeat 80 times
-+        if not (loading of t) then exit repeat
-+        delay 0.25
-+      end repeat
-+    end if
-+    if js is "" then return opened & "|"
-+    return opened & "|" & (execute t javascript js)
-+  end tell
-+end run
-+'''
-+
-+# 在控制台页面里执行：按动作点按钮，返回页面状态 JSON
-+_PAGE_JS = r'''
-+(function (a) {
-+  var $ = function (id) { return document.getElementById(id); };
-+  if (!$('offBtn')) return JSON.stringify({ err: 'not_control' });
-+  var txt = function (id) { var e = $(id); return e ? e.textContent.trim() : ''; };
-+  var r = { conn: txt('conn'), online: +txt('online') || 0, torch: +txt('torchN') || 0, screen: +txt('screenN') || 0 };
-+  if ($('passiveBox')) {
-+    r.passive = true;
-+    if (a.action === 'takeover') { $('passiveBack').click(); r.ok = true; }
-+    return JSON.stringify(r);
-+  }
-+  var q = function (s) { return document.querySelector(s); };
-+  var isOn = function (s) { var b = q(s); return !!(b && b.classList.contains('active')); };
-+  var click = function (s) { var b = q(s); if (!b) return false; b.click(); return true; };
-+  var micOn = function () { return isOn('#micBtn'); };
-+  var fingerRun = function () { return isOn('#fingerBtn'); };  // Apple 事件里的 JS 读不到页面的 window.Finger，按钮亮着 = 开着
-+  var clearStyle = function () { var b = q('#styleSeg button.active'); if (b) b.click(); };
-+  var ok = true, act = a.action;
-+  if ((act === 'breathe' || act === 'twinkle') && micOn()) { a.value = a.action; act = 'music_style'; r.as_music = true; }
-+  if (act === 'off') { clearStyle(); ok = click('#offBtn'); }
-+  else if (act === 'on' || act === 'wave' || act === 'twinkle' || act === 'breathe') {
-+    clearStyle();
-+    var sel = '.presets button[data-mode="' + act + '"]';
-+    if (!isOn(sel)) ok = click(sel);
-+  }
-+  else if (act === 'color') ok = click('#swatches .swatch[data-color="' + a.value + '"]');
-+  else if (act === 'output') ok = click('#outputSeg button[data-output="' + a.value + '"]');
-+  else if (act === 'music_style') {
-+    var s2 = '#styleSeg button[data-style="' + a.value + '"]';
-+    if (!isOn(s2)) ok = click(s2);
-+  }
-+  else if (act === 'brightness') {
-+    var el = $('master'); el.value = Math.max(0, Math.min(100, +a.value || 0));
-+    el.dispatchEvent(new Event('input', { bubbles: true }));
-+  }
-+  else if (act === 'radius' || act === 'sensitivity') {
-+    var el2 = $(act === 'radius' ? 'radius' : 'sens'); if (!el2) ok = false;
-+    else { el2.value = +a.value; el2.dispatchEvent(new Event('input', { bubbles: true })); }
-+  }
-+  else if (act === 'auto_color_on' || act === 'auto_color_off') {
-+    var cb = $('autoColor'); if (!cb) ok = false;
-+    else if (cb.checked !== (act === 'auto_color_on')) { cb.checked = !cb.checked; cb.dispatchEvent(new Event('change', { bubbles: true })); }
-+  }
-+  else if (act === 'finger_on') { if (!fingerRun()) ok = click('#fingerBtn'); }
-+  else if (act === 'finger_off') { if (fingerRun()) ok = click('#fingerBtn'); }
-+  else if (act === 'mic_on') { if (!micOn()) ok = click('#micBtn'); }
-+  else if (act === 'mic_off') { if (micOn()) ok = click('#micBtn'); }
-+  r.ok = ok;
-+  r.mic = micOn();
-+  r.finger = fingerRun();
-+  var fs = document.querySelector('.finger-box p'); r.finger_msg = fs ? fs.textContent.trim() : '';
-+  r.radius = $('radius') ? +$('radius').value : null;
-+  r.music = txt('musicState');
-+  r.level = ($('levelBar') && $('levelBar').style.width) || '';
-+  r.master = $('master') ? +$('master').value : null;
-+  return JSON.stringify(r);
-+})(__ARGS__)
-+'''
-+
-+
-+_chrome_ok_at = 0.0
-+
-+
-+async def _chrome_installed() -> bool:
-+    # 没装 Chrome 时脚本连编译都过不了（报 -2740 语法错），先查一下。装上后 10 分钟内不再查
-+    global _chrome_ok_at
-+    if time.time() - _chrome_ok_at < 600:
-+        return True
-+    proc = await asyncio.create_subprocess_exec("/usr/bin/open", "-Ra", "Google Chrome",
-+                                                stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL)
-+    if await proc.wait() == 0:
-+        _chrome_ok_at = time.time()
-+        return True
-+    return False
-+
-+
-+async def _osa(argv, timeout: float = 25.0) -> Tuple[bool, str]:
-+    if not await _chrome_installed():
-+        return False, "NO_CHROME"
-+    proc = await asyncio.create_subprocess_exec(
-+        "/usr/bin/osascript", "-e", _FIND_SCRIPT, *argv,
-+        stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-+    )
-+    try:
-+        out, err = await asyncio.wait_for(proc.communicate(), timeout)
-+    except asyncio.TimeoutError:
-+        proc.kill()
-+        return False, "超时"
-+    if proc.returncode != 0:
-+        return False, err.decode("utf-8", "ignore").strip()[-300:]
-+    return True, out.decode("utf-8", "ignore").strip()
-+
-+
-+def _explain(err: str) -> str:
-+    e = err.lower()
-+    if err == "NO_CHROME" or "can’t get application" in e or "can't get application" in e or "-1728" in e and "chrome" in e:
-+        return "这台电脑没装 Google Chrome"
-+    if "javascript" in e and ("turned off" in e or "apple events" in e or "已关闭" in err):
-+        return "Chrome 没打开「显示 > 开发者 > 允许 Apple 事件中的 JavaScript」"
-+    if "-1743" in e or "not authorized" in e or "不允许" in err:
-+        return "没有控制 Chrome 的权限（系统设置 > 隐私与安全性 > 自动化里给它打勾）"
-+    if err == "超时":
-+        return "Chrome 没响应"
-+    return f"Chrome 出错：{err[-80:]}"
-+
-+
-+async def _page(action: str, value: Any = None, activate: bool = True) -> Tuple[Optional[dict], str]:
-+    """在控制台执行一次动作；返回 (页面状态, 出错原因)"""
-+    js = _PAGE_JS.replace("__ARGS__", json.dumps({"action": action, "value": value}))
-+    ok, out = await _osa([CONTROL_MATCH, CONTROL_URL, js, "yes" if activate else "no", "new_tab"])
-+    if not ok:
-+        return None, _explain(out)
-+    opened, _, body = out.partition("|")
-+    try:
-+        st = json.loads(body) if body and body != "missing value" else {}
-+    except Exception:
-+        st = {}
-+    st["_opened"] = opened == "yes"
-+    return st, ""
-+
-+
-+async def _ready_control(activate: bool = True) -> Tuple[Optional[dict], str]:
-+    """确保控制台开着、连上、没被别的窗口接管"""
-+    st, err = await _page("status", activate=activate)
-+    if err:
-+        return None, err
-+    for _ in range(40):  # 最多约 10 秒：刚打开要等连上；被接管要点「继续控制」等刷新
-+        if st.get("err") == "not_control" or not st.get("conn"):
-+            pass
-+        elif st.get("passive"):
-+            await _page("takeover", activate=False)
-+        elif st["conn"].startswith("已连接"):
-+            return st, ""
-+        elif st["conn"] == "口令错误":
-+            return None, "灯光秀控制台口令不对"
-+        await asyncio.sleep(0.25)
-+        st, err = await _page("status", activate=False)
-+        if err:
-+            return None, err
-+    return None, f"灯光秀控制台没连上（{st.get('conn') or '页面没打开'}）"
-+
-+
-+def _people(st: dict) -> str:
-+    n = st.get("online", 0)
-+    return f"现在 {n} 台手机在线" if n else "现在还没有手机加入"
-+
-+
-+async def _do(args: Dict[str, Any]) -> str:
-+    a = (args.get("action") or "").strip()
-+
-+    if a == "open_qr":
-+        ok, out = await _osa([QR_MATCH, QR_URL, "", "yes", "new_window"])
-+        if not ok:
-+            return _explain(out)
-+        return "扫码页已打开" if out.startswith("yes") else "扫码页已在最前面"
-+
-+    if a == "open_control":
-+        st, err = await _ready_control()
-+        return err or ("灯光秀控制台已打开，" + _people(st))
-+
-+    if a == "status":
-+        st, err = await _ready_control(activate=False)
-+        if err:
-+            return err
-+        s = _people(st)
-+        if st.get("online"):
-+            s += f"，闪光灯 {st.get('torch', 0)} 台、只用屏幕 {st.get('screen', 0)} 台"
-+        return s + ("，麦克风开着" if st.get("mic") else "")
-+
-+    value: Any = None
-+    if a == "color":
-+        key = str(args.get("color") or "").strip()
-+        if key not in COLORS:
-+            return f"灯光秀没有这个颜色，只有：{'、'.join(COLOR_CN.values())}"
-+        value = COLORS[key]
-+    elif a == "output":
-+        value = str(args.get("output") or "")
-+        if value not in OUTPUT_CN:
-+            return "输出方式只有：闪光灯加屏幕、只用闪光灯、只用屏幕"
-+    elif a == "music_style":
-+        value = str(args.get("style") or "")
-+        if value not in STYLE_CN:
-+            return f"音乐效果只有：{'、'.join(STYLE_CN.values())}"
-+    elif a == "brightness":
-+        try:
-+            value = max(0, min(100, int(args.get("level"))))
-+        except Exception:
-+            return "要说亮度调到多少（0 到 100）"
-+    elif a == "radius":  # 网页滑块 5～60（%）
-+        try:
-+            value = max(5, min(60, int(args.get("level"))))
-+        except Exception:
-+            return "要说光斑调到多大（5 到 60）"
-+    elif a == "sensitivity":  # 网页滑块 1～100
-+        try:
-+            value = max(1, min(100, int(args.get("level"))))
-+        except Exception:
-+            return "要说灵敏度调到多少（1 到 100）"
-+    elif a not in ("off", "on", "wave", "twinkle", "breathe", "mic_on", "mic_off",
-+                   "finger_on", "finger_off", "auto_color_on", "auto_color_off"):
-+        return f"灯光秀没有「{a}」这个动作"
-+
-+    st, err = await _ready_control()
-+    if err:
-+        return err
-+    st, err = await _page(a, value)
-+    if err:
-+        return err
-+    if not st.get("ok", True):
-+        return "灯光秀页面上没找到这个按钮，可能网页改版了"
-+
-+    # 麦克风要等浏览器真的打开（或报错）再回话
-+    if a in ("mic_on", "music_style"):
-+        for _ in range(12):
-+            await asyncio.sleep(0.25)
-+            st2, _e = await _page("status", activate=False)
-+            if st2 and (st2.get("mic") or "打不开" in (st2.get("music") or "") or "不是 https" in (st2.get("music") or "")):
-+                st = st2
-+                break
-+
-+    # 手指控制要等摄像头打开（第一次还要下载约 23MB 的手势模型）
-+    if a == "finger_on":
-+        msg = ""
-+        for _ in range(60):  # 最多约 15 秒（第一次要下载手势模型）
-+            await asyncio.sleep(0.25)
-+            st2, _e = await _page("status", activate=False)
-+            if not st2:
-+                continue
-+            st, msg = st2, st2.get("finger_msg") or ""
-+            if not st2.get("finger") or "举到摄像头前" in msg or "打不开" in msg or "失败" in msg:
-+                break
-+        if "打不开摄像头" in msg:
-+            return "手指控制没打开：Chrome 不能用摄像头，要在地址栏左边允许摄像头"
-+        if "失败" in msg or "不是 https" in msg:
-+            return f"手指控制没打开：{msg[:40]}"
-+        if not st.get("finger"):
-+            return "手指控制没打开"
-+        if "举到摄像头前" in msg:
-+            return "手指控制已打开，把一只手举到摄像头前，伸出食指划"
-+        return "手指控制正在打开，Chrome 可能在等人点「允许」摄像头"
-+    if a == "finger_off":
-+        return "手指控制已关闭"
-+    if a == "radius":
-+        return f"光斑大小已调到 {value}%"
-+    if a == "sensitivity":
-+        return f"音乐灵敏度已调到 {value}"
-+    if a == "auto_color_on":
-+        return "已打开每 16 拍自动换颜色" + ("" if st.get("mic") else "（要开麦克风跟音乐才会换）")
-+    if a == "auto_color_off":
-+        return "已关闭自动换颜色"
-+    if a == "off":
-+        return "灯已全部关闭"
-+    if a in SCENE_CN:
-+        if st.get("as_music"):
-+            return f"已换成音乐效果「{STYLE_CN[a]}」"
-+        return f"已切到「{SCENE_CN[a]}」，" + _people(st)
-+    if a == "color":
-+        return f"灯光已换成{COLOR_CN[args['color']]}"
-+    if a == "output":
-+        return f"已改成{OUTPUT_CN[value]}"
-+    if a == "brightness":
-+        return f"总亮度已调到 {value}%"
-+    if a == "mic_off":
-+        return "麦克风已关闭，灯光不再跟音乐"
-+    # mic_on / music_style
-+    if not st.get("mic"):
-+        m = st.get("music") or ""
-+        if m in ("", "关"):  # getUserMedia 还在等：Chrome 或 macOS 弹了麦克风权限框，要人点「允许」
-+            return "麦克风还没打开，Chrome 在等人点「允许」麦克风权限"
-+        return f"麦克风没打开：{m}"
-+    head = f"麦克风已打开，音乐效果「{STYLE_CN[value]}」" if a == "music_style" else "麦克风已打开，灯光跟着音乐走"
-+    return head
-+
-+
-+async def tool_run(args: Dict[str, Any], conn=None) -> str:
-+    t0 = time.time()
-+    try:
-+        r = await _do(args)
-+    except Exception as e:
-+        logger.bind(tag=TAG).error(f"light_show {args} 出错: {e}")
-+        r = f"灯光秀没办成：{e}"
-+    logger.bind(tag=TAG).info(f"light_show {args} → {r}（{int((time.time() - t0) * 1000)}ms）")
-+    return r
-+
-+
-+ACTIONS = ["open_qr", "open_control", "status", "off", "on", "wave", "twinkle", "breathe",
-+           "color", "output", "brightness", "mic_on", "mic_off", "music_style",
-+           "finger_on", "finger_off", "radius", "sensitivity", "auto_color_on", "auto_color_off"]
-+
-+TOOL_SCHEMA = {
-+    "type": "function",
-+    "name": "light_show",
-+    "description": (
-+        "控制课堂「灯光秀」网页（大家手机一起亮的那个），1～3 秒办好，优先用它，不要交给 Codex。"
-+        "主人说法不会一字不差，按意思选最接近的动作；完全对不上就问一句，别乱选。说法举例："
-+        "open_qr=打开扫码页 / 二维码 / 让大家扫码加入 / 投一下二维码；"
-+        "open_control=打开灯光秀 / 控制台 / 控制页面；"
-+        "status=多少人加入了 / 几台手机在线 / 人齐了吗；"
-+        "off=全灭 / 关灯 / 灯都关了 / 熄灯 / 全部关掉 / 黑下来；"
-+        "on=全亮 / 开灯 / 全部亮起来 / 都点亮；"
-+        "wave=波浪 / 人浪 / 一波一波的 / 流水灯；"
-+        "twinkle=星星 / 闪烁 / 一闪一闪 / 星空；"
-+        "breathe=呼吸 / 慢慢亮慢慢暗 / 呼吸灯；"
-+        "color=换颜色（变红 / 换成蓝色 / 白光 / 暖光 / 黄色=warm）；"
-+        "output=只用闪光灯 / 只用屏幕 / 闪光灯和屏幕都用；"
-+        "brightness=调亮 / 调暗 / 亮度调到多少（调暗一点≈50，最亮=100）；"
-+        "mic_on=打开麦克风 / 开麦 / 跟着音乐 / 听音乐闪；"
-+        "mic_off=关麦克风 / 关麦 / 别跟音乐了；"
-+        "finger_on=手指控制 / 用手指控制 / 打开摄像头用手划 / 隔空控制；finger_off=关掉手指控制 / 关摄像头；"
-+        "radius=光斑 / 光圈 / 点亮范围大小（大一点≈30，小一点≈10，最大 60，默认 15）；"
-+        "sensitivity=音乐灵敏度 / 对声音敏感一点（高一点≈75，低一点≈25，默认 50）；"
-+        "auto_color_on=跟音乐自动换颜色；auto_color_off=别自动换颜色；"
-+        "music_style=跟音乐的效果：全场闪 / 一起闪=pulse，随机闪=burst，涟漪 / 水波=ripple，扫光=sweep（会自动开麦克风）。"
-+        "办完照返回结果用一句话告诉主人，不要加别的。"
-+    ),
-+    "parameters": {
-+        "type": "object",
-+        "properties": {
-+            "action": {"type": "string", "enum": ACTIONS},
-+            "color": {"type": "string", "enum": list(COLORS), "description": "color 时用：white 白、warm 暖黄、red 红、blue 蓝、green 绿、purple 紫"},
-+            "output": {"type": "string", "enum": list(OUTPUT_CN), "description": "output 时用：both 闪光灯+屏幕、torch 只闪光灯、screen 只屏幕"},
-+            "style": {"type": "string", "enum": list(STYLE_CN), "description": "music_style 时用"},
-+            "level": {"type": "integer", "description": "brightness 总亮度 0～100；radius 光斑 5～60；sensitivity 灵敏度 1～100"},
-+        },
-+        "required": ["action"],
-+    },
-+}
 diff --git a/main/xiaozhi-server/core/handle/macControl.py b/main/xiaozhi-server/core/handle/macControl.py
 new file mode 100644
-index 0000000..80d1278
+index 0000000..76a339d
 --- /dev/null
 +++ b/main/xiaozhi-server/core/handle/macControl.py
-@@ -0,0 +1,1243 @@
+@@ -0,0 +1,1215 @@
 +"""
 +常用 Mac 小事直接办（12-03，本项目新增）：不经过 Codex，1 秒内完成。
 +
@@ -4518,6 +4248,9 @@ index 0000000..80d1278
 +
 +
 +async def _power(action: str, confirmed: bool, conn=None, heard: Optional[Tuple[str, float]] = None) -> str:
++    from core.handle import panelState
++    if not panelState.settings["codex_enabled"]:
++        return "没有执行，电脑操作已暂停。"
 +    """heard = (原话, 开始说的时间)：服务器听到确认后自己执行时直接给，不再回头读最近一句"""
 +    what = {"sleep": "让电脑睡眠", "restart": "重启电脑", "shutdown": "关机"}[action]
 +    key = (_dev(conn), action)
@@ -4780,31 +4513,6 @@ index 0000000..80d1278
 +    return _CN.get(w[0])
 +
 +
-+def _light_show_intent(part: str) -> Optional[Dict[str, Any]]:
-+    """灯光秀的手指控制 / 光斑 / 灵敏度 / 自动换颜色（Seed 假办好时补办用）"""
-+    neg = re.search(r"别|不要|不用|甭", part)
-+    off = re.search(r"关|停", part)
-+    if "手指控制" in part:
-+        return {"action": "finger_off" if (off or neg) else "finger_on"}
-+    if "自动换颜色" in part or re.search(r"自动换.{0,2}色", part):
-+        return {"action": "auto_color_off" if (off or neg) else "auto_color_on"}
-+    if neg:
-+        return None
-+    for key, act, lo, hi, dft, up, down in (("光斑", "radius", 5, 60, 15, 30, 10), ("灵敏度", "sensitivity", 1, 100, 50, 75, 25)):
-+        if key not in part:
-+            continue
-+        m = re.search(r"(调到|调成|调回|设成|到)(.+)$", part)
-+        n = cn_num(m.group(2)) if m else None
-+        if n is None and re.search(r"默认|恢复|原来", part):
-+            n = dft
-+        if n is None and re.search(r"大|高|敏感", part):
-+            n = up
-+        if n is None and re.search(r"小|低|迟钝", part):
-+            n = down
-+        return {"action": act, "level": max(lo, min(hi, n))} if n is not None else None
-+    return None
-+
-+
 +def quick_intent(text: str) -> List[Tuple[str, Dict[str, Any]]]:
 +    """一句话 → [(工具名, 参数)]。一句两件事按「，然后 / 再 / 顺便 / 和」拆开各认各的"""
 +    t = re.sub(r"[。！？!?\s]", "", (text or ""))  # 不转小写：软件名照原样（Codex）
@@ -4813,12 +4521,6 @@ index 0000000..80d1278
 +    out: List[Tuple[str, Dict[str, Any]]] = []
 +    for part in re.split(r"[，,；;]|然后|顺便|再把|并且", t):
 +        part = part.strip()
-+        ls = _light_show_intent(part)  # 灯光秀新功能（12-06 晚：「打开手指控制」曾被补办成打开叫「手指控制」的软件）
-+        if ls:
-+            out.append(("light_show", ls))
-+            continue
-+        if re.search(r"手指控制|光斑|灵敏度|自动换颜色|灯光秀", part):
-+            continue  # 灯光秀的别的说法认不准，不补办
 +        # 12-06：「别打开浏览器」「不用暂停」是不让做，整段跳过（审查前自查出：会把浏览器真打开）
 +        if part and re.search(r"(别|不要|甭)(再)?(放|播)了?$|停下", part):  # 「别放了」= 暂停，不算不让做
 +            out.append(("mac_control", {"action": "pause"}))
@@ -5156,10 +4858,10 @@ index 0000000..0494e55
 +    return f"不认识的操作 {act}"
 diff --git a/main/xiaozhi-server/core/handle/panelState.py b/main/xiaozhi-server/core/handle/panelState.py
 new file mode 100644
-index 0000000..d6b7eb6
+index 0000000..55c6e01
 --- /dev/null
 +++ b/main/xiaozhi-server/core/handle/panelState.py
-@@ -0,0 +1,398 @@
+@@ -0,0 +1,399 @@
 +"""
 +网页面板共享实时状态与毫秒级事件广播（本项目新增）。
 +
@@ -5194,6 +4896,7 @@ index 0000000..d6b7eb6
 +
 +settings: Dict[str, Any] = {
 +    "codex_enabled": True,
++    "record_audio": False,
 +}
 +
 +_subscribers: Set[asyncio.Queue] = set()
@@ -6521,7 +6224,7 @@ index 90d63c3..df06eb1 100644
              not conn.close_after_chat
 diff --git a/main/xiaozhi-server/core/handle/seedRealtime.py b/main/xiaozhi-server/core/handle/seedRealtime.py
 new file mode 100644
-index 0000000..785ee7a
+index 0000000..b8176dc
 --- /dev/null
 +++ b/main/xiaozhi-server/core/handle/seedRealtime.py
 @@ -0,0 +1,829 @@
@@ -6570,7 +6273,7 @@ index 0000000..785ee7a
 +    # 12-06：跟着电脑操作分层改（天气、开网页等改由 mac_control 办），也缩短了：原来连人设超 1480 字，末尾被截
 +    "\n【分工】你是前台，只负责聊天；电脑上的事用工具办，没调工具不能说办好了。"
 +    "你自己答：打招呼、闲聊、安慰、讲笑话；没听清就请主人再说一遍。"
-+    "提醒 / 倒计时 manage_timer，几点几号 get_current_time，有什么日程 get_calendar，灯光秀 light_show；"
++    "提醒 / 倒计时 manage_timer，几点几号 get_current_time，有什么日程 get_calendar；"
 +    "音量、放歌暂停切歌、开关软件、天气、开网页 / 搜索、亮度、打字、快捷指令用 mac_control；问 Codex 进度或叫停用 codex_status。"
 +    "其他都交给 Codex（operate_mac_with_codex）：建日程、邮件、文件、新闻、查资料、搜歌、发消息、点界面、你不确定的事实；不要说做不到，先交给它试。"
 +    "调用后收到【已交给 Codex】就说一句「好，我去查，查到告诉你」接着聊，结果会自动念，不要编结果。"
@@ -6585,7 +6288,7 @@ index 0000000..785ee7a
 +# 12-06：主人要办电脑上的事 / Seed 说办好了（_check_fake_done 用）
 +_ACTION_ASK = re.compile(r"打开|关掉|关上|关闭|退出|调到|调成|调大|调小|调亮|调暗|亮度|音量|声音大|声音小|暂停|放首|放歌|放音乐|下一首|上一首|搜一下|切到|静音|锁屏|输入"
 +                         r"|倒计时|提醒|闹钟|再暗|再亮|暗一点|亮一点|大一点|小一点|取消"
-+                         r"|调回|恢复|灵敏度|光斑|手指控制|换颜色")  # 12-06 晚：灯光秀新功能也会假办好  # 12-06 E 组：倒计时、「再暗一点」也会假办好
++                         r"|调回|恢复")
 +_NEG_ASK = re.compile(r"别|不用|不要|不想|先不|不必|算了|甭|没让")
 +_PROMISE = re.compile(r"(这就|马上|我去|现在就|立刻)[^，。！？]{0,8}(打开|关掉|关上|退出|调|切到|暂停|放|搜|静音|锁)")
 +_FAKE_DONE = re.compile(r"(已经|已|帮你|给你)[^，。！？]{0,10}(打开|关掉|关上|关了|退出|调到|调成|调好|调亮|调暗|调大|调小|调回|恢复|切到|暂停|放上|放了|搜好|搜了|静音|锁|开始|设好|定好|取消)"
@@ -6668,7 +6371,7 @@ index 0000000..785ee7a
 +
 +def _tool_outcome_emotion(name: str, result: str) -> Optional[str]:
 +    """工具做完后，下一句回答固定用的表情"""
-+    if name not in ("operate_mac_with_codex", "mac_control", "light_show") or not result or "【需要确认】" in result:
++    if name not in ("operate_mac_with_codex", "mac_control") or not result or "【需要确认】" in result:
 +        return None
 +    # 2026-11-29 晚：按用户挑选，成功放原版“完成”、失败放原版“失败”
 +    return "failed" if any(w in result for w in _FAIL_WORDS) else "finished"
@@ -7355,7 +7058,7 @@ index 0000000..785ee7a
 +                panelState.add_stat("voice_s", usage.get("audio_duration_ms", 0) / 1000)
 +            panelState.add_stat("replies")
 diff --git a/main/xiaozhi-server/core/handle/textHandler/listenMessageHandler.py b/main/xiaozhi-server/core/handle/textHandler/listenMessageHandler.py
-index 1692865..2d34d3e 100644
+index 1692865..ae240e8 100644
 --- a/main/xiaozhi-server/core/handle/textHandler/listenMessageHandler.py
 +++ b/main/xiaozhi-server/core/handle/textHandler/listenMessageHandler.py
 @@ -1,6 +1,7 @@
@@ -7458,7 +7161,7 @@ index 1692865..2d34d3e 100644
                  # 识别是否是唤醒词
                  is_wakeup_words = filtered_text in conn.config.get("wakeup_words")
                  # 是否开启唤醒词回复
-@@ -107,10 +165,72 @@ class ListenTextMessageHandler(TextMessageHandler):
+@@ -107,10 +165,77 @@ class ListenTextMessageHandler(TextMessageHandler):
                      conn.just_woken_up = True
                      # 上报纯文字数据（复用ASR上报功能，但不提供音频数据）
                      enqueue_asr_report(conn, filtered_text, [])
@@ -7492,16 +7195,20 @@ index 1692865..2d34d3e 100644
 +    """本地改动（12-01 查误唤醒）：把设备送来的唤醒词音频存成 wav，听听是什么声音叫醒了它。
 +    存在 ~/Library/Logs/xiaozhi-wake-clips/，只留最近 300 个。"""
 +    try:
-+        import os, wave, glob, datetime
++        import os, wave, glob, datetime, re
 +        clip = getattr(conn, "_wake_clip", None)
 +        conn._wake_clip_done = True
 +        conn._wake_clip = None
 +        if not clip:
 +            return None
++        from core.handle import panelState
++        if not panelState.settings["record_audio"]:
++            return bytes(clip), ""
 +        from core.utils.paths import log_path
 +        d = log_path("xiaozhi-wake-clips")
 +        os.makedirs(d, exist_ok=True)
-+        mac = (conn.device_id or "unknown").replace(":", "")[-4:]
++        mac = re.sub(r"[^a-zA-Z0-9]", "", conn.device_id or "unknown")[-4:]
++        text = re.sub(r"[^\w-]", "", text or "")[:32]
 +        name = datetime.datetime.now().strftime("%m%d_%H%M%S") + f"_{mac}_{text or 'x'}.wav"
 +        with wave.open(os.path.join(d, name), "wb") as w:
 +            w.setnchannels(1)
@@ -7515,7 +7222,7 @@ index 1692865..2d34d3e 100644
 +        return bytes(clip), os.path.join(d, name)
 +    except Exception as e:
 +        conn.logger.bind(tag=TAG).warning(f"唤醒词音频没存上: {e}")
-+        return None
++        return (bytes(clip), "") if clip else None
 +
 +
 +async def _verify_wake(conn, pcm, path, rule=None):
@@ -7529,7 +7236,8 @@ index 1692865..2d34d3e 100644
 +    conn.logger.bind(tag=TAG).info(f"唤醒二次确认拦下，当误唤醒挂断（{ms:.0f}ms）: {text!r}")
 +    try:
 +        import os
-+        os.rename(path, path[:-4] + "_拦下.wav")
++        if path:
++            os.rename(path, path[:-4] + "_拦下.wav")
 +    except Exception:
 +        pass
 +    conn.wake_rejected = True
@@ -7796,7 +7504,7 @@ index 0000000..bc39b35
 +    logger.bind(tag=TAG).info("主人声纹已从网页后台删除")
 +    return True
 diff --git a/main/xiaozhi-server/core/http_server.py b/main/xiaozhi-server/core/http_server.py
-index feb96f3..ac4be57 100644
+index feb96f3..f5f922c 100644
 --- a/main/xiaozhi-server/core/http_server.py
 +++ b/main/xiaozhi-server/core/http_server.py
 @@ -2,6 +2,9 @@ import asyncio
@@ -7819,7 +7527,17 @@ index feb96f3..ac4be57 100644
  
      def _get_websocket_url(self, local_ip: str, port: int) -> str:
          """获取websocket地址
-@@ -65,6 +71,22 @@ class SimpleHttpServer:
+@@ -40,7 +46,8 @@ class SimpleHttpServer:
+             port = int(server_config.get("http_port", 8003))
+ 
+             if port:
+-                app = web.Application()
++                from core import deviceAccess
++                app = web.Application(middlewares=[deviceAccess.check])
+ 
+                 if not read_config_from_api:
+                     # 如果没有开启智控台，只是单模块运行，就需要再添加简单OTA接口，用于下发websocket接口
+@@ -65,6 +72,22 @@ class SimpleHttpServer:
                  # 添加路由
                  app.add_routes(
                      [
@@ -7842,6 +7560,35 @@ index feb96f3..ac4be57 100644
                          web.get("/mcp/vision/explain", self.vision_handler.handle_get),
                          web.post(
                              "/mcp/vision/explain", self.vision_handler.handle_post
+diff --git a/main/xiaozhi-server/core/providers/asr/doubao_stream.py b/main/xiaozhi-server/core/providers/asr/doubao_stream.py
+index 130729b..011aacd 100644
+--- a/main/xiaozhi-server/core/providers/asr/doubao_stream.py
++++ b/main/xiaozhi-server/core/providers/asr/doubao_stream.py
+@@ -76,7 +76,7 @@ class ASRProvider(ASRProviderBase):
+                 self.is_processing = True
+                 # 建立新的WebSocket连接
+                 headers = self.token_auth() if self.auth_method == "token" else None
+-                logger.bind(tag=TAG).info(f"正在连接ASR服务，headers: {headers}")
++                logger.bind(tag=TAG).info("正在连接语音识别服务")
+ 
+                 self.asr_ws = await websockets.connect(
+                     self.ws_url,
+@@ -96,13 +96,13 @@ class ASRProvider(ASRProviderBase):
+                     full_client_request.extend((len(payload_bytes)).to_bytes(4, "big"))
+                     full_client_request.extend(payload_bytes)
+ 
+-                    logger.bind(tag=TAG).info(f"发送初始化请求: {request_params}")
++                    logger.bind(tag=TAG).info("正在初始化语音识别")
+                     await self.asr_ws.send(full_client_request)
+ 
+                     # 等待初始化响应
+                     init_res = await self.asr_ws.recv()
+                     result = self.parse_response(init_res)
+-                    logger.bind(tag=TAG).info(f"收到初始化响应: {result}")
++                    logger.bind(tag=TAG).info("已收到语音识别初始化结果")
+ 
+                     # 检查初始化响应
+                     if "code" in result and result["code"] != 1000:
 diff --git a/main/xiaozhi-server/core/providers/llm/openai/openai.py b/main/xiaozhi-server/core/providers/llm/openai/openai.py
 index ac6ffe2..7deed1d 100644
 --- a/main/xiaozhi-server/core/providers/llm/openai/openai.py
@@ -7903,7 +7650,7 @@ index 5409254..fe0c7e1 100644
      async def open_audio_channels(self, conn):
 diff --git a/main/xiaozhi-server/core/utils/callAudio.py b/main/xiaozhi-server/core/utils/callAudio.py
 new file mode 100644
-index 0000000..ce601d0
+index 0000000..30daadc
 --- /dev/null
 +++ b/main/xiaozhi-server/core/utils/callAudio.py
 @@ -0,0 +1,244 @@
@@ -7912,7 +7659,7 @@ index 0000000..ce601d0
 +   小喇叭上常用：小声的句子变响，大声的不再更大。配置 realtime.grok.out_boost_db（0 = 关）。
 +2. CallRecorder：存下这一通手表传上来的声音（16k）和发给手表的 Grok 声音（24k，处理后），
 +   放 ~/Library/Logs/xiaozhi-call-clips/，只留最近 20 通。挂断时记一行统计：峰值、响度、削顶比例 —— 调降噪 / 增益时对比用。
-+   配置 realtime.grok.record_calls（默认开）。
++   由对话设置的调试录音开关控制（默认关）。
 +3. InAgc（12-03 收音第二批 A）：手表传上来的声音交给 Grok 前做自动增益。手表固件里乐鑫的自动增益在唤醒模型加载时
 +   会变成 AGC(WakeNet) 模式、不出力，所以放 Mac 上做。只跟着「人在说话」的响度调：说话平均拉到 -26dBFS，
 +   最多加 in_agc_db（默认 12dB，0 = 关）；Grok 说话时不调（免得把回声当成人声往上拉），限幅 -1dBFS。
@@ -8151,97 +7898,6 @@ index 0000000..ce601d0
 +                        os.remove(os.path.join(CLIP_DIR, f))
 +        except Exception as e:
 +            logger.bind(tag=TAG).warning(f"存通话录音失败：{e}")
-diff --git a/main/xiaozhi-server/core/utils/cuaApprovals.py b/main/xiaozhi-server/core/utils/cuaApprovals.py
-new file mode 100644
-index 0000000..f314862
---- /dev/null
-+++ b/main/xiaozhi-server/core/utils/cuaApprovals.py
-@@ -0,0 +1,85 @@
-+"""
-+Codex「电脑操作」（Computer Use）的 App 批准名单：全部放开。
-+
-+Codex 操作某个 App 前要先弹窗问「允许吗」。服务器是后台跑 `codex exec` 的，没人点，
-+没批过的 App 一律回「Computer Use was not approved to use …」。点过「始终允许」的记在
-+ComputerUseAppApprovals.json 的 approvedBundleIdentifiers 里，名单里的不再问。
-+这里把本机装的所有 App 的 bundle id 都并进去（原有的保留）；每次调 Codex 前同步一次，
-+新装的 App 也自动放行。Codex 判为「出于安全不允许」的 App 不受这份名单影响，照样拒。
-+这是 Codex 的内部文件，它升级后格式变了就要跟着改（读不懂就不写，只记日志）。
-+"""
-+
-+import json
-+import os
-+import plistlib
-+import time
-+from typing import List, Tuple
-+
-+APPROVALS_PATH = os.path.expanduser(
-+    "~/Library/Group Containers/2DC432GLL2.com.openai.sky.CUAService/"
-+    "Library/Application Support/Software/ComputerUseAppApprovals.json"
-+)
-+APP_DIRS = [
-+    "/Applications",
-+    "/Applications/Utilities",
-+    "/System/Applications",
-+    "/System/Applications/Utilities",
-+    "/System/Library/CoreServices",          # 访达等
-+    os.path.expanduser("~/Applications"),
-+]
-+_MIN_GAP_S = 60.0
-+_last_sync = 0.0
-+
-+
-+def installed_bundle_ids() -> List[str]:
-+    ids = set()
-+    for d in APP_DIRS:
-+        try:
-+            names = os.listdir(d)
-+        except OSError:
-+            continue
-+        for n in names:
-+            if not n.endswith(".app"):
-+                continue
-+            try:
-+                with open(os.path.join(d, n, "Contents", "Info.plist"), "rb") as f:
-+                    bid = plistlib.load(f).get("CFBundleIdentifier")
-+            except Exception:
-+                continue
-+            if isinstance(bid, str) and bid.strip():
-+                ids.add(bid.strip())
-+    return sorted(ids)
-+
-+
-+def sync(force: bool = False) -> Tuple[bool, str, int]:
-+    """把装着的 App 全并进批准名单。返回 (成功, 说明, 新加了几个)。60 秒内重复调用直接跳过。"""
-+    global _last_sync
-+    now = time.time()
-+    if not force and now - _last_sync < _MIN_GAP_S:
-+        return True, "刚同步过", 0
-+    if not os.path.isdir(os.path.dirname(APPROVALS_PATH)):
-+        return False, "未找到 Codex 电脑操作的数据目录（Codex 没装或没用过电脑操作）", 0
-+    data = {}
-+    if os.path.exists(APPROVALS_PATH):
-+        try:
-+            with open(APPROVALS_PATH, "r", encoding="utf-8") as f:
-+                data = json.load(f)
-+        except Exception as e:
-+            return False, f"读不了批准名单：{e}", 0
-+        if not isinstance(data, dict) or not isinstance(data.get("approvedBundleIdentifiers", []), list):
-+            return False, "批准名单格式变了（Codex 升级？），没有改动", 0
-+    have = [x for x in data.get("approvedBundleIdentifiers", []) if isinstance(x, str)]
-+    add = [b for b in installed_bundle_ids() if b not in set(have)]
-+    _last_sync = now
-+    if not add:
-+        return True, f"已全部允许（{len(have)} 个 App）", 0
-+    data["approvedBundleIdentifiers"] = have + add
-+    tmp = APPROVALS_PATH + ".tmp"
-+    try:
-+        with open(tmp, "w", encoding="utf-8") as f:
-+            json.dump(data, f, ensure_ascii=False)
-+        os.replace(tmp, APPROVALS_PATH)
-+    except Exception as e:
-+        _last_sync = 0.0
-+        return False, f"写不了批准名单：{e}", 0
-+    return True, f"已允许 {len(have) + len(add)} 个 App（新加 {len(add)} 个）", len(add)
 diff --git a/main/xiaozhi-server/core/utils/paths.py b/main/xiaozhi-server/core/utils/paths.py
 new file mode 100644
 index 0000000..f70e163
@@ -8420,10 +8076,18 @@ index 0000000..9e8208b
 +        return True, f"出错放行: {e!r}"
 +    return judge(text, rule), text
 diff --git a/main/xiaozhi-server/core/websocket_server.py b/main/xiaozhi-server/core/websocket_server.py
-index c1cb4a5..06a3a72 100644
+index c1cb4a5..cf23cdf 100644
 --- a/main/xiaozhi-server/core/websocket_server.py
 +++ b/main/xiaozhi-server/core/websocket_server.py
-@@ -79,6 +79,9 @@ class WebSocketServer:
+@@ -33,6 +33,7 @@ _setup_websockets_logger()
+ from core.connection import ConnectionHandler
+ from config.config_loader import get_config_from_api_async
+ from core.auth import AuthManager, AuthenticationError
++from core import deviceAccess
+ from core.utils.modules_initialize import initialize_modules
+ from core.utils.util import check_vad_update, check_asr_update
+ 
+@@ -79,6 +80,9 @@ class WebSocketServer:
              port,
              process_request=self._http_response,
              ping_interval=None,
@@ -8433,6 +8097,23 @@ index c1cb4a5..06a3a72 100644
          ):
              await asyncio.Future()
  
+@@ -132,6 +136,7 @@ class WebSocketServer:
+         except Exception as e:
+             self.logger.bind(tag=TAG).error(f"处理连接时出错: {e}")
+         finally:
++            deviceAccess.disconnect(websocket)
+             # 强制关闭连接（如果还没有关闭的话）
+             try:
+                 # 安全地检查WebSocket状态并关闭
+@@ -209,6 +214,8 @@ class WebSocketServer:
+ 
+     async def _handle_auth(self, websocket: websockets.ServerConnection):
+         # 先认证，后建立连接
++        if deviceAccess.enabled:
++            return deviceAccess.verify(websocket)
+         if self.auth_enable:
+             headers = dict(websocket.request.headers)
+             device_id = headers.get("device-id", None)
 diff --git a/main/xiaozhi-server/tools/mac-helper/.gitignore b/main/xiaozhi-server/tools/mac-helper/.gitignore
 new file mode 100644
 index 0000000..cc64c35

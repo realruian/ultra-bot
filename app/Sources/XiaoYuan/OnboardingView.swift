@@ -1,442 +1,110 @@
-// 首次引导（12-03）：新装 Jarvis 的人打开主窗口，先走这个向导。一屏一件事，像新 Mac 的开机设置：
-//   欢迎 → 检查这台 Mac → 权限 → 选主 bot → 连手表 → 试通话 → 完成
-// 已经满足的项也照样转一下再打勾（让人看到「检查过了」），不直接跳过；满足了自动进下一步，不满足就停在那一行给修复按钮。
-// 什么时候显示：没走完过（UserDefaults onboarded）且启动时有一项不满足（含：没有在线的手表）；全都满足就记成走完，不打扰。
-// 重新走一遍：设置窗口「首次引导」。
-// 12-06 起专注 Seed：Seed 模式下没有 Grok Bot / BlackHole / 选主 bot，权限只剩日历，试通话看服务器听写到了一句话就算听到；Grok 那套留着，选了 Grok 模型才走。
-
+// 第一次打开 Jarvis。基础通话走一条路径，选装功能单独申请权限。
 import AppKit
-import AVFoundation
-import BridgeCore
 import SwiftUI
-
-/// 系统录音权限（截 Grok Bot 的声音要它）：没有公开接口能查，用系统 TCC 的预检（读不到就当没问过，最后的试通话会验）
-enum AudioCapturePerm {
-    private typealias Preflight = @convention(c) (CFString, CFDictionary?) -> Int
-    private static let fn: Preflight? = {
-        guard let h = dlopen("/System/Library/PrivateFrameworks/TCC.framework/TCC", RTLD_NOW),
-              let s = dlsym(h, "TCCAccessPreflight") else { return nil }
-        return unsafeBitCast(s, to: Preflight.self)
-    }()
-    /// 0 允许 / 1 拒绝 / 2 没问过
-    /// 接口不在了（以后的 macOS）就当允许：不然权限那步永远过不去；真没权限的话试通话会听不到 Grok（12-03 审查）
-    static var status: Int { fn?("kTCCServiceAudioCapture" as CFString, nil) ?? 0 }
-
-    /// 没问过：建一下全局截声再拆掉，系统就会弹窗问；拒绝过：只能去系统设置里开
-    static func request() {
-        if status == 1 {
-            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AudioCapture")!)
-            return
-        }
-        DispatchQueue.global().async { _ = try? AppTap(bundlePrefix: "*", mute: false) { _ in } }
-    }
-}
-
-/// 清单步骤里的一行
-struct ObItem {
-    let title: String
-    let why: String
-    let ok: Bool
-    var fix: (String, () -> Void)? = nil
-    var icon = "circle"     // 行首图标（SF Symbol，12-06 引导重做）
-    var waiting = false     // 不是出错、是在等它自己好（正在安装）：显示转圈，不显示感叹号
-    var op: String? = nil   // 修复按钮走的 Ops 动作：失败原因写在这一行下面（12-03：原来只在主窗口底部提示条里显示，引导页看不到）
-    var optional = false    // 可选项（12-06 Codex）：没好也不卡引导，行里留着说明和按钮
-}
-
-@MainActor
-enum Onboarding {
-    static let key = "onboarded"
-    static var done: Bool { UserDefaults.standard.bool(forKey: key) }
-
-    /// 手表现在能不能说「Jarvis」叫醒（12-03 演示前固件里关了，只用左键；固件 audio_service.cc kWakeWordOn）。文案跟着它
-    nonisolated static let wakeWordOn = false
-    /// StopWatch / superbot 的唤醒词（12-06 superbot 换成 Alexa，固件 --wake-word wn9_alexa；产品名仍叫 Jarvis）
-    nonisolated static let wakeWord = "Alexa"
-    /// 现在连着的是不是 superbot（引导文案按设备写：superbot 开着语音唤醒，StopWatch 关着）
-    static var isSuperbot: Bool { (watch?.info["model"] ?? "").lowercased().contains("superbot") || watch?.name == "superbot" }
-    static var callHow: String { isSuperbot || wakeWordOn ? "说“\(wakeWord)”" : "按左键" }
-    /// 设备名：连上了用它的名字，没连上叫「设备」
-    static var devName: String { watch?.name ?? "设备" }
-
-    enum Step: Int, CaseIterable { case welcome, mac, perms, bot, watch, call, done }
-    /// 顶部「第 n 步，共 n 步」只数这几步；选主 bot 只有 Grok 模式才有
-    static var titled: [Step] { grok ? [.mac, .perms, .bot, .watch, .call] : [.mac, .perms, .watch, .call] }
-    static var grok: Bool { model.grokMode }
-    /// 这一步的下一步 / 上一步（Seed 跳过选主 bot）
-    static func next(_ s: Step) -> Step {
-        let n = Step(rawValue: s.rawValue + 1) ?? .done
-        return n == .bot && !grok ? .watch : n
-    }
-    static func prev(_ s: Step) -> Step? {
-        guard let p = Step(rawValue: s.rawValue - 1) else { return nil }
-        return p == .bot && !grok ? .perms : p
-    }
-
-    private static var store: PanelStore { PanelStore.shared }
-    private static var model: AppModel { AppModel.shared }
-    private static func has(_ id: String) -> Bool { model.problems.contains { $0.id == id } }
-
-    // MARK: 每一项满不满足
-
-    static var grokOk: Bool { !has("grok") && store.botsLoaded && store.botRosterOk && !store.botAll.isEmpty }
-    static var mainOk: Bool { store.botMainFound }
-    static var watch: Dev? { store.devices.first { $0.reachable } }
-    static var testOk: Bool { store.obSawCall && store.obMicOk == true }
-
-    static var macItems: [ObItem] {
-        let server: ObItem = {
-            if model.serverReachable { return ObItem(title: "Jarvis 服务器", why: "", ok: true, icon: "server.rack") }
-            if ServerHost.notInApplications {
-                return ObItem(title: "Jarvis 服务器", why: "请先退出 Jarvis，将它拖到“应用程序”文件夹，然后从“应用程序”中打开。", ok: false, icon: "server.rack")
-            }
-            if ServerHost.installing {
-                return ObItem(title: "Jarvis 服务器", why: "正在安装…", ok: false, icon: "server.rack", waiting: true)
-            }
-            if let err = ServerHost.installError {
-                return ObItem(title: "Jarvis 服务器", why: err, ok: false,
-                              fix: ("重试", { ServerHost.installIfNeeded { NSLog("服务器：\($0)") } }), icon: "server.rack")
-            }
-            if ServerHost.mode == .none && !ServerHost.bundledInstalled {
-                return ObItem(title: "Jarvis 服务器", why: "此 App 中未包含服务器。请使用完整安装包重新安装。", ok: false, icon: "server.rack")
-            }
-            if ServerHost.agent.status == .requiresApproval {
-                return ObItem(title: "Jarvis 服务器", why: "前往“系统设置”>“通用”>“登录项”，然后打开 Jarvis。", ok: false,
-                              fix: ("打开“登录项”设置", { model.openLoginItemsSettings() }), icon: "server.rack")
-            }
-            // 刚装好 / 刚开 App 时服务器要十几秒才起来：先转圈，40 秒还没好再给「重启服务器」（12-06 验收：一上来就摆按钮像出了错）
-            if Date().timeIntervalSince(store.obStepAt) < 40 {
-                return ObItem(title: "Jarvis 服务器", why: "正在启动…", ok: false, icon: "server.rack", waiting: true)
-            }
-            return ObItem(title: "Jarvis 服务器", why: "启动时间较长。", ok: false, fix: ("重启服务器", { model.perform(.restartServer) }), icon: "server.rack", op: "server")
-        }()
-        let firewall = ObItem(title: "防火墙", why: "防火墙可能会阻止设备连接。前往“系统设置”>“网络”>“防火墙”>“选项”，允许 python3.10 传入连接，或关闭防火墙。",
-                              ok: store.obFirewallOk, fix: ("打开“防火墙”设置", {
-                                  NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.Network-Settings.extension?Firewall")!)
-                              }), icon: "shield")
-        let sleep = ObItem(title: "防止睡眠", why: "Mac 睡眠时设备无法连接。合上盖子仍会睡眠。", ok: model.sleepBlocked, icon: "moon.zzz")
-        guard grok else { return [server, firewall, sleep] }
-        return [
-            server,
-            ObItem(title: "Grok Bot", why: has("grok") ? "通话需要 Grok Bot 保持打开，被其他窗口遮挡不影响。" : "请打开并登录 Grok Bot。",
-                   ok: grokOk, fix: has("grok") ? ("打开 Grok Bot", { model.perform(.openGrokBot) }) : nil, icon: "app.badge", op: "grok"),
-            firewall,
-            ObItem(title: "虚拟声卡 BlackHole", why: "请在“终端”中运行 brew install --cask blackhole-2ch，然后运行 sudo killall coreaudiod。",
-                   ok: !has("blackhole"), fix: ("拷贝命令", {
-                       NSPasteboard.general.clearContents()
-                       NSPasteboard.general.setString("brew install --cask blackhole-2ch && sudo killall coreaudiod", forType: .string)
-                   }), icon: "waveform"),
-        ]
-    }
-
-    static var permItems: [ObItem] {
-        let cal = ObItem(title: "日历", why: "用于回答日程相关的问题。", ok: !has("calendar"), fix: ("允许", { model.perform(.calendar) }), icon: "calendar")
-        guard grok else { return [cal] + lightItems + [codexItem] }
-        let cap = store.obAudioCapture
-        return [
-            ObItem(title: "辅助功能", why: "控制 Grok Bot 启停通话", ok: !has("ax"), fix: ("打开“系统设置”", { model.perform(.accessibility) }), icon: "accessibility"),
-            ObItem(title: "麦克风", why: "设备声音经虚拟声卡 BlackHole 传给 Grok Bot，系统会将其识别为麦克风。", ok: !has("mic"), fix: ("允许", { model.perform(.microphone) }), icon: "mic"),
-            ObItem(title: "系统录音", why: "转发 Grok Bot 声音给设备", ok: cap == 0 || testOk,
-                   fix: (cap == 1 ? "打开“系统设置”" : "允许", { AudioCapturePerm.request() }), icon: "speaker.wave.2"),
-        ]
-    }
-
-    // MARK: 灯光秀（12-06）：服务器 lightShow.py 用 AppleScript 控制 Chrome 里的控制台网页，三样都要在新 Mac 上手动开一次
-
-    static let chromeID = "com.google.Chrome"
-    static var chromeInstalled: Bool { NSWorkspace.shared.urlForApplication(withBundleIdentifier: chromeID) != nil }
-
-    // Chrome「允许 Apple 事件中的 JavaScript」不在 App 里查：读 Chrome 的 Preferences 会被系统挡（12-06 实测，终端能读、App 里读不到）。
-    // 由「打开控制台」那一下检查：服务器真的去控制 Chrome，没开的话回原因，红字显示在这一行下面
-
-    static var lightItems: [ObItem] {
-        let chrome = ObItem(title: "Google Chrome", why: "灯光秀控制台在 Chrome 中运行。", ok: chromeInstalled,
-                            fix: ("下载 Chrome", { NSWorkspace.shared.open(URL(string: "https://www.google.com/chrome/")!) }), icon: "globe",
-                            optional: true)   // 12-06 审查：灯光秀不是通话必需，卡住不能挡后面连设备
-        let show = ObItem(title: "灯光秀控制台", why: "先在 Chrome 中选取“显示”>“开发者”>“允许 Apple 事件中的 JavaScript”。打开控制台时，如果系统询问是否允许控制 Google Chrome，点按“好”；然后在控制台网页上打开一次麦克风并点按“允许”。",
-                          ok: UserDefaults.standard.bool(forKey: "ob.lightShowOk"),
-                          fix: ("打开控制台", {
-                              Ops.shared.run("lightshow", running: "正在打开…", done: "已打开") {
-                                  try await Net.post("api/panel/action", ["action": "light_show_check"], timeout: 40)
-                                  UserDefaults.standard.set(true, forKey: "ob.lightShowOk")
-                              }
-                          }), icon: "lightbulb", op: "lightshow", optional: true)
-        return [chrome, show]
-    }
-
-    // MARK: Codex（12-06，可选）：服务器写死的常用指令以外，交给本机 Codex 办（assistantTools._find_codex_bin，路径同那边）。
-    // 没装 / 没登录不卡引导。要看界面、点鼠标的事要 Codex App（自带「电脑操作」），只装 CLI 只能跑命令
-
-    static var codexBin: String? {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        return [
-            "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
-            "/Applications/Codex.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
-            "/opt/homebrew/bin/codex", "/usr/local/bin/codex", home + "/.local/bin/codex",
-        ].first { FileManager.default.isExecutableFile(atPath: $0) }
-    }
-    static var codexApp: URL? {
-        ["/Applications/Codex.app", "/Applications/ChatGPT.app"].map { URL(fileURLWithPath: $0) }
-            .first { FileManager.default.fileExists(atPath: $0.appending(path: "Contents/Resources/codex-cli").path) }
-    }
-    /// 登录过 = ~/.codex/auth.json 在（codex login 写的）
-    static var codexLoggedIn: Bool {
-        FileManager.default.fileExists(atPath: FileManager.default.homeDirectoryForCurrentUser.appending(path: ".codex/auth.json").path)
-    }
-
-    static var codexItem: ObItem {
-        let title = "Codex（可选）"
-        guard codexBin != nil else {
-            return ObItem(title: title, why: "用于完成常用指令以外的电脑操作。安装 Codex App 并登录 ChatGPT 账户。", ok: false,
-                          fix: ("下载 Codex", { NSWorkspace.shared.open(URL(string: "https://openai.com/codex/")!) }),
-                          icon: "terminal", optional: true)
-        }
-        guard codexLoggedIn else {
-            if let app = codexApp {
-                return ObItem(title: title, why: "Codex 未登录。打开 Codex 并登录 ChatGPT 账户。", ok: false,
-                              fix: ("打开 Codex", { NSWorkspace.shared.open(app) }), icon: "terminal", optional: true)
-            }
-            return ObItem(title: title, why: "Codex 未登录。请在“终端”中运行 codex login。", ok: false,
-                          fix: ("拷贝命令", {
-                              NSPasteboard.general.clearContents()
-                              NSPasteboard.general.setString("codex login", forType: .string)
-                          }), icon: "terminal", optional: true)
-        }
-        return ObItem(title: title, why: codexApp == nil ? "已安装命令行版本；需要操作界面时，请安装 Codex App。" : "", ok: true,
-                      icon: "terminal", optional: true)
-    }
-
-    /// 防火墙开着、又没放行服务器用的 python → 手表连不进来（12-03 审查）。在后台线程跑 socketfilterfw，结果放 store
-    static func checkFirewall() {
-        let py: String = {
-            if ServerHost.legacyLoaded {
-                let venv = FileManager.default.homeDirectoryForCurrentUser
-                    .appending(path: "Library/Application Support/xiaozhi/server/main/xiaozhi-server/.venv/bin/python").path
-                return (try? FileManager.default.destinationOfSymbolicLink(atPath: venv)).map {
-                    URL(fileURLWithPath: $0, relativeTo: URL(fileURLWithPath: venv).deletingLastPathComponent()).resolvingSymlinksInPath().path
-                } ?? venv
-            }
-            return ServerHost.bundledServer.appending(path: "python/bin/python3.10").path
-        }()
-        Task.detached {
-            func run(_ args: [String]) -> String {
-                let p = Process()
-                p.executableURL = URL(fileURLWithPath: "/usr/libexec/ApplicationFirewall/socketfilterfw")
-                p.arguments = args
-                let pipe = Pipe()
-                p.standardOutput = pipe
-                p.standardError = FileHandle.nullDevice
-                guard (try? p.run()) != nil else { return "" }
-                let out = pipe.fileHandleForReading.readDataToEndOfFile()
-                p.waitUntilExit()
-                return String(decoding: out, as: UTF8.self)
-            }
-            let on = run(["--getglobalstate"]).contains("enabled")
-            let ok = !on || run(["--getappblocked", py]).contains("permitted")
-            await MainActor.run { PanelStore.shared.obFirewallOk = ok }
-        }
-    }
-
-    // MARK: 开始 / 结束
-
-    /// 启动后服务器数据到了（或等了 4 秒）调一次：没走完过就看是不是全都满足，满足记成走完，不满足显示引导
-    static func decide() {
-        guard !store.onboardDecided else { return }
-        store.onboardDecided = true
-        if done { return }
-        let allGood = model.serverReachable && model.problems.isEmpty && (!grok || store.botMainFound) && watch != nil
-        if allGood { UserDefaults.standard.set(true, forKey: key) } else { start() }
-    }
-
-    static func start() {
-        store.onboardDecided = true
-        store.pickerShown = false
-        store.onboarding = true
-        // 中途退出过：接着上次那一步走（12-03 审查）
-        let saved = Step(rawValue: UserDefaults.standard.integer(forKey: "onboardStep")) ?? .welcome
-        go(saved == .done ? .welcome : saved)
-        checkFirewall()
-        Task { await store.loadBots() }
-    }
-
-    static func finish() {
-        store.obTask?.cancel()
-        UserDefaults.standard.removeObject(forKey: "onboardStep")
-        UserDefaults.standard.set(true, forKey: key)
-        store.onboarding = false
-    }
-
-    // MARK: 换步：每一步进来时跑它自己的那段（转圈、等条件、自动下一步）
-
-    static func go(_ step: Step) {
-        store.obTask?.cancel()
-        store.obActive = 0
-        store.obRevealed = 0
-        store.obStalled = false
-        store.obWatchFound = false
-        store.obCallDone = false
-        store.obWatchSlow = false
-        store.obStepAt = Date()
-        if step == .call {
-            store.obSawCall = false; store.obMicOk = nil; store.obCallError = nil; store.obCallAt = nil
-            // 在「连手表」那步就按键接通了：那一通也算（原来进这步时清零，要挂断再打一次）。麦克风结果已经错过，15 秒后照常放行
-            if model.isInCall { store.obSawCall = true; store.obCallAt = Date() }
-        }
-        if step == .mac { checkFirewall() }
-        UserDefaults.standard.set(step.rawValue, forKey: "onboardStep")
-        withAnimation(Motion.swap) { store.obStep = step.rawValue }
-        store.obTask = Task { @MainActor in
-            do {
-                switch step {
-                case .mac: try await runList { macItems }; try await pause(0.5); go(.perms)
-                case .perms:
-                    try await runList { permItems }
-                    // 可选项（Codex）没好：停在这一步让人看到那一行，点「继续」再走（12-06）
-                    if permItems.allSatisfy(\.ok) { try await pause(0.5); go(next(.perms)) }
-                case .watch:
-                    try await pause(1.0)                                 // 已经在线也先「找」一下
-                    let since = Date()
-                    while watch == nil {
-                        if !store.obWatchSlow && Date().timeIntervalSince(since) > 60 { withAnimation(Motion.swap) { store.obWatchSlow = true } }
-                        try await pause(0.5)
-                    }
-                    withAnimation(Motion.swap) { store.obWatchFound = true }
-                    try await pause(1.4); go(.call)
-                case .call:
-                    while !testOk {
-                        if !grok { seedCallTick(); try await pause(0.5); continue }
-                        // 接通了，但 15 秒都读不到 Grok Bot 用的麦克风（接线桥只查 10 秒）：不卡在这，当作通过（12-03 审查）
-                        if store.obSawCall, store.obMicOk == nil, let at = store.obCallAt, Date().timeIntervalSince(at) > 15 { store.obMicOk = true }
-                        try await pause(0.5)
-                    }
-                    withAnimation(Motion.swap) { store.obCallDone = true }
-                    try await pause(1.6); go(.done)
-                default: break
-                }
-            } catch {}   // 换步 / 关掉时取消
-        }
-    }
-
-    static func back() {
-        guard let cur = Step(rawValue: store.obStep), let p = prev(cur) else { return }
-        go(p)
-    }
-
-    /// Seed 试通话：手表进了通话（聆听 / 思考 / 说话）= 接通；这一步开始后服务器听写到一句「我说的」= 听到了
-    private static func seedCallTick() {
-        if !store.obSawCall, store.devices.contains(where: { $0.online && ["listening", "thinking", "speaking"].contains($0.mode) }) {
-            store.obSawCall = true
-            if store.obCallAt == nil { store.obCallAt = Date() }
-        }
-        if store.snap.lastUserChat > store.obStepAt.timeIntervalSince1970 {
-            store.obSawCall = true
-            store.obMicOk = true
-        }
-    }
-
-    /// 清单：一行一行看，每行至少转 0.6 秒再打勾；不满足就停在那一行，等它满足
-    private static func runList(_ items: @escaping () -> [ObItem]) async throws {
-        let n = items().count
-        for i in 0..<n {
-            store.obActive = i
-            try await pause(0.6)
-            if !items()[i].ok && !items()[i].optional {
-                withAnimation(Motion.swap) { store.obStalled = true }
-                var n = 0
-                while !items()[i].ok {
-                    try await pause(0.5)
-                    // 防火墙只在进这一步时查过一次：用户去系统设置放行了也不会自己打勾。卡着时每 2 秒重查
-                    n += 1
-                    if n % 4 == 0 && !store.obFirewallOk { checkFirewall() }
-                }
-                store.obStalled = false
-            }
-            withAnimation(Motion.swap) { store.obRevealed = i + 1 }
-        }
-        store.obActive = n
-    }
-
-    private static func pause(_ s: Double) async throws { try await Task.sleep(for: .seconds(s)) }
-}
-
-// MARK: - 向导界面（12-06 重做：整窗、居中一栏；上面设备原表情，下面标题、说明、这一步的内容，最下面一个主按钮）
+import BridgeCore
 
 struct OnboardingView: View {
-    private var reduce: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }   // 不用 @Environment：离屏截图读它会崩
-    private var store: PanelStore { PanelStore.shared }
-    private var step: Onboarding.Step { Onboarding.Step(rawValue: store.obStep) ?? .welcome }
+    typealias Flow = Onboarding
+    private var store: PanelStore { .shared }
+    private var model: AppModel { .shared }
+    private var step: Flow.Step { Flow.step }
+    private var reduce: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+    private var pending: [DevicePermission] { store.snap.pending }
+    private var devices: [Dev] { Flow.candidates }
+    private var selected: Dev? {
+        if store.obTarget != nil { return Flow.watch }
+        return devices.count == 1 && pending.isEmpty ? devices.first : nil
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            let face = min(Onb.face, max(Onb.faceMin, geo.size.height - 652))
-            ZStack {
-                C.bg
-                VStack(spacing: 0) {
-                    topBar.padding(.top, Space.pageTop).padding(.horizontal, Space.page)
-                    Spacer(minLength: Space.l)
-                    hero(face)
-                    VStack(spacing: Space.s) {
-                        Text(head.0)
-                            .font(.system(size: Onb.title, weight: .medium)).tracking(-0.5)
-                            .foregroundStyle(C.fg)
-                        Text(head.1)
-                            .font(.system(size: 13)).foregroundStyle(C.fg2)
-                            .multilineTextAlignment(.center).lineLimit(2)
-                            .frame(height: 36, alignment: .top)
-                    }
-                    .padding(.top, Space.xl)
-                    .id("head-\(step.rawValue)")
-                    .transition(swapIn)
-                    content
-                        .id(step)
-                        .transition(swapIn)
-                        .frame(width: Onb.col, height: Onb.body, alignment: .top)
-                        .padding(.top, Space.l)
-                    Spacer(minLength: Space.l)
-                    footer.padding(.bottom, Space.xl)
+        GeometryReader { g in
+            let small = g.size.height < Onb.compactBelow
+            VStack(spacing: 0) {
+                topBar.padding(.top, Space.pageTop).padding(.horizontal, Space.page)
+                let page = bodyColumn(compact: small)
+                    .frame(width: Onb.col)
+                    .padding(.vertical, Space.l)
+                ViewThatFits(in: .vertical) {
+                    page.fixedSize(horizontal: false, vertical: true)
+                    ScrollView { page.frame(maxWidth: .infinity) }
                 }
-                .frame(maxWidth: .infinity)
-                .animation(Motion.swap, value: step)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .id(step)
+                .transition(swapIn)
+                footer.padding(.vertical, small ? Space.m : Space.xl)
             }
+            .frame(width: g.size.width, height: g.size.height)
+            .background(C.bg)
+            .animation(reduce ? nil : Motion.swap, value: step)
         }
-        .onAppear { Task { await store.loadBots() } }
-        .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in
-            store.obAudioCapture = AudioCapturePerm.status
-            if Onboarding.grok, !store.botMainFound || store.botAll.isEmpty { Task { await store.loadBots() } }
+        .onReceive(Timer.publish(every: 2, on: .main, in: .common).autoconnect()) { _ in Flow.tick() }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            guard !store.obPreview else { return }
+            Flow.tick()
+            Flow.checkFirewall()
+            if step == .extras { Monitor.shared.checkNotifyPermission() }
         }
     }
 
-    /// 换步：新内容淡入并上移 8pt；「减少动态效果」时只淡入淡出
-    private var swapIn: AnyTransition {
-        reduce ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity)
+    private func bodyColumn(compact: Bool) -> some View {
+        let large = step == .welcome || step == .done
+        return VStack(spacing: compact ? Space.m : Space.l) {
+            if (!compact || large) && !store.obHelp {
+                hero(large && !compact ? Onb.face : Onb.faceMin).accessibilityHidden(true)
+            }
+            VStack(spacing: Space.s) {
+                Text(head.0)
+                    .font(.system(size: compact ? Onb.compactTitle : Onb.title, weight: .medium))
+                    .tracking(-0.5).foregroundStyle(C.fg).accessibilityAddTraits(.isHeader)
+                Text(head.1).font(.system(size: 13)).foregroundStyle(C.fg2)
+                    .lineSpacing(3).fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(.center)
+            content
+        }
     }
 
-    /// 左上「返回」（内容区里，不放进系统标题栏那一行）+ 中间进度点；两边等宽，点正好居中
     private var topBar: some View {
+        let steps = Flow.titled
+        let index = steps.firstIndex(of: step.parent)
         let canBack = step != .welcome && step != .done
         return HStack {
-            Button { Onboarding.back() } label: {
-                HStack(spacing: Space.xs) {
-                    Image(systemName: "chevron.left").font(.system(size: 13, weight: .medium))
-                    Text("返回").font(.system(size: 13))
-                }
-                .foregroundStyle(C.fg2).contentShape(Rectangle())
+            Button { Flow.back() } label: {
+                Label("返回", systemImage: "chevron.left")
+                    .frame(minHeight: Ctl.h).contentShape(Rectangle())
             }
             .buttonStyle(PressScale())
-            .opacity(canBack ? 1 : 0).disabled(!canBack)
-            .frame(width: 80, alignment: .leading)
+            .keyboardShortcut("[", modifiers: .command)
+            .opacity(canBack ? 1 : 0).disabled(!canBack || store.obSwitching)
+            .accessibilityHidden(!canBack)
+            .frame(width: Onb.navigationWidth, alignment: .leading)
             Spacer()
-            dots
+            HStack(spacing: Space.m) {
+                dots.accessibilityHidden(true)
+                if let index {
+                    Text("第 \(index + 1) 步，共 \(steps.count) 步").monospacedDigit()
+                }
+            }
             Spacer()
-            Color.clear.frame(width: 80, height: 1)
+            Button(step.isGrok && store.obFromExtras ? "返回更多功能" : "稍后设置") {
+                if step.isGrok && store.obFromExtras { Flow.go(.extras) } else { Flow.pause() }
+            }
+            .buttonStyle(.plain).frame(width: Onb.navigationWidth, height: Ctl.h, alignment: .trailing)
+            .opacity(step == .done ? 0 : 1).disabled(step == .done || store.obSwitching)
+            .accessibilityHidden(step == .done)
+            .help("保留设置进度。可从总览或“设置”继续。")
         }
-        .frame(height: 20)
+        .font(.system(size: 13)).foregroundStyle(C.fg2)
+    }
+
+    private var swapIn: AnyTransition {
+        reduce ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity)
     }
 
     /// 进度点：做完的实心、现在这步拉长成胶囊、没到的浅灰（欢迎不亮、完成全亮）
     private var dots: some View {
         let steps = Onboarding.titled
-        let cur = steps.firstIndex(of: step) ?? (step == .done ? steps.count : -1)
+        let cur = steps.firstIndex(of: step.parent) ?? (step == .done ? steps.count : -1)
         return HStack(spacing: 6) {
             ForEach(0..<steps.count, id: \.self) { i in
                 Capsule()
@@ -461,69 +129,313 @@ struct OnboardingView: View {
         .frame(height: size * 1.2)
     }
 
-    /// 表情跟着步骤走：检查时在想、卡住好奇、等设备转圈、连上开心、测试通话照设备此刻的状态
     private var faceState: String {
         switch step {
         case .welcome: return "idle"
-        case .mac, .perms: return store.obStalled ? "curious" : "thinking"
-        case .bot: return "curious"
-        case .watch: return store.obWatchFound ? "happy" : "orbit"
-        case .call:
-            if store.obCallDone { return "happy" }
-            return Onboarding.watch.map { Face.state(of: $0) } ?? "idle"
-        case .done: return "happy"
+        case .mac: return Flow.macReady ? "happy" : "thinking"
+        case .perms, .bot, .watch: return "curious"
+        case .wifi: return "orbit"
+        case .pair: return selected != nil ? "happy" : pending.isEmpty ? "orbit" : "curious"
+        case .call: return Flow.trialOK ? "happy" : Flow.watch.map { Face.state(of: $0) } ?? "idle"
+        case .extras, .done: return "happy"
         }
     }
 
     private var head: (String, String) {
         switch step {
-        case .welcome: return ("你好，我是 Jarvis", "只需几步，即可在这台 Mac 上设置 Jarvis。")
-        case .mac: return ("检查 Mac", "Jarvis 服务器在这台 Mac 上运行。")
-        case .perms: return ("开启权限", Onboarding.grok ? "用于回答日程相关的问题。" : "用于回答日程相关的问题和控制灯光秀。")
-        case .bot: return ("选择主 bot", "叫醒时默认接通")
-        case .watch: return ("连接设备", "设备需要与 Mac 连接同一 Wi‑Fi。")
-        case .call: return ("测试通话", store.obCallDone ? "" : "\(Onboarding.callHow)，然后说一句话。")
-        case .done: return ("设置完成", "\(Onboarding.callHow)即可通话。")
+        case .welcome: return ("欢迎使用 Jarvis", "先让 Mac 和 Ultra Bot 连上，再试一次语音对话。")
+        case .mac: return ("准备这台 Mac", "如系统询问，请允许 Jarvis 访问本地网络。\n出现后台活动提示时，请允许 Jarvis 在后台运行。")
+        case .watch: return ("设备屏幕上显示什么？", "给 Ultra Bot 接通电源，等屏幕亮起。Mac 保持连接原来的网络。")
+        case .wifi: return ("用手机给设备配网", "准备好家里的 Wi-Fi 密码。只需在手机上操作。")
+        case .pair:
+            if !Flow.online { return ("Mac 暂时未连接", "先恢复后台服务，设备就可以重新连接。") }
+            if selected != nil { return ("已连接到 Mac", "请确认下方是你要测试的设备。") }
+            if !pending.isEmpty { return ("允许这台设备连接？", "只允许你刚开机的设备。允许后，它能使用语音和已开启的电脑操作。") }
+            if !devices.isEmpty { return ("选择一台设备", "请选取这次要测试的设备。") }
+            if store.obHelp { return ("检查设备连接", "检查以下三项。更改后给设备重新通电，再检查连接请求。") }
+            return ("正在等待 Ultra Bot", "设备连上 Wi-Fi 后会自动来找这台 Mac。请保持设备通电。")
+        case .call:
+            if Flow.watch == nil { return ("设备暂时离线", "请检查设备电源和 Wi-Fi，再回到连接步骤。") }
+            if Flow.trialOK { return ("听到设备的回答了吗？", "短按左键挂断。确认声音从设备播出后再继续。") }
+            return ("试着和它说句话", "用设备试一次\(Flow.grok ? " Grok Bot " : " Seed ")通话。请对着设备说话。")
+        case .extras: return ("设置更多功能", "以下功能可单独设置。以后按 ⌘, 也能回到这里。")
+        case .done: return ("可以开始使用了", "下次保持这台 Mac 开机、联网并打开 Jarvis，设备会自动重连。")
+        case .perms: return ("准备 Grok Bot", Flow.grok ? "按顺序检查应用、虚拟声卡和权限。" : "目前继续使用 Seed。确认主 bot 后再切换。")
+        case .bot: return ("选择主 bot", "请在 Grok Bot 登录，选择接听设备来电的 bot。")
         }
     }
 
     @ViewBuilder private var content: some View {
         switch step {
-        case .welcome: WelcomeStep()
-        case .mac: ListStep(items: Onboarding.macItems)
-        case .perms: ListStep(items: Onboarding.permItems)
-        case .bot: BotStep()
-        case .watch: WatchStep()
-        case .call: CallStep()
-        case .done: DoneStep()
+        case .welcome:
+            ObCard {
+                ObLine("desktopcomputer", "Mac 和 Ultra Bot", "把设备放在手边，Mac 保持开盖并连接电源。")
+                ObLine("wifi", "手机和 Wi-Fi 密码", "换过网络时，用手机帮设备连上 2.4 GHz Wi-Fi。")
+                ObLine("waveform", "先配置语音服务", "按仓库 server 目录的说明启动服务。语音将发送至你配置的云端服务。")
+            }
+        case .mac:
+            ObList(items: Flow.macItems)
+            if !Flow.macReady { diagnostics }
+        case .watch:
+            ObCard {
+                ObLine("qrcode", "显示“添加 Wi-Fi”二维码", "用手机加入设备的临时热点。", action: "去配网") { Flow.go(.wifi) }
+                ObLine("eyes", "显示眼睛或已进入主页", "如果已经连上当前网络，可以直接找 Mac。", action: "找 Mac") { Flow.go(.pair) }
+                ObLine("wifi.exclamationmark", "换了网络或 Wi-Fi 未连接", "主页下滑或长按右键，轻点“Wi-Fi”再点“添加”。", action: "去配网") { Flow.go(.wifi) }
+                ObLine("questionmark.circle", "找不到 Mac 或 Mac 未响应", "核对网络、后台服务和连接请求。", action: "检查连接") {
+                    Flow.go(.pair)
+                    store.obHelp = pending.isEmpty && devices.isEmpty
+                }
+            }
+        case .wifi:
+            ObCard {
+                ObLine("1.circle", "用手机相机扫设备上的二维码", "加入 Xiaozhi- 开头的热点。即使提示无互联网连接，也请保持连接。")
+                ObLine("2.circle", "在手机上打开配网页", "没有自动弹出？在手机浏览器输入 http://192.168.4.1")
+                ObLine("3.circle", "选家里的 2.4 GHz Wi-Fi，输入密码", "等设备退出配网页。Mac 可用同一路由器的 5 GHz 网络或网线。")
+            }
+        case .pair: pairing
+        case .call: trial
+        case .extras: SetupExtras()
+        case .done:
+            ObCard {
+                ObLine("hand.tap", "接听和挂断", "短按左键开始通话，再按一次挂断。Ultra Bot Max 也可以说“Alexa”唤醒。")
+                ObLine("slider.horizontal.3", "按自己的习惯调整", "在“对话设置”修改音色、称呼和记忆，或管理电脑操作和录音。")
+                ObLine("questionmark.circle", "需要时再来设置", "按 ⌘, 打开设置，重新连接设备或拷贝诊断信息。")
+            }
+        case .perms:
+            ObList(items: store.obGrokItems)
+            if Flow.grok { seedButton }
+        case .bot:
+            if (store.botsLoaded && store.botAll.isEmpty) || !store.botRosterOk {
+                ObCard {
+                    ObLine("person.crop.circle", "还没有可用的 bot", "进入 Grok Bot，登录并确认至少有一个可通话的 bot。", action: "重新读取") {
+                        Task { await store.loadBots() }
+                    }
+                }
+            } else { BotStep() }
+            if !Flow.grokReady { note("环境或权限有变化，请返回上一步检查。") }
+            if model.isInCall { note("请先挂断当前通话，再切换模型。") }
+            OpStatus(key: "provider")
         }
     }
 
-    /// 底部：一个主按钮居中；下面「以后再说」（完成页不显示，但占位不跳）
-    private var footer: some View {
-        let (title, ok, go): (String, Bool, () -> Void) = {
-            switch step {
-            case .welcome: return ("开始设置", true, { Onboarding.go(.mac) })
-            case .mac: return ("继续", Onboarding.macItems.allSatisfy(\.ok), { Onboarding.go(.perms) })
-            case .perms: return ("继续", Onboarding.permItems.allSatisfy { $0.ok || $0.optional }, { Onboarding.go(Onboarding.next(.perms)) })
-            case .bot: return ("继续", Onboarding.mainOk, { Onboarding.go(.watch) })
-            case .watch: return ("继续", Onboarding.watch != nil, { Onboarding.go(.call) })
-            case .call: return ("继续", Onboarding.testOk, { Onboarding.go(.done) })
-            case .done: return ("开始使用", true, { Onboarding.finish() })
+    @ViewBuilder private var pairing: some View {
+        if !Flow.online {
+            ObList(items: Flow.macItems)
+            diagnostics
+        } else {
+            if !pending.isEmpty {
+                DeviceRequests(setup: true)
+                if pending.count > 1 { note("有多台设备发来请求。无法确认时，先关闭其他设备，等待旧请求过期，再给要连接的设备通电。") }
             }
-        }()
-        return VStack(spacing: Space.m) {
-            PillButton(title: title, kind: .primary, height: Onb.cta, hPad: Onb.ctaPad, disabled: !ok, action: go)
-            // 12-06 审查：原来每一步的「以后再说」都直接结束整个引导，后面连设备、试通话也一起没了 → 只跳过这一步
-            Button(step == .welcome ? "以后再说" : "跳过") {
-                step == .welcome ? Onboarding.finish() : Onboarding.go(Onboarding.next(step))
+            if !devices.isEmpty {
+                ObCard {
+                    ForEach(devices) { device in
+                        if selected?.id == device.id {
+                            ObLine("checkmark.circle", device.name, "设备编号 \(device.id.uppercased())")
+                        } else {
+                            ObLine("waveform", device.name, "设备编号 \(device.id.uppercased())", action: "试通话") {
+                                Flow.test(device)
+                            }
+                        }
+                    }
+                }
+            } else if pending.isEmpty && !store.obHelp {
+                let approved = !store.snap.trusted.isEmpty
+                ObCard {
+                    ObLine(approved ? "checkmark.shield" : "wifi", approved ? "已允许，正在等待设备重连" : "等待新的连接请求",
+                           approved ? "如果还停在“找不到 Mac”，请给设备重新通电。" : "开启接入确认后，请在这里允许设备连接。Mac 请保持连接原来的网络。")
+                }
+                OpStatus(key: "deviceAccess")
             }
-                .buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(C.fg2)
-                .opacity(step == .done ? 0 : 1).disabled(step == .done)
+            if selected == nil && pending.isEmpty {
+                if store.obHelp {
+                    ObCard {
+                        ObLine("network", "确认在同一个私人网络", "避开访客网络和设备隔离。若另一台 Mac 也在运行 Jarvis，请将旧 Mac 关机。")
+                        ObLine("lock.shield", "检查本地网络", "在“隐私与安全性 → 本地网络”中检查 Jarvis 或它的后台服务。", action: "前往设置") {
+                            model.openPrivacyPane("Privacy_LocalNetwork")
+                        }
+                        ObCheck(item: Flow.firewallItem)
+                    }
+                    diagnostics
+                } else {
+                    Button("重新设置 Wi-Fi") { Flow.go(.wifi) }
+                        .buttonStyle(.plain).foregroundStyle(C.fg2)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var trial: some View {
+        if let device = Flow.watch {
+            let bot = device.name.lowercased().contains("max") || device.name.lowercased().contains("super") || device.info["model"]?.lowercased().contains("superbot") == true
+            ObCard {
+                ObLine("hand.tap", "短按设备左键", bot ? "也可以说“Alexa”。不用长按。" : "听到接通提示后开始说话。")
+                ObLine("mic", "问一句“现在几点了？”", trialStatus)
+                ObLine("speaker.wave.2", "听完后短按左键挂断", "如果没听清，可以再问一次。")
+            }
+            if store.obHelp {
+                note("确认音量没有调到最低，Mac 能访问互联网。\(Flow.grok ? "确认 Grok Bot 已登录、麦克风选中 BlackHole 2ch，系统录音已允许。" : "如果一直没有回答，请核对语音服务的密钥和额度。")")
+                HStack {
+                    PillButton(title: "重新测试", disabled: model.isInCall) { Flow.go(.call) }
+                    if Flow.grok { seedButton }
+                    PillButton(title: "检查连接") { Flow.go(.pair) }
+                }
+                diagnostics
+            } else {
+                Button("没有接通或听不到回复") { store.obHelp = true }.buttonStyle(.plain).foregroundStyle(C.fg2)
+            }
+        } else { diagnostics }
+    }
+
+    private var trialStatus: String {
+        if Flow.grok {
+            if let error = store.obCallError { return error }
+            if store.obMicOk == false { return "Grok Bot 正在用其他麦克风，请改用 BlackHole 2ch。" }
+            if Flow.trialOK { return "通话已接通，虚拟麦克风已连接。请确认实际听到了回答。" }
+            return store.obSawCall ? "正在检查 Grok Bot 的麦克风…" : "等待 Grok Bot 接通…"
+        }
+        switch store.obTrial {
+        case .ready: return "正在等待这台设备传来你的声音。"
+        case .heard: return "已收到你的问题，正在等回复。"
+        case .replied: return "Mac 已收到回复，请确认设备也播出了回答。"
+        }
+    }
+
+    private var diagnostics: some View {
+        HStack(spacing: Space.m) {
+            Button("拷贝诊断信息") { model.copyDiagnostics() }.buttonStyle(.plain).foregroundStyle(C.fg2)
+            OpStatus(key: "diagnostics")
+        }.font(.system(size: 12))
+    }
+    private func note(_ text: String) -> some View {
+        Text(text).font(.system(size: 12)).foregroundStyle(C.fg2)
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var seedButton: some View {
+        HStack {
+            PillButton(title: "改用 Seed", disabled: model.isInCall || Ops.shared.busy("provider")) { store.setProvider("seed") }
+            OpStatus(key: "provider")
+        }
+    }
+
+    @ViewBuilder private var footer: some View {
+        switch step {
+        case .welcome: primary("开始设置") { Flow.go(.mac) }
+        case .mac:
+            if Flow.macReady { primary("连接 Ultra Bot") { Flow.go(.watch) } }
+            else {
+                primary("重新检查") {
+                    Flow.checkFirewall()
+                    Flow.tick()
+                    Task { await model.refresh() }
+                }
+            }
+        case .watch:
+            if !pending.isEmpty || !devices.isEmpty {
+                primary(!pending.isEmpty ? "查看连接请求" : "查看已连接设备") { Flow.go(.pair) }
+            }
+        case .wifi: primary(pending.isEmpty ? "已连上 Wi-Fi，下一步" : "查看连接请求") { Flow.go(.pair) }
+        case .pair:
+            if !Flow.online { primary("检查 Mac") { Flow.go(.mac) } }
+            else if let selected { primary("开始试通话") { Flow.test(selected) } }
+            else if pending.isEmpty && devices.isEmpty {
+                primary(store.obHelp ? "重新检查连接" : "检查连接") {
+                    if store.obHelp { store.reload() }
+                    store.obHelp.toggle()
+                    Flow.checkFirewall()
+                }
+            }
+        case .call:
+            if Flow.watch == nil { primary("重新连接") { Flow.go(.pair) } }
+            else {
+                let ready = Flow.trialOK && !model.isInCall
+                primary(Flow.trialOK && model.isInCall ? "请先挂断" : "我听到回复了", ready) {
+                    if Flow.trialOK && Flow.watch != nil && !model.isInCall { Flow.go(.extras) }
+                }
+            }
+        case .extras: primary("完成设置") { Flow.go(.done) }
+        case .done: primary("开始使用 Jarvis") { Flow.finish() }
+        case .perms:
+            if !Flow.online { primary("检查 Mac") { Flow.go(.mac) } }
+            else { primary("选择主 bot", Flow.grokReady) { Flow.go(.bot) } }
+        case .bot:
+            primary(Flow.grok ? "测试 Grok Bot" : "切换并测试 Grok Bot",
+                    Flow.online && Flow.grokReady && store.botMainFound && store.botRosterOk && !store.botAll.isEmpty &&
+                    !store.botMainSaving && store.botMainError == nil && !model.isInCall && !store.obSwitching) { Flow.switchGrok() }
+        }
+    }
+
+    private func primary(_ title: String, _ enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
+        PillButton(title: title, kind: .primary, height: Onb.cta, hPad: Onb.ctaPad, disabled: !enabled, action: action)
+            .keyboardShortcut(.defaultAction)
+    }
+}
+
+private struct ObLine: View {
+    let icon: String
+    let title: String
+    let detail: String
+    var button: String?
+    var perform: () -> Void
+    init(_ icon: String, _ title: String, _ detail: String, action: String? = nil, perform: @escaping () -> Void = {}) {
+        self.icon = icon; self.title = title; self.detail = detail; button = action; self.perform = perform
+    }
+    var body: some View {
+        ObRow(icon: icon, title: title, detail: detail) {
+            if let button { PillButton(title: button, action: perform).accessibilityLabel("\(title)，\(button)") }
         }
     }
 }
 
+private struct ObRow<Trailing: View>: View {
+    let icon: String
+    let title: String
+    let detail: String
+    @ViewBuilder var trailing: Trailing
+    var body: some View {
+        HStack(spacing: Space.m) {
+            ObTile(symbol: icon).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(title).font(.system(size: 13, weight: .medium)).foregroundStyle(C.fg)
+                if !detail.isEmpty {
+                    Text(detail).font(.system(size: 12)).foregroundStyle(C.fg2).lineSpacing(2).textSelection(.enabled)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            trailing.fixedSize()
+        }
+        .padding(.vertical, Space.m).padding(.horizontal, Space.l)
+        .frame(minHeight: Onb.row)
+    }
+}
+
+private struct ObCheck: View {
+    let item: ObItem
+    var body: some View {
+        let error = item.op.flatMap { Ops.shared.failure($0) }
+        ObRow(icon: item.icon, title: item.title, detail: item.ok ? item.why : error ?? item.why) {
+            if item.ok {
+                Image(systemName: "checkmark.circle.fill").font(.system(size: 17)).foregroundStyle(C.ok).accessibilityLabel("已就绪")
+            } else if item.waiting || (item.op.map { Ops.shared.busy($0) } ?? false) {
+                ProgressView().controlSize(.small)
+            } else if let fix = item.fix {
+                PillButton(title: fix.0, action: fix.1).accessibilityLabel("\(item.title)，\(fix.0)")
+            } else {
+                Image(systemName: "exclamationmark.circle").foregroundStyle(C.warn).accessibilityLabel("需检查")
+            }
+        }
+    }
+}
+private struct ObList: View {
+    let items: [ObItem]
+    var body: some View {
+        ObCard {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in ObCheck(item: item) }
+        }
+    }
+}
 /// 引导里的一张分组卡（圆角 12、细边、白底），行之间分隔线缩进到文字
 private struct ObCard<Content: View>: View {
     @ViewBuilder let content: Content
@@ -551,92 +463,6 @@ private struct ObTile: View {
     }
 }
 
-// MARK: 欢迎：Jarvis 能做什么（三行，不打勾）
-
-private struct WelcomeStep: View {
-    var body: some View {
-        ObCard {
-            row("waveform", "叫醒设备，直接对话")
-            row("magnifyingglass", "查找信息、管理日程")
-            row("text.bubble", "在 Mac 上查看对话记录")
-        }
-    }
-    private func row(_ icon: String, _ text: String) -> some View {
-        HStack(spacing: Space.m) {
-            ObTile(symbol: icon)
-            Text(text).font(.system(size: 13)).foregroundStyle(C.fg)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, Space.l)
-        .frame(minHeight: Onb.row)
-    }
-}
-
-// MARK: 清单（检查 Mac、权限）
-
-private struct ListStep: View {
-    let items: [ObItem]
-    private var store: PanelStore { PanelStore.shared }
-
-    var body: some View {
-        ObCard {
-            ForEach(Array(items.enumerated()), id: \.offset) { i, item in row(i, item) }
-        }
-    }
-
-    private func row(_ i: Int, _ item: ObItem) -> some View {
-        let done = i < store.obRevealed
-        let active = i == store.obActive && !done
-        let stalled = active && store.obStalled
-        return HStack(alignment: .center, spacing: Space.m) {
-            ObTile(symbol: item.icon).opacity(done || active ? 1 : 0.5)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.title).font(.system(size: 13)).foregroundStyle(done || active ? C.fg : C.fg2)
-                if stalled {
-                    Text(item.why).font(.system(size: 11)).foregroundStyle(C.fg2)
-                        .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-                    if let op = item.op {
-                        if Ops.shared.busy(op) {
-                            Text(op == "server" ? "正在重启…" : "正在打开…").font(.system(size: 11)).foregroundStyle(C.fg2)
-                        } else if let why = Ops.shared.failure(op) {
-                            Text(why).font(.system(size: 11)).foregroundStyle(C.danger).textSelection(.enabled)
-                        }
-                    }
-                } else if active {
-                    Text("正在检查…").font(.system(size: 11)).foregroundStyle(C.fg2)
-                } else if done && item.optional && !item.why.isEmpty {
-                    Text(item.why).font(.system(size: 11)).foregroundStyle(C.fg2)
-                        .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-                }
-            }
-            Spacer(minLength: Space.m)
-            ZStack {
-                if done && item.optional && !item.ok, let fix = item.fix {
-                    PillButton(title: fix.0, action: fix.1)
-                } else if done && item.optional && !item.ok {
-                    Image(systemName: "minus.circle").font(.system(size: 17)).foregroundStyle(C.fg2)
-                } else if done {
-                    Image(systemName: "checkmark.circle.fill").font(.system(size: 17)).foregroundStyle(C.ok)
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                } else if stalled && item.waiting {
-                    ProgressView().controlSize(.small)
-                } else if stalled, let fix = item.fix {
-                    PillButton(title: fix.0, action: fix.1)
-                } else if stalled {
-                    Image(systemName: "exclamationmark.circle.fill").font(.system(size: 17)).foregroundStyle(C.warn)
-                } else if active {
-                    ProgressView().controlSize(.small)
-                }
-            }
-        }
-        .padding(.horizontal, Space.l)
-        .padding(.vertical, Space.m)
-        .frame(minHeight: Onb.row)
-    }
-}
-
-// MARK: 选主 bot
-
 private struct BotStep: View {
     private var store: PanelStore { PanelStore.shared }
     private let cols = Array(repeating: GridItem(.flexible(), spacing: Space.s), count: 4)
@@ -648,7 +474,11 @@ private struct BotStep: View {
                 HStack(spacing: Space.s) {
                     Text("无法读取 bot：\(err)").font(.system(size: 12)).foregroundStyle(C.danger)
                     Spacer()
-                    PillButton(title: "重启服务器") { AppModel.shared.perform(.restartServer) }
+                    if AppModel.shared.serverReachable {
+                        PillButton(title: "重新读取") { Task { await store.loadBots() } }
+                    } else if let label = AppModel.shared.recovery.action {
+                        PillButton(title: label) { AppModel.shared.perform(.restartServer) }
+                    }
                 }
             } else if store.botAll.isEmpty {
                 HStack(spacing: Space.s) {
@@ -712,132 +542,40 @@ private struct BotStep: View {
     }
 }
 
-// MARK: 连接设备
 
-private struct WatchStep: View {
-    private var reduce: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }   // 不用 @Environment：离屏截图读它会崩
-    private var store: PanelStore { PanelStore.shared }
+struct SetupExtras: View {
+    var openGrok: () -> Void = { Onboarding.prepareGrok() }
+    var showNotify = true
+    private var mon: Monitor { .shared }
+    private var model: AppModel { .shared }
+    private var store: PanelStore { .shared }
 
     var body: some View {
-        VStack(spacing: Space.l) {
+        VStack(spacing: Space.s) {
             ObCard {
-                row("qrcode", "设备开机后显示“添加 Wi‑Fi”二维码")
-                row("iphone", "用手机扫描二维码，连接设备")
-                row("wifi", "在网页中选取与 Mac 相同的 Wi‑Fi 并输入密码")
+                ObRow(icon: "calendar", title: "日历", detail: model.calendarAllowed ? "已允许。可以问“今天有什么安排？”" : "允许读取日历后，可以用语音查看日程。") {
+                    if model.calendarAllowed {
+                        PillButton(title: "管理") { model.openPrivacyPane("Privacy_Calendars") }
+                    } else {
+                        PillButton(title: CalendarService.status == .notDetermined ? "允许读取" : "前往设置") { model.perform(.calendar) }
+                    }
+                }
+                if showNotify {
+                    ObRow(icon: "bell", title: "问题通知", detail: mon.notifyDenied ? "系统通知已关闭。" : "设备或服务遇到问题时提醒你。") {
+                        if mon.notifyDenied {
+                            PillButton(title: "前往设置") { mon.openNotificationSettings() }
+                        }
+                        BlackSwitch(isOn: mon.notify, label: "问题通知") { mon.notify = $0 }
+                    }
+                }
+                ObRow(icon: "desktopcomputer", title: "允许语音操作电脑", detail: "可操作这台 Mac 和发起任务。仅在可信环境开启。") {
+                    BlackSwitch(isOn: store.snap.controlEnabled, label: "允许语音操作电脑") { store.toggleOption("toggle_codex", on: $0) }
+                        .disabled(!Onboarding.online || Ops.shared.busy("toggle_codex"))
+                }
+                if store.snap.controlEnabled { ObCheck(item: Onboarding.codexItem) }
+                ObLine("phone", "Grok Bot 通话", model.grokMode ? "已选用。可重新检查声卡和权限。" : "需要在本机登录 Grok Bot 并安装虚拟声卡。", action: "设置", perform: openGrok)
             }
-            HStack(spacing: Space.s) {
-                if store.obWatchFound {
-                    Image(systemName: "checkmark.circle.fill").font(.system(size: 13)).foregroundStyle(C.ok)
-                    Text("已连接：\(Onboarding.devName)").font(.system(size: 12)).foregroundStyle(C.fg)
-                } else {
-                    Pulse(reduce: reduce)
-                    Text(store.obWatchSlow ? "无法连接设备。请重启设备；设备仅支持 2.4GHz Wi‑Fi，无法连接 5GHz 和访客网络。" : "正在等待连接…")
-                        .font(.system(size: 12)).foregroundStyle(C.fg2)
-                }
-            }
-        }
-    }
-
-    private func row(_ icon: String, _ text: String) -> some View {
-        HStack(spacing: Space.m) {
-            ObTile(symbol: icon)
-            Text(text).font(.system(size: 13)).foregroundStyle(C.fg).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, Space.l)
-        .frame(minHeight: Onb.row)
-    }
-}
-
-/// 等待时的呼吸圆点
-private struct Pulse: View {
-    let reduce: Bool
-    var body: some View {
-        TimelineView(.animation(paused: reduce)) { ctx in
-            let t = ctx.date.timeIntervalSinceReferenceDate
-            let k = reduce ? 1 : 0.5 + 0.5 * sin(t * 3)
-            Circle().fill(C.now).frame(width: 8, height: 8).opacity(0.35 + 0.65 * k)
-        }
-        .frame(width: 14, height: 14)
-    }
-}
-
-// MARK: 测试通话：主角表情就是设备此刻的样子，这里只放一行状态
-
-private struct CallStep: View {
-    private var reduce: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }   // 不用 @Environment：离屏截图读它会崩
-    private var store: PanelStore { PanelStore.shared }
-
-    var body: some View {
-        VStack(spacing: Space.m) {
-            if store.obCallDone {
-                HStack(spacing: Space.s) {
-                    Image(systemName: "checkmark.circle.fill").font(.system(size: 17)).foregroundStyle(C.ok)
-                    Text(Onboarding.grok ? "Grok Bot 听到了" : "Jarvis 听到了").font(.system(size: 17, weight: .medium)).foregroundStyle(C.fg)
-                }
-                .transition(.scale(scale: 0.9).combined(with: .opacity))
-            } else {
-                HStack(spacing: Space.s) {
-                    Pulse(reduce: reduce)
-                    Text(store.obSawCall ? "已接通" : "正在等待通话…").font(.system(size: 13)).foregroundStyle(C.fg)
-                }
-                .padding(.horizontal, Space.l).frame(height: Ctl.h)
-                .background(Capsule().fill(C.fill))
-                if !hint.isEmpty {
-                    Text(hint).font(.system(size: 12))
-                        .foregroundStyle(store.obMicOk == false || store.obCallError != nil ? C.danger : C.fg2)
-                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, Space.l)
-    }
-
-    private var hint: String {
-        if let e = store.obCallError, !store.obSawCall { return "未接通：\(e)。处理后请\(Onboarding.callHow)再试。" }
-        if store.obMicOk == false { return "请将 Grok Bot 麦克风更改为 BlackHole 2ch 后重试。" }
-        if store.obSawCall { return Onboarding.grok ? "正在检查麦克风…" : "正在等待语音…" }
-        return ""
-    }
-}
-
-// MARK: 完成
-
-private struct DoneStep: View {
-    private var store: PanelStore { PanelStore.shared }
-    var body: some View {
-        ObCard {
-            line("desktopcomputer", "Mac 已就绪")
-            line("lock.open", "权限已开启")
-            if Onboarding.grok { line("person.crop.circle", "主 bot：\(store.botMain)") }
-            line("dot.radiowaves.left.and.right", "设备：\(Onboarding.devName)")
-        }
-    }
-    private func line(_ icon: String, _ text: String) -> some View {
-        HStack(spacing: Space.m) {
-            ObTile(symbol: icon)
-            Text(text).font(.system(size: 13)).foregroundStyle(C.fg)
-            Spacer(minLength: 0)
-            Image(systemName: "checkmark.circle.fill").font(.system(size: 17)).foregroundStyle(C.ok)
-        }
-        .padding(.horizontal, Space.l)
-        .frame(minHeight: Onb.row)
-    }
-}
-
-extension PanelStore {
-    /// 接线桥的事件（Monitor 转过来）：引导开着时记下「接通过」和「麦克风对不对」
-    func onboardEvent(_ name: String, _ obj: [String: Any]) {
-        guard onboarding else { return }
-        switch name {
-        case "call_started":
-            obSawCall = true
-            obCallError = nil
-            if obCallAt == nil { obCallAt = Date() }
-        case "error": obCallError = obj["msg"] as? String ?? "Grok Bot 通话出错"
-        case "mic": obMicOk = obj["ok"] as? Bool
-        default: break
+            OpStatus(key: "toggle_codex")
         }
     }
 }

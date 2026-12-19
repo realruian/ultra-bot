@@ -23,7 +23,7 @@ enum C {
     static let card = dyn(0xFFFFFF, 0x181818)
     static let cardEdge = dyn(0xE4E4E4, 0x222222)  // 卡片 1px 细边
     static let fg = dyn(0x111111, 0xF0F0F0)
-    static let fg2 = dyn(0x7E7E7E, 0x808080)
+    static let fg2 = dyn(0x636363, 0xA6A6A6)
     static let fg3 = dyn(0xB3B3B3, 0x666666)
     static let ink = dyn(0xFFFFFF, 0x0A0A0A)       // 主按钮、选中（fg 底）上的字
     static let line = dyn(0xEDEDED, 0x222222)      // 卡片里的分隔线
@@ -500,11 +500,13 @@ extension View {
 
 /// 首次引导（12-06 重做，参考 2026 年 ChatGPT / Cursor / Gemini 桌面 App）：整窗、居中一栏、设备原表情当主角。只给引导用
 enum Onb {
+    static let compactBelow: CGFloat = 700
+    static let navigationWidth: CGFloat = 100
     static let col: CGFloat = 440        // 内容栏宽
     static let face: CGFloat = 148       // 主角表情直径（窗口矮时按高度缩，最小 faceMin）
     static let faceMin: CGFloat = 88
     static let title: CGFloat = 32       // 大标题字号（中等）。只给引导，别的页面仍是 22
-    static let body: CGFloat = 212       // 每步内容区固定高：换步不跳
+    static let compactTitle: CGFloat = 26   // 矮窗口给连接和排查步骤留出空间
     static let cta: CGFloat = 40         // 主按钮高
     static let ctaPad: CGFloat = 32      // 主按钮左右内边距
     static let row: CGFloat = 52         // 清单行高

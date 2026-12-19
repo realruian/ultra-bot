@@ -15,6 +15,7 @@ APP=build/Jarvis.app
 rm -rf build && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/XiaoYuan"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+cp "Resources/打开前先看.txt" "$APP/Contents/Resources/"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 cp -R Resources/icons "$APP/Contents/Resources/icons"   # 侧栏图标（原来网页用的那套）
 cp -R Resources/fonts "$APP/Contents/Resources/fonts"   # 字标字体 Sora（SIL OFL，许可证在同目录）

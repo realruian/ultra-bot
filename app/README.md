@@ -2,17 +2,18 @@
 
 SwiftUI 写的 Mac App（代码里的内部名是 XiaoYuan / Jarvis）。它做这几件事：
 
-- 安装并守护本地服务器（开机自启，挂了自动重启）
+- 检查本地服务是否可用，提供恢复指引。自行启动的服务需要自行维护
 - 设置：选 AI、改名字和说话风格、bot 名单、音色
 - 总览、通话记录、事件和日志
-- 首次安装引导：检查环境 → 系统权限 → 选择 AI → 连接设备 → 试拨
+- 首次设置引导可检查服务和网络、连接设备并试拨。启用接入确认后，可以允许设备连接或解除授权
 - Grok 方案的通话桥：点开 Grok 客户端的语音通话，用 BlackHole 把设备的声音送进去、把 Grok 的声音截出来
 
 ## 编译
 
-只需要 Xcode 命令行工具（SwiftPM），不用完整 Xcode。
+Jarvis 1.2.1 需要 macOS 26 或更高版本。使用 Xcode 命令行工具（SwiftPM）编译。公开版不附带服务器、模型或云端服务密钥，请先按[服务器说明](../server/README.md)配置并启动服务。
 
 ```bash
+swift build -c release # 仅编译，不安装
 ./build.sh            # 编译、打包成 build/Jarvis.app、签名、装到 /Applications 并打开
 ./build.sh --no-open  # 只装不开
 ```
@@ -35,4 +36,5 @@ Seed 方案不需要以上几步。
 | `Sources/XiaoYuan/` | 主窗口、菜单栏、设置、引导、监控、服务器管理 |
 | `Sources/GBFace/` | 在 App 里画设备表情 |
 | `Resources/` | Info.plist、图标、字体（Sora、Space Mono，SIL OFL）、后台服务 plist |
+| `scripts/test-recovery.swift`、`scripts/test-setup.swift` | 服务恢复、安装位置、防火墙和试拨状态的离线检查 |
 | `scripts/test-bridge.py` | 不接硬件测一通 Grok 电话 |

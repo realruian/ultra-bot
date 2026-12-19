@@ -18,6 +18,7 @@ struct MenuContent: View {
         }
         .keyboardShortcut("o")
         OpenSettingsButton()
+        OpenSetupGuide()
         Divider()
         Button("退出 Jarvis") { NSApp.terminate(nil) }
             .keyboardShortcut("q")

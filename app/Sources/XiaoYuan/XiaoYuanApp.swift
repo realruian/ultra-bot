@@ -17,11 +17,18 @@ struct XiaoYuanApp: App {
         .defaultSize(width: 1180, height: 800)
         .commands {
             CommandGroup(replacing: .appSettings) { OpenSettingsButton().keyboardShortcut(",") }
+            CommandGroup(replacing: .help) { OpenSetupGuide() }
             CommandGroup(after: .toolbar) {
                 Button("重新连接服务器") { NotificationCenter.default.post(name: .reloadPanel, object: nil) }
                     .keyboardShortcut("r")
             }
         }
+
+        Window("Jarvis 上手指南", id: "guide") {
+            SetupGuide()
+        }
+        .defaultSize(width: 660, height: 720)
+        .restorationBehavior(.disabled)
 
         // 软件设置：和主窗口同款（无标题栏、内容铺满、同一套颜色），居中打开、只能这么大
         Window("设置", id: "settings") {

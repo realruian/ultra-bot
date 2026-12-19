@@ -1,0 +1,21 @@
+Ultra Bot 上手指南
+
+Jarvis 是 Ultra Bot 的 Mac 控制面板。请先在 Mac 上配置并启动本地服务器。公开版不含服务密钥，通话会使用你配置的云端服务。
+
+01　配置服务器
+
+按照服务器说明安装依赖、应用补丁并填写自己的配置。启动服务后保持终端打开。
+
+服务器说明 https://github.com/realruian/ultra-bot/tree/main/server
+
+02　连接设备
+
+让 Mac 和设备接入同一个可信的局域网，按设备屏幕提示配网。保持 Mac 唤醒，并允许 Jarvis 访问本地网络。
+
+如果启动服务器时设置了 JARVIS_REQUIRE_APPROVAL=1，请在 Mac 上核对设备编号，只允许自己的设备连接。
+
+03　试拨
+
+轻点设备屏幕，试说一句话。如果没有回应，先检查 Jarvis 显示的服务状态，再核对云端服务配置。使用 Grok Bot 还需要登录客户端、设置 BlackHole 2ch 并按提示授权。
+
+Mac App 说明 https://github.com/realruian/ultra-bot/tree/main/app
